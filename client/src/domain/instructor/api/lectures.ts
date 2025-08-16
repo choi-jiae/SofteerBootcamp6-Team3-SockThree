@@ -3,7 +3,7 @@ import type { Components } from "@/shared/types/openapi-type";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /* endpoint 정의 */
-const videoApi = createApi("/lectures");
+const lecturesApi = createApi("/lectures");
 
 /* Video 관련 타입 정의 */
 type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];
@@ -26,7 +26,7 @@ const getPresignedUrl = (
   chapterId: number,
   data: VideoUploadRequest
 ) =>
-  videoApi.post<VideoUploadResponse, VideoUploadRequest>(
+  lecturesApi.post<VideoUploadResponse, VideoUploadRequest>(
     `/${lectureId}/chapters/${chapterId}/video`,
     data
   );
