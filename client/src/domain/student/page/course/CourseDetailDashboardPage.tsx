@@ -6,6 +6,49 @@ import type {
   TeacherWidgetResponse,
   LectureStatisticsResponse,
 } from "@/shared/api/lectures";
+import ReviewWidgets from "@/domain/student/component/widgets/ReviewWidget";
+
+const CourseDetailDashboardPage = () => {
+  const { courseId: lectureId } = useParams<{ courseId: string }>();
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { statistics, teacher, review } = useLectureWidgets(Number(lectureId));
+
+  // 서버 데이터가 없으면 목데이터 사용
+  const instructorData = teacher.data || mockInstructorData;
+  const statisticsData = statistics.data || mockStatisticsData;
+  const reviewData = review.data || mockReviewData;
+
+  return (
+    <div className="flex w-full flex-col gap-[1rem]">
+      <div className="flex flex-row gap-[1rem]">
+        <ReviewWidgets size="large" topReviews={reviewData.topReviews} />
+        <ReviewWidgets size="small" topReviews={reviewData.topReviews} />
+      </div>
+      <div className="flex flex-row gap-[1rem]">
+        <StudentStatsWidget
+          size="large"
+          videoStatistics={statisticsData.videoStatistics}
+          assignmentStatistics={statisticsData.assignmentStatistics}
+          ageGroupStatistics={statisticsData.ageGroupStatistics}
+        />
+        <StudentStatsWidget
+          size="small"
+          videoStatistics={statisticsData.videoStatistics}
+          assignmentStatistics={statisticsData.assignmentStatistics}
+          ageGroupStatistics={statisticsData.ageGroupStatistics}
+        />
+      </div>
+      <div className="flex flex-row gap-[1rem]">
+        <InstructorInfoWidget size="large" instructorInfo={instructorData} />
+        <InstructorInfoWidget size="small" instructorInfo={instructorData} />
+      </div>
+    </div>
+  );
+};
+
+export default CourseDetailDashboardPage;
 
 // 목데이터 - 강사 정보
 const mockInstructorData: TeacherWidgetResponse = {
@@ -84,39 +127,33 @@ const mockStatisticsData: LectureStatisticsResponse = {
   ],
 };
 
-const CourseDetailDashboardPage = () => {
-  const { courseId: lectureId } = useParams<{ courseId: string }>();
-  if (!lectureId) {
-    throw new Error("lectureId is required");
-  }
-  const { statistics, teacher } = useLectureWidgets(Number(lectureId));
-
-  // 서버 데이터가 없으면 목데이터 사용
-  const instructorData = teacher.data || mockInstructorData;
-  const statisticsData = statistics.data || mockStatisticsData;
-
-  return (
-    <div className="flex w-full flex-col gap-[1rem]">
-      <div className="flex flex-row gap-[1rem]">
-        <StudentStatsWidget
-          size="large"
-          videoStatistics={statisticsData.videoStatistics}
-          assignmentStatistics={statisticsData.assignmentStatistics}
-          ageGroupStatistics={statisticsData.ageGroupStatistics}
-        />
-        <StudentStatsWidget
-          size="small"
-          videoStatistics={statisticsData.videoStatistics}
-          assignmentStatistics={statisticsData.assignmentStatistics}
-          ageGroupStatistics={statisticsData.ageGroupStatistics}
-        />
-      </div>
-      <div className="flex flex-row gap-[1rem]">
-        <InstructorInfoWidget size="large" instructorInfo={instructorData} />
-        <InstructorInfoWidget size="small" instructorInfo={instructorData} />
-      </div>
-    </div>
-  );
+const mockReviewData = {
+  topReviews: [
+    {
+      reviewId: 1,
+      content:
+        "강의 내용이 알차고 이해하기 쉽게 설명해주셨어요. 그랬답니다 그랬답니다 그랬답니다",
+      rating: 4.5,
+      studentName: "김민수",
+      lectureName: "React 기본 강의",
+      studentReviewRatio: 0.92,
+    },
+    {
+      reviewId: 2,
+      content:
+        "예제 코드가 많아서 실습하기 좋았습니다 조금 더 길게 적자면 어쩌고 저저고 저겆저저저저ㅓㅈ.",
+      rating: 5.0,
+      studentName: "이영희",
+      lectureName: "TypeScript 심화 강의",
+      studentReviewRatio: 1,
+    },
+    {
+      reviewId: 3,
+      content: "설명은 좋았지만 속도가 조금 빨랐습니다.",
+      rating: 3.8,
+      studentName: "박철수",
+      lectureName: "Node.js 서버 개발",
+      studentReviewRatio: 0.73,
+    },
+  ],
 };
-
-export default CourseDetailDashboardPage;
