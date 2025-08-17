@@ -16,7 +16,7 @@ const CourseDetailWrapper = ({
       <>
         <div className="flex w-full flex-row items-start justify-between gap-[1rem] pt-[1.5rem]">
           <section className="mb-[1rem] flex w-full flex-col items-start justify-start gap-[1rem]">
-            <CourseDetailHeader courseInfo={courseInfo} />
+            <CourseDetailHeader />
           </section>
           {sidebarContent && <div>{sidebarContent}</div>}
         </div>
@@ -32,7 +32,7 @@ const CourseDetailWrapper = ({
     <>
       <div className="flex w-full flex-row gap-[1rem] py-6">
         <section className="flex flex-1 flex-col gap-[1rem]">
-          <CourseDetailHeader courseInfo={courseInfo} />
+          <CourseDetailHeader />
           <CourseDetailTabBar isEnrolled={true} />
           <div className="flex-1">
             <Outlet />
@@ -49,15 +49,3 @@ const CourseDetailWrapper = ({
 };
 
 export default CourseDetailWrapper;
-
-const courseInfo = {
-  id: 1,
-  title: "프론트엔드 개발자 양성과정",
-  description: "이 과정은 프론트엔드 개발의 기초부터 심화까지 다룹니다.",
-  heartCount: 129,
-  tags: ["프론트엔드", "웹 개발", "JavaScript"],
-  teacherName: "홍길동",
-  nowStudents: 30,
-  maxStudents: 30,
-  courseImg: "",
-};
