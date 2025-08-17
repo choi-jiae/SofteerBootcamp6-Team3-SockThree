@@ -34,8 +34,8 @@ const deleteEnrollments = (lectureId: number) =>
 //   enrollmentsApi.get<LectureEnrollmentResponse>("/count");
 
 // 강의 수강 여부 확인
-// const checkEnrollment = ({lectureId}:LectureEnrollmentRequest) =>
-//     enrollmentsApi.get<LectureEnrollmentResponse>(`/check/${lectureId}`);
+const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
+  enrollmentsApi.get<Record<string, boolean>>(`/check/${lectureId}`);
 
 export const useEnrollments = (pagable: Pageable) => {
   return useQuery({
@@ -60,6 +60,22 @@ export const useDeleteEnrollments = () => {
     mutationFn: deleteEnrollments,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["enrollments"] });
+    },
+  });
+};
+
+export const useCheckEnrollment = (lectureId: number | undefined) => {
+  return useQuery({
+    queryKey: ["enrollment", lectureId],
+    enabled: !!lectureId,
+    select: (data) => {
+      return data.isEnrolled;
+    },
+    queryFn: async () => {
+      if (!lectureId) {
+        throw new Error("Lecture ID is required to check enrollment");
+      }
+      return await checkEnrollment({ lectureId });
     },
   });
 };
