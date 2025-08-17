@@ -5,11 +5,13 @@ import { Outlet } from "react-router";
 interface CourseDetailWrapperProps {
   sidebarContent?: React.ReactNode;
   isDashboard?: boolean;
+  isEnrolled: boolean;
 }
 
 const CourseDetailWrapper = ({
   sidebarContent,
   isDashboard = false,
+  isEnrolled,
 }: CourseDetailWrapperProps) => {
   if (isDashboard) {
     return (
@@ -20,7 +22,7 @@ const CourseDetailWrapper = ({
           </section>
           {sidebarContent && <div>{sidebarContent}</div>}
         </div>
-        <CourseDetailTabBar isEnrolled={true} />
+        <CourseDetailTabBar isEnrolled={isEnrolled} />
         <div className="mt-[1rem] w-full">
           <Outlet />
         </div>
@@ -33,7 +35,7 @@ const CourseDetailWrapper = ({
       <div className="flex w-full flex-row gap-[1rem] py-6">
         <section className="flex flex-1 flex-col gap-[1rem]">
           <CourseDetailHeader />
-          <CourseDetailTabBar isEnrolled={true} />
+          <CourseDetailTabBar isEnrolled={isEnrolled} />
           <div className="flex-1">
             <Outlet />
           </div>
