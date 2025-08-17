@@ -1,11 +1,9 @@
 package com.seniclass.server.domain.lecture.repository;
 
 import com.seniclass.server.domain.lecture.domain.Video;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -49,9 +47,9 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     /** 특정 강의에 동영상이 존재하는지 확인 */
     Boolean existsByChapterLectureId(Long lectureId);
 
-
-    /** 특정 강의의 사용자가 다음에 시청할 동영상 리스트 조회*/
-    @Query("""
+    /** 특정 강의의 사용자가 다음에 시청할 동영상 리스트 조회 */
+    @Query(
+            """
            SELECT v
            FROM Video v
              JOIN v.chapter c
@@ -66,13 +64,14 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
             )
     ORDER BY v.createdDt ASC
     """)
-    List<Video> findNextVideo(@Param("lectureId") Long lectureId,
-                              @Param("userId") Long userId,
-                              @Param("now") LocalDateTime now,
-                              Pageable pageable);
+    List<Video> findNextVideo(
+            @Param("lectureId") Long lectureId,
+            @Param("userId") Long userId,
+            @Param("now") LocalDateTime now,
+            Pageable pageable);
 
-
-    @Query("""
+    @Query(
+            """
            SELECT v
            FROM Video v
              JOIN v.chapter c
@@ -82,8 +81,9 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
              AND v.publicationDateTime <= :now
            ORDER BY v.publicationDateTime DESC, v.createdDt DESC, v.id DESC
            """)
-    List<Video> findLatestUploadedForLectureByTeacher(@Param("teacherId") Long teacherId,
-                                                      @Param("lectureId") Long lectureId,
-                                                      @Param("now") LocalDateTime now,
-                                                      Pageable pageable);
+    List<Video> findLatestUploadedForLectureByTeacher(
+            @Param("teacherId") Long teacherId,
+            @Param("lectureId") Long lectureId,
+            @Param("now") LocalDateTime now,
+            Pageable pageable);
 }

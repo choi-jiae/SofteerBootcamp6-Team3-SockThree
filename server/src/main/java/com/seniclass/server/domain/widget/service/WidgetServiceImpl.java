@@ -28,7 +28,6 @@ import com.seniclass.server.domain.user.domain.User;
 import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.domain.widget.dto.response.*;
 import com.seniclass.server.global.exception.CommonException;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -251,22 +250,32 @@ public class WidgetServiceImpl implements WidgetService {
 
         Video video = null;
 
-        if (user.getRole() == UserRole.TEACHER){
+        if (user.getRole() == UserRole.TEACHER) {
             // 강사가 해당 강의의 동영상을 조회할 수 있는지 확인
             if (!lecture.getTeacher().getId().equals(userId)) {
                 throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
             }
 
-            video = videoRepository.findLatestUploadedForLectureByTeacher(userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1)).get(1);
+            video =
+                    videoRepository
+                            .findLatestUploadedForLectureByTeacher(
+                                    userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1))
+                            .get(1);
 
         } else {
             // 수강중인 강좌인지 확인
-            lectureEnrollmentRepository.findByStudentIdAndLectureId(userId, lectureId)
-                    .orElseThrow(() -> new CommonException(LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(userId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
 
             // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
-            List<Video> videoList = videoRepository.findNextVideo(lectureId, userId, java.time.LocalDateTime.now(),
-                    PageRequest.of(0, 1));
+            List<Video> videoList =
+                    videoRepository.findNextVideo(
+                            lectureId, userId, java.time.LocalDateTime.now(), PageRequest.of(0, 1));
 
             Optional<Video> nextVideo = videoList.stream().findFirst();
 
@@ -277,9 +286,6 @@ public class WidgetServiceImpl implements WidgetService {
             video = nextVideo.get();
         }
 
-        return NextVideoWidgetResponse.of(
-                video.getId(),
-                video.getName(),
-                video.getDescription());
+        return NextVideoWidgetResponse.of(video.getId(), video.getName(), video.getDescription());
     }
 }
