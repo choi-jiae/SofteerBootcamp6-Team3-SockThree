@@ -42,7 +42,7 @@ const CourseInfoCard = (cardData: CourseInfoCardProps) => {
 const cardTopContainer = ({ tags, heartCount }: Course) => {
   return (
     <div className="flex w-full justify-between">
-      <div className="flex flex-row items-center gap-[1.06rem]">
+      <div className="flex flex-row items-center gap-[0.6rem]">
         <HeartIcon className="w-[1.75rem] text-main-500" />
         <span className="typo-label-1 p-[.625rem] text-main-500">
           {heartCount}
