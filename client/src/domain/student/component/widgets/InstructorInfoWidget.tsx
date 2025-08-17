@@ -51,8 +51,8 @@ const SmallInfoWidget = ({
       <div className="flex items-center justify-start gap-[.75rem]">
         <GradationChip>
           <div className="typo-label-4 flex items-center gap-0.5">
-            <span className="text-gray-600">신뢰도</span>
-            <span className="typo-label-3">{data.trustPercent}%</span>
+            <span className="text-gray-600">질문 답변율</span>
+            <span className="typo-label-3">{data.qnaResponseRate}%</span>
           </div>
         </GradationChip>
         <div className="flex items-end justify-center gap-1">
@@ -97,8 +97,8 @@ const LargeInfoWidget = ({
             <div className="flex items-center justify-start gap-[.75rem]">
               <GradationChip>
                 <div className="typo-label-4 flex items-center gap-1">
-                  <span className="text-gray-600">신뢰도</span>
-                  <span className="typo-label-3">{data.trustPercent}%</span>
+                  <span className="text-gray-600">질문 답변율</span>
+                  <span className="typo-label-3">{data.qnaResponseRate}%</span>
                 </div>
               </GradationChip>
               <div className="flex items-end justify-center gap-1">

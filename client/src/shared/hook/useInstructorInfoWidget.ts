@@ -9,8 +9,8 @@ export const useInstructorWidget = (
   const {
     profileImageUrl,
     name = "김골프",
-    qnaResponseRate: trustPercent,
-    averageReviewRating: rating,
+    qnaResponseRate,
+    averageReviewRating,
     instruction: tagline = "골프의 모든 것을 알려드려요!",
     careerList,
     totalLectureCount,
@@ -28,6 +28,9 @@ export const useInstructorWidget = (
   const rightBullets: Bullet[] = careerList
     .slice(3, 6)
     .map((text, index) => ({ id: index + 4, text }));
+
+  // 별점 반올림
+  const rating = averageReviewRating.toFixed(1);
 
   // 통계 정보
   const stats = [
@@ -59,14 +62,14 @@ export const useInstructorWidget = (
     {
       key: "avgScore",
       label: "평균 강의 평가",
-      value: rating?.toFixed(1),
+      value: rating,
     },
   ];
 
   return {
     profileImageUrl,
     name,
-    trustPercent,
+    qnaResponseRate,
     rating,
     tagline,
     job,
