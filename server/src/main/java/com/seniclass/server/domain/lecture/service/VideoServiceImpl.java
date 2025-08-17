@@ -181,12 +181,11 @@ public class VideoServiceImpl implements VideoService {
                 "lectures/%d/chapters/%d/video/%d/full", lectureId, chapterId, videoId);
     }
 
-    /** UploadTime을 기반으로 다음 공개 일정을 계산:
-     *  - 강좌 시작 전이면 startDate 이후 첫 업로드 시간
-     *  - 강좌 시작 후면 현재(now) 이후 가장 가까운 업로드 시간
+    /**
+     * UploadTime을 기반으로 다음 공개 일정을 계산: - 강좌 시작 전이면 startDate 이후 첫 업로드 시간 - 강좌 시작 후면 현재(now) 이후 가장 가까운
+     * 업로드 시간
      */
-    private LocalDateTime calculateNextPublicationDateTime(
-            Lecture lecture) {
+    private LocalDateTime calculateNextPublicationDateTime(Lecture lecture) {
 
         List<UploadTime> uploadTimes = uploadTimeService.getAllUploadTimesEntity(lecture);
         LocalDateTime now = LocalDateTime.now();
@@ -223,7 +222,6 @@ public class VideoServiceImpl implements VideoService {
 
         return nextPublicationTime;
     }
-
 
     private CookiesForCustomPolicy getSignedCookies(Long lectureId, Long chapterId, Long videoId) {
         // 1) 접근 경로 패턴과 만료 시각
