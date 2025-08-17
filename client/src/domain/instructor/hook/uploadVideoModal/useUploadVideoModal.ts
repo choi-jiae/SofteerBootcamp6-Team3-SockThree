@@ -5,7 +5,8 @@ import {
 } from "@/domain/instructor/api/chapters";
 import { useSelectVideo } from "@/domain/instructor/hook/uploadVideoModal/useSelectVideo";
 import { useUpdateTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateTitle";
-
+import { useCreatePresignedUrl } from "@/domain/instructor/api/lectures";
+import { useUploadVideoValidation } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoValidation";
 interface VideoData {
   id: string;
   videoName: string;
@@ -31,16 +32,61 @@ export const useUploadVideoModal = ({
     handleFileSelect,
     handleVideoDelete,
     resetSelectedVideos,
+    updateVideoInfo,
+    getVideoInfo,
   } = useSelectVideo();
 
   // 목차명 변경 훅 사용
   const {
     contentsTitle,
     contentsTitleMaxLength,
-    handleContentsTitleChange,
+    handleContentsTitleChange: originalHandleContentsTitleChange,
     updateTitle,
     resetTitle,
   } = useUpdateTitle(initialTitle);
+
+  // 입력 검증 훅 사용
+  const {
+    validationErrors,
+    validateInputs,
+    resetChapterTitleError,
+    resetVideoErrors,
+  } = useUploadVideoValidation({
+    contentsTitle,
+    selectedVideos,
+  });
+
+  // 목차명 변경 시 에러 클리어
+  const handleContentsTitleChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      originalHandleContentsTitleChange(event);
+      if (validationErrors.chapterTitle) {
+        resetChapterTitleError();
+      }
+    },
+    [
+      originalHandleContentsTitleChange,
+      validationErrors.chapterTitle,
+      resetChapterTitleError,
+    ]
+  );
+
+  // 비디오 정보 업데이트 시 에러 클리어
+  const updateVideoInfoWithValidation = useCallback(
+    (
+      videoId: string,
+      field: "videoTitle" | "videoDescription",
+      value: string
+    ) => {
+      updateVideoInfo(videoId, field, value);
+
+      // 해당 비디오의 에러 클리어
+      if (validationErrors.videos?.[videoId]) {
+        resetVideoErrors(videoId);
+      }
+    },
+    [updateVideoInfo, validationErrors.videos, resetVideoErrors]
+  );
 
   // 상태 초기화
   const resetState = useCallback(() => {
@@ -60,6 +106,7 @@ export const useUploadVideoModal = ({
         },
       });
       console.log("챕터 수정 성공:", updatedChapter);
+      return true;
     } catch (error) {
       console.error("챕터 수정 중 오류:", error);
       alert("챕터 수정에 실패했습니다.");
@@ -74,6 +121,7 @@ export const useUploadVideoModal = ({
         name: contentsTitle,
       });
       console.log("챕터 생성 성공:", newChapter);
+      return newChapter.id;
     } catch (error) {
       console.error("챕터 생성 중 오류:", error);
       alert("챕터 생성에 실패했습니다.");
@@ -82,11 +130,24 @@ export const useUploadVideoModal = ({
   };
 
   // 동영상 업로드 및 챕터 생성
-  const handleUploadClick = async (chapterId: number | null, lectureId: number) => {
-    if (!contentsTitle.trim()) {
-      alert("목차명을 입력해주세요.");
-      return false;
+  const handleUploadClick = async (
+    chapterId: number | null,
+    lectureId: number
+  ) => {
+ 
+    const isValid = validateInputs();
+    if (!isValid) {
+      console.log("입력 검증 실패");
+      return false; 
     }
+
+    try {
+      if (chapterId) {
+        // 챕터 수정 모드
+        const updateResult = await handleUpdateChapter(chapterId);
+        if (updateResult === false) {
+          return false;
+        }
 
     if (chapterId) {
       await handleUpdateChapter(chapterId);

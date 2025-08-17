@@ -29,7 +29,7 @@ export const useSelectVideo = () => {
         const newItem: VideoData = {
           id: crypto.randomUUID(),
           videoName: file.name,
-          videoLength: Math.round(durationSec) / 60,
+          videoLength: durationSec,
           videoTitle: "",
           videoDescription: "",
         };
@@ -43,6 +43,24 @@ export const useSelectVideo = () => {
     },
     [getVideoDuration]
   );
+
+  // 비디오 정보 업데이트
+  const updateVideoInfo = (
+    videoId: string,
+    field: "videoTitle" | "videoDescription",
+    value: string
+  ) => {
+    setSelectedVideos((prev) =>
+      prev.map((video) =>
+        video.id === videoId ? { ...video, [field]: value } : video
+      )
+    );
+  };
+
+  // 비디오 정보 가져오기
+  const getVideoInfo = (videoId: string) => {
+    return selectedVideos.find((video) => video.id === videoId);
+  };
 
   // 비디오 삭제
   const handleVideoDelete = useCallback((id: string) => {
@@ -61,5 +79,7 @@ export const useSelectVideo = () => {
     handleFileSelect,
     handleVideoDelete,
     resetSelectedVideos,
+    updateVideoInfo,
+    getVideoInfo,
   };
 };
