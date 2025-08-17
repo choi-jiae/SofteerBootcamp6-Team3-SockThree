@@ -100,8 +100,6 @@ const createPresignedUrl = (
     data
   );
 
-//@TODO: S3 업로드 api
-
 // ========================
 //   * lectures API 훅  *
 // ========================
