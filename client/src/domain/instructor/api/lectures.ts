@@ -90,7 +90,7 @@ const updateWidgetSettings = (
 
 /* Video */
 // 영상 업로드
-const getPresignedUrl = (
+const createPresignedUrl = (
   lectureId: number,
   chapterId: number,
   data: VideoUploadRequest
@@ -180,7 +180,7 @@ export const useUpdateWidgetSettings = () => {
   });
 };
 
-export const useGetPresignedUrl = () => {
+export const useCreatePresignedUrl = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({
@@ -191,7 +191,7 @@ export const useGetPresignedUrl = () => {
       lectureId: number;
       chapterId: number;
       data: VideoUploadRequest;
-    }) => getPresignedUrl(lectureId, chapterId, data),
+    }) => createPresignedUrl(lectureId, chapterId, data),
     onSuccess: (response, { lectureId, chapterId }) => {
       qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
     },
