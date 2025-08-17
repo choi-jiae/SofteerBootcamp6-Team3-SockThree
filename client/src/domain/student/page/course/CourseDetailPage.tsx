@@ -12,6 +12,7 @@ const CourseDetailPage = () => {
   const location = useLocation();
   const isDashboard = location.pathname.includes("/dashboard");
 
+  // 현재 페이지가 대시보드인지 여부에 따라 사이드바 컴포넌트를 결정
   const rightSideBarComponent = isDashboard ? (
     <CourseInfoCardAttend />
   ) : (
