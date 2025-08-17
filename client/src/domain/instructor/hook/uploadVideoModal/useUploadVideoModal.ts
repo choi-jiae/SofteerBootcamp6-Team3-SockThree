@@ -93,10 +93,10 @@ export const useUploadVideoModal = ({
   );
 
   // 상태 초기화
-  const resetState = useCallback(() => {
+  const resetState = () => {
     resetSelectedVideos();
     resetTitle();
-  }, []);
+  };
 
   const updateChapter = useUpdateChapter();
   const createChapter = useCreateChapter();
@@ -155,7 +155,7 @@ export const useUploadVideoModal = ({
         await uploadVideosToS3(chapterId, lectureId);
       } else {
         // 챕터 생성 모드
-        let newChapterId = await handleCreateChapter(lectureId);
+        const newChapterId = await handleCreateChapter(lectureId);
         if (!newChapterId) {
           return false;
         }
