@@ -11,7 +11,7 @@ const CourseDetailTabBar = ({
   const location = useLocation();
 
   const baseTabs = [
-    { path: "", label: "개요" }, // 기본 경로 추가
+    { path: "/overview", label: "개요" },
     { path: "/curriculum", label: "커리큘럼" },
     { path: "/reviews", label: "리뷰" },
   ];
@@ -27,9 +27,13 @@ const CourseDetailTabBar = ({
   if (isEnrolled) {
     const dashboardTab = extraTabs.find((t) => t.path === "/dashboard")!;
     const otherExtraTabs = extraTabs.filter((t) => t.path !== "/dashboard");
-    tabs = [dashboardTab, ...baseTabs, ...otherExtraTabs];
+
+    const overviewTab = baseTabs.find((t) => t.path === "/overview")!;
+    const otherBaseTabs = baseTabs.filter((t) => t.path !== "/overview");
+
+    tabs = [dashboardTab, ...otherExtraTabs, ...otherBaseTabs, overviewTab];
   } else {
-    tabs = [...baseTabs, ...extraTabs.filter((t) => !t.gated)];
+    tabs = [...baseTabs];
   }
 
   const isActiveTab = (tabPath: string) => {
