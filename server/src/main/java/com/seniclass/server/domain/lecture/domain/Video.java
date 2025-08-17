@@ -25,6 +25,10 @@ public class Video extends BaseTimeEntity {
     private String name;
 
     @Column(nullable = false)
+    @Lob
+    private String description;
+
+    @Column(nullable = false)
     private Long duration;
 
     @Column(nullable = false)
@@ -46,6 +50,7 @@ public class Video extends BaseTimeEntity {
     @Builder(access = AccessLevel.PRIVATE)
     private Video(
             String name,
+            String description,
             Long duration,
             String uploadPath,
             String streamingPath,
@@ -53,6 +58,7 @@ public class Video extends BaseTimeEntity {
             boolean streamable,
             Chapter chapter) {
         this.name = name;
+        this.description = description;
         this.duration = duration;
         this.uploadPath = uploadPath;
         this.streamingPath = streamingPath;
@@ -63,12 +69,14 @@ public class Video extends BaseTimeEntity {
 
     public static Video createVideo(
             String name,
+            String description,
             Long duration,
             String uploadPath,
             LocalDateTime publicationDateTime,
             Chapter chapter) {
         return Video.builder()
                 .name(name)
+                .description(description)
                 .duration(duration)
                 .uploadPath(uploadPath)
                 .publicationDateTime(publicationDateTime)

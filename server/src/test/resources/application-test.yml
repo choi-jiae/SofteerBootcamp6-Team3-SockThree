@@ -1,0 +1,4 @@
+aws:
+  cloudfront:
+    key-pair-id: TEST_KEY_PAIR_ID
+    private-key-path: ./test-private-key.pem

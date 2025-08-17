@@ -2,27 +2,36 @@ package com.seniclass.server.domain.lecture.service;
 
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Chapter;
+import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.UploadTime;
 import com.seniclass.server.domain.lecture.domain.Video;
 import com.seniclass.server.domain.lecture.dto.request.VideoUploadRequest;
+import com.seniclass.server.domain.lecture.dto.response.VideoStreamResponse;
 import com.seniclass.server.domain.lecture.dto.response.VideoUploadResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.ChapterErrorCode;
+import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.ChapterRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
+import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
+import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
+import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import com.seniclass.server.global.exception.CommonException;
-import com.seniclass.server.global.exception.errorcode.LectureErrorCode;
-import com.seniclass.server.global.exception.errorcode.UserErrorCode;
-import java.time.DayOfWeek;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import jakarta.servlet.http.HttpServletResponse;
+import java.nio.file.Path;
+import java.time.*;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import software.amazon.awssdk.services.cloudfront.CloudFrontUtilities;
+import software.amazon.awssdk.services.cloudfront.cookie.CookiesForCustomPolicy;
+import software.amazon.awssdk.services.cloudfront.model.CustomSignerRequest;
 
 @Service
 @Transactional
@@ -34,6 +43,14 @@ public class VideoServiceImpl implements VideoService {
     private final ChapterRepository chapterRepository;
     private final S3Service s3Service;
     private final UploadTimeService uploadTimeService;
+    private final LectureEnrollmentRepository lectureEnrollmentRepository;
+    private final CloudFrontUtilities cfUtil = CloudFrontUtilities.create();
+
+    @Value("${aws.cloudfront.key-pair-id}")
+    private String cloudFrontKeyPairId;
+
+    @Value("${aws.cloudfront.private-key-path}")
+    private String cloudFrontPrivateKeyPath;
 
     @Override
     public VideoUploadResponse createVideoForUpload(
@@ -62,6 +79,7 @@ public class VideoServiceImpl implements VideoService {
         Video video =
                 Video.createVideo(
                         request.title(),
+                        request.description(),
                         request.duration(),
                         tempS3Key,
                         publicationDateTime,
@@ -108,6 +126,48 @@ public class VideoServiceImpl implements VideoService {
         log.info("Video upload finalized: videoId={}, streamingPath={}", videoId, streamingPath);
     }
 
+    @Override
+    public VideoStreamResponse getVideoStreamUrl(
+            Long userId,
+            Long lectureId,
+            Long chapterId,
+            Long videoId,
+            HttpServletResponse response) {
+
+        // 1. 유저가 해당 강의를 수강 중인지 확인
+        lectureEnrollmentRepository
+                .findByStudentIdAndLectureId(userId, lectureId)
+                .orElseThrow(
+                        () ->
+                                new CommonException(
+                                        LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
+
+        // 2. Video 엔티티 조회
+        Video video =
+                videoRepository
+                        .findByChapterIdAndChapterLectureIdAndId(chapterId, lectureId, videoId)
+                        .orElseThrow(() -> new CommonException(VideoErrorCode.VIDEO_NOT_FOUND));
+
+        // 3. Video가 스트리밍 가능한 상태인지 확인
+        if (!video.getStreamable()) {
+            throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
+        }
+
+        // 4. Signed Cookie 설정
+        CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
+
+        // 5) Set-Cookie 헤더 세팅 (중요 속성 포함)
+        response.addHeader(
+                "Set-Cookie", toSetCookie("CloudFront-Policy", cookies.policyHeaderValue()));
+        response.addHeader(
+                "Set-Cookie",
+                toSetCookie("CloudFront-Key-Pair-Id", cookies.keyPairIdHeaderValue()));
+        response.addHeader(
+                "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
+
+        return new VideoStreamResponse(video.getStreamingPath());
+    }
+
     /** 임시 S3 키 생성 (Video 엔티티 생성용) */
     private String generateTempS3Key(Long lectureId, Long chapterId) {
         long timestamp = System.currentTimeMillis();
@@ -121,35 +181,94 @@ public class VideoServiceImpl implements VideoService {
                 "lectures/%d/chapters/%d/video/%d/full", lectureId, chapterId, videoId);
     }
 
-    /** UploadTime을 기반으로 다음 공개 일정을 계산 현재 시간 이후 가장 가까운 업로드 시간을 반환 */
-    private LocalDateTime calculateNextPublicationDateTime(
-            com.seniclass.server.domain.lecture.domain.Lecture lecture) {
+    /**
+     * UploadTime을 기반으로 다음 공개 일정을 계산: - 강좌 시작 전이면 startDate 이후 첫 업로드 시간 - 강좌 시작 후면 현재(now) 이후 가장 가까운
+     * 업로드 시간
+     */
+    private LocalDateTime calculateNextPublicationDateTime(Lecture lecture) {
+
         List<UploadTime> uploadTimes = uploadTimeService.getAllUploadTimesEntity(lecture);
         LocalDateTime now = LocalDateTime.now();
+
+        // 1) 기준 시각(base) 결정: 강좌 시작 전이면 startDate 00:00, 아니면 now
+        LocalDateTime base = now;
+        LocalDate startDate = lecture.getStartDate(); // LocalDate
+        LocalDateTime startAt = startDate.atStartOfDay();
+
+        if (now.isBefore(startAt)) {
+            base = startAt;
+        }
+
         LocalDateTime nextPublicationTime = null;
 
         for (UploadTime uploadTime : uploadTimes) {
             DayOfWeek targetDayOfWeek = uploadTime.getDayOfWeek();
             LocalTime targetTime = uploadTime.getScheduledAt();
 
-            // 이번 주 해당 요일의 날짜 계산
-            LocalDateTime thisWeekTarget =
-                    now.with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
+            // 2) 앵커 주(week)에서 target 요일·시각 계산
+            LocalDateTime candidate =
+                    base.with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
                             .with(targetTime)
                             .withSecond(0)
                             .withNano(0);
 
-            // 현재 시간보다 이전이면 다음 주로 이동
-            if (thisWeekTarget.isBefore(now) || thisWeekTarget.isEqual(now)) {
-                thisWeekTarget = thisWeekTarget.plusWeeks(1);
+            // 3) 앵커 시간보다 과거/동일이면 다음 주로 이동
+            if (!candidate.isAfter(base)) {
+                candidate = candidate.plusWeeks(1);
             }
 
-            // 가장 가까운 시간 선택
-            if (nextPublicationTime == null || thisWeekTarget.isBefore(nextPublicationTime)) {
-                nextPublicationTime = thisWeekTarget;
+            // 4) 가장 가까운 후보 선택
+            if (nextPublicationTime == null || candidate.isBefore(nextPublicationTime)) {
+                nextPublicationTime = candidate;
             }
         }
 
         return nextPublicationTime;
+    }
+
+    private CookiesForCustomPolicy getSignedCookies(Long lectureId, Long chapterId, Long videoId) {
+        // 1) 접근 경로 패턴과 만료 시각
+        String resourcePattern =
+                "https://cdn.senicle.com/lectures/"
+                        + lectureId
+                        + "/"
+                        + "chapters"
+                        + chapterId
+                        + "videos"
+                        + videoId
+                        + "/*";
+        Instant expiresAt = Instant.now().plus(120, ChronoUnit.SECONDS); // TTL 120초
+
+        // 2) Private Key 파일 경로 & CloudFront 공개키 ID(콘솔에 보이는 Public Key Id)
+        Path privateKey = Path.of(cloudFrontPrivateKeyPath);
+        String keyPairId = cloudFrontKeyPairId;
+
+        // 3) CustomSignerRequest 생성
+        try {
+            CustomSignerRequest req =
+                    CustomSignerRequest.builder()
+                            // URL 하나가 아니라 "경로 패턴"을 쿠키로 보호 (세그먼트 전체 커버)
+                            .resourceUrl(resourcePattern)
+                            .privateKey(privateKey)
+                            .keyPairId(keyPairId)
+                            .expirationDate(expiresAt)
+                            .build();
+
+            // 4) 쿠키 3종 생성
+            return cfUtil.getCookiesForCustomPolicy(req);
+        } catch (Exception e) {
+            log.error("Failed to create CustomSignerRequest", e);
+            throw new CommonException(VideoErrorCode.VIDEO_SIGNING_FAILED);
+        }
+    }
+
+    private String toSetCookie(String name, String value) {
+        int maxAge = 120; // 만료와 동일하게
+        return name
+                + "="
+                + value
+                + "; Domain=.senicle.com; Path=/; Max-Age="
+                + maxAge
+                + "; HttpOnly; Secure; SameSite=Lax";
     }
 }

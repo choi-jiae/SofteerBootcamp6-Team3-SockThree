@@ -17,12 +17,14 @@ export function createApi(basePath: string) {
     post: <TRes, TBody>(
       path = "",
       body?: TBody | FormData,
+      query?: Record<string, string | number | boolean | undefined | object>,
       opts?: { signal?: AbortSignal; headers?: Record<string, string> }
     ) =>
       request<TRes, TBody>({
         method: "POST",
         path: `${basePath}${path}`,
         ...(body instanceof FormData ? { rawBody: body } : { body }),
+        query: query,
         signal: opts?.signal,
         headers: opts?.headers,
       }),
@@ -41,12 +43,14 @@ export function createApi(basePath: string) {
     put: <TRes, TBody>(
       path = "",
       body?: TBody | FormData,
+      query?: Record<string, string | number | boolean | undefined | object>,
       opts?: { signal?: AbortSignal; headers?: Record<string, string> }
     ) =>
       request<TRes, TBody>({
         method: "PUT",
         path: `${basePath}${path}`,
         ...(body instanceof FormData ? { rawBody: body } : { body }),
+        query: query,
         signal: opts?.signal,
         headers: opts?.headers,
       }),
