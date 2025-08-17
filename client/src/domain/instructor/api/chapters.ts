@@ -22,7 +22,7 @@ const deleteChapter = (chapterId: number) => {
 
 // 챕터 수정
 const updateChapter = (chapterId: number, request: ChapterCreateRequest) => {
-  return chaptersApi.put<ChapterResponse, ChapterUpdateRequest>(
+  return chaptersApi.patch<ChapterResponse, ChapterUpdateRequest>(
     `/${chapterId}`,
     request
   );
