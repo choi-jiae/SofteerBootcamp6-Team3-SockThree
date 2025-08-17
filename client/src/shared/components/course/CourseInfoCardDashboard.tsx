@@ -127,6 +127,7 @@ const ProgressDonut = ({ value }: { value: number }) => {
         stroke="none"
         paddingAngle={0}
         cornerRadius={0}
+        isAnimationActive={false}
       >
         {/* 진행 구간 = 그라디언트 */}
         <Cell fill="url(#donutGradient)" />
