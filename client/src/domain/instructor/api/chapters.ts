@@ -28,10 +28,10 @@ const updateChapter = (chapterId: number, request: ChapterCreateRequest) => {
   );
 };
 
-export const useCreateChapter = () => {
+export const useCreateChapter = (request: ChapterCreateRequest) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (request: ChapterCreateRequest) => createChapter(request),
+    mutationFn: () => createChapter(request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["chapters"] });
     },
