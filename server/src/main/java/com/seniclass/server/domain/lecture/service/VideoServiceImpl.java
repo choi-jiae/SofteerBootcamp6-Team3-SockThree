@@ -81,6 +81,7 @@ public class VideoServiceImpl implements VideoService {
         Video video =
                 Video.createVideo(
                         request.title(),
+                        request.description(),
                         request.duration(),
                         tempS3Key,
                         publicationDateTime,
