@@ -21,17 +21,17 @@ const deleteChapter = (chapterId: number) => {
 };
 
 // 챕터 수정
-const updateChapter = (chapterId: number, request: ChapterCreateRequest) => {
-  return chaptersApi.patch<ChapterResponse, ChapterUpdateRequest>(
+const updateChapter = (chapterId: number, request: ChapterUpdateRequest) => {
+  return chaptersApi.put<ChapterResponse, ChapterUpdateRequest>(
     `/${chapterId}`,
     request
   );
 };
 
-export const useCreateChapter = (request: ChapterCreateRequest) => {
+export const useCreateChapter = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => createChapter(request),
+    mutationFn: (request: ChapterCreateRequest) => createChapter(request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["chapters"] });
     },
@@ -48,13 +48,11 @@ export const useDeleteChapter = (chapterId: number) => {
   });
 };
 
-export const useUpdateChapter = (
-  chapterId: number,
-  request: ChapterCreateRequest
-) => {
+export const useUpdateChapter = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => updateChapter(chapterId, request),
+    mutationFn: ({ chapterId, request }: { chapterId: number; request: ChapterUpdateRequest }) =>
+      updateChapter(chapterId, request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["chapters"] });
     },
