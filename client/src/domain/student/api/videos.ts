@@ -17,8 +17,8 @@ const getVideoProgress = (pageable: Pageable) =>
   videosApi.get<PageVideoProgressResponse>("/progress", { pageable });
 
 // 비디오 진행 상황 업데이트
-const putVideoProgress = (data: VideoProgressRequest) =>
-  videosApi.put<VideoProgressRequest, VideoProgressResponse>(`/progress`, data);
+const updateVideoProgress = (data: VideoProgressRequest) =>
+  videosApi.put<VideoProgressResponse, VideoProgressRequest>(`/progress`, data);
 
 // 특정 비디오 진행 상황 조회
 const getVideoProgressByVideoId = (videoId: number) =>
@@ -41,10 +41,10 @@ export const useGetVideoProgress = (pageable: Pageable) => {
   });
 };
 
-export const usePutVideoProgress = (data: VideoProgressRequest) => {
+export const useUpdateVideoProgress = (data: VideoProgressRequest) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => putVideoProgress(data),
+    mutationFn: () => updateVideoProgress(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["videoProgress"] });
     },
