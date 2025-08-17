@@ -35,6 +35,8 @@ services:
       - JWT_REFRESH_TOKEN_VALIDITY=${JWT_REFRESH_TOKEN_VALIDITY:-2592000000}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - GITHUB_USERNAME=${GITHUB_USERNAME}
+      - CF_PUBLIC_KEY_ID=${CF_PUBLIC_KEY_ID}
+      - CF_PRIVATE_KEY_PATH=${CF_PRIVATE_KEY_PATH}
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
@@ -46,6 +48,8 @@ services:
       - redis
     networks:
       - app-network
+    volumes:
+      - /opt/senicle/secrets/private.pem:/run/secrets/private.pem:ro
 
   redis:
     image: redis:7.2-alpine
