@@ -16,7 +16,7 @@ const getVideoProgressByVideoId = (videoId: number, pageable: Pageable) =>
     pageable,
   });
 
-export const useGetVideoProgressByVideoId = (
+export const useVideoProgressByVideoId = (
   videoId: number,
   pageable: Pageable
 ) => {

@@ -18,7 +18,7 @@ const getEnrollmentsOfLecture = (lectureId: number, pagable: Pageable) =>
     pagable,
   });
 
-export const useGetEnrollmentsOfLecture = (
+export const useEnrollmentsOfLecture = (
   lectureId: number,
   pagable: Pageable
 ) => {
