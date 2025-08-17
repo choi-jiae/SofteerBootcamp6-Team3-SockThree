@@ -3,12 +3,13 @@ import Button from "@/shared/components/Button";
 import GradationChip from "@/shared/components/GradationChip";
 import Modal from "@/shared/components/Modal";
 import { forwardRef } from "react";
-import { useUploadVideoModal } from "@/domain/instructor/hook/useUploadVideoModal";
+import { useUploadVideoModal } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoModal";
 
 interface UploadVideoModalProps {
   onClose: () => void;
   title: string;
   chapterId: number | null;
+  lectureId: number;
 }
 interface VideoData {
   id: string;
@@ -19,28 +20,28 @@ interface VideoData {
 }
 
 const UploadVideoModal = forwardRef<HTMLDialogElement, UploadVideoModalProps>(
-  ({ onClose, title, chapterId }, ref) => {
+  ({ onClose, title, chapterId, lectureId }, ref) => {
     const {
       contentsTitle,
-      uploadVideos,
+      selectedVideos,
       fileInputRef,
       contentsTitleMaxLength,
       handleFileInputClick,
       handleFileSelect,
       handleVideoDelete,
       handleContentsTitleChange,
-      handleUpload,
-    } = useUploadVideoModal(title);
+      handleUploadClick,
+    } = useUploadVideoModal({ initialTitle: title, onClose });
 
-    const renderVideoUploadItems = (uploadVideos: VideoData[]) => {
-      if (uploadVideos.length === 0) {
+    const renderVideoUploadItems = (selectedVideos: VideoData[]) => {
+      if (selectedVideos.length === 0) {
         return (
           <div className="flex h-full items-center justify-center text-gray-400">
             동영상 업로드 버튼을 눌러 동영상을 업로드 해주세요.
           </div>
         );
       } else {
-        return uploadVideos.map((video) => (
+        return selectedVideos.map((video) => (
           <EditVideoInfoItem
             key={video.id}
             id={video.id}
@@ -87,7 +88,7 @@ const UploadVideoModal = forwardRef<HTMLDialogElement, UploadVideoModalProps>(
                 </button>
               </div>
               <div className="flex h-[17.4375rem] flex-col gap-[1.125rem] overflow-y-auto">
-                {renderVideoUploadItems(uploadVideos)}
+                {renderVideoUploadItems(selectedVideos)}
               </div>
             </div>
 
@@ -104,7 +105,7 @@ const UploadVideoModal = forwardRef<HTMLDialogElement, UploadVideoModalProps>(
               <Button
                 variant="outline"
                 className="typo-body-4 flex-1/2 rounded-[.9375rem]"
-                onClick={() => handleUpload(chapterId)}
+                onClick={() => handleUploadClick(chapterId, lectureId)}
               >
                 강의 등록 완료
               </Button>
