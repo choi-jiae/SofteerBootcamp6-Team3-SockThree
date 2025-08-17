@@ -1,7 +1,4 @@
 aws:
-  s3:
-    enabled: false
   cloudfront:
-    enabled: false
-    key-pair-id:
-    private-key-path:
+    key-pair-id: TEST_KEY_PAIR_ID
+    private-key-path: ./test-private-key.pem
