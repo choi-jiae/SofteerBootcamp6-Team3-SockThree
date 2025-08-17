@@ -56,7 +56,7 @@ const SmallInfoWidget = ({
           </div>
         </GradationChip>
         <div className="flex items-end justify-center gap-1">
-          <StarIcon className="w-[1rem]" />
+          <StarIcon className="w-[1rem] text-amber-400" />
           <span className="typo-label-0">{data.rating}</span>
         </div>
       </div>
@@ -102,7 +102,7 @@ const LargeInfoWidget = ({
                 </div>
               </GradationChip>
               <div className="flex items-end justify-center gap-1">
-                <StarIcon className="w-[1rem]" />
+                <StarIcon className="w-[1rem] text-amber-400" />
                 <span className="typo-label-0">{data.rating}</span>
               </div>
             </div>
