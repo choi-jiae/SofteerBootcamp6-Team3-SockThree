@@ -1,25 +1,40 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { components } from "@/shared/types/openapi";
+import type { Components } from "@/shared/types/openapi-type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
 
+/* 쿼리 키 정의 */
+const videoKeys = {
+  root: ["video"] as const,
+  lectures: () => [...videoKeys.root, "lectures"] as const,
+  lecture: (lectureId: number) => [...videoKeys.lectures(), lectureId] as const,
+  chapter: (lectureId: number, chapterId: number) =>
+    [...videoKeys.lecture(lectureId), "chapter", chapterId] as const,
+  upload: (lectureId: number, chapterId: number) =>
+    [...videoKeys.chapter(lectureId, chapterId), "upload"] as const,
+} as const;
+
 /* Lecture 관련 타입 정의 */
-export type LectureResponse = components["schemas"]["LectureResponse"];
+export type LectureResponse = Components["schemas"]["LectureResponse"];
 export type LectureCreateRequest =
-  components["schemas"]["LectureCreateRequest"];
+  Components["schemas"]["LectureCreateRequest"];
 export type LectureUpdateRequest =
-  components["schemas"]["LectureUpdateRequest"];
+  Components["schemas"]["LectureUpdateRequest"];
 export type UploadTimeCreateRequest =
-  components["schemas"]["UploadTimeCreateRequest"];
-export type UploadTimeResponse = components["schemas"]["UploadTimeResponse"];
+  Components["schemas"]["UploadTimeCreateRequest"];
+export type UploadTimeResponse = Components["schemas"]["UploadTimeResponse"];
 export type WidgetSettingResponse =
-  components["schemas"]["WidgetSettingResponse"];
+  Components["schemas"]["WidgetSettingResponse"];
 export type WidgetSettingUpdateRequest =
-  components["schemas"]["WidgetSettingUpdateRequest"];
+  Components["schemas"]["WidgetSettingUpdateRequest"];
 export type MyLectureStatusWidgetResponse =
-  components["schemas"]["MyLectureStatusWidgetResponse"];
+  Components["schemas"]["MyLectureStatusWidgetResponse"];
+
+/* Video 관련 타입 정의 */
+type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];
+type VideoUploadResponse = Components["schemas"]["VideoUploadResponse"];
 
 /* Lecture */
 // 강의 생성
@@ -72,6 +87,20 @@ const updateWidgetSettings = (
     `/${lectureId}/widget-settings`,
     data
   );
+
+/* Video */
+// 영상 업로드
+const createPresignedUrl = (
+  lectureId: number,
+  chapterId: number,
+  data: VideoUploadRequest
+) =>
+  lecturesApi.post<VideoUploadResponse, VideoUploadRequest>(
+    `/${lectureId}/chapters/${chapterId}/video`,
+    data
+  );
+
+//@TODO: S3 업로드 api
 
 // ========================
 //   * lectures API 훅  *
@@ -147,6 +176,24 @@ export const useUpdateWidgetSettings = () => {
       await queryClient.invalidateQueries({
         queryKey: ["lecture", variables.lectureId, "widget-settings"],
       });
+    },
+  });
+};
+
+export const useCreatePresignedUrl = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      lectureId,
+      chapterId,
+      data,
+    }: {
+      lectureId: number;
+      chapterId: number;
+      data: VideoUploadRequest;
+    }) => createPresignedUrl(lectureId, chapterId, data),
+    onSuccess: (response, { lectureId, chapterId }) => {
+      qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
     },
   });
 };
