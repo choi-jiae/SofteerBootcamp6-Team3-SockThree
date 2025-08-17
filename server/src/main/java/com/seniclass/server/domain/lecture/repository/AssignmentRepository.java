@@ -30,4 +30,7 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
     /** 위젯용: 특정 강의에서 마감 기한이 가장 빠른 과제 조회 */
     Optional<Assignment> findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
             Long lectureId, LocalDateTime now);
+
+    /** 특정 강의의 과제 수 조회 */
+    long countByLectureId(Long lectureId);
 }

@@ -3,11 +3,13 @@ package com.seniclass.server.domain.lecture.controller;
 import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.lecture.dto.request.VideoUploadRequest;
+import com.seniclass.server.domain.lecture.dto.response.VideoStreamResponse;
 import com.seniclass.server.domain.lecture.dto.response.VideoUploadResponse;
 import com.seniclass.server.domain.lecture.service.VideoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -51,5 +53,20 @@ public class VideoController {
 
         videoService.finalizeVideoUpload(lectureId, chapterId, videoId, streamingPath);
         return ResponseEntity.ok().build();
+    }
+
+    @Operation(
+            summary = "동영상 스트리밍 요청 (학생)",
+            description = "학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
+    @PostMapping("/{videoId}/stream")
+    @RequireAuth(roles = {UserRole.STUDENT})
+    public VideoStreamResponse finalizeVideoUpload(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "강의 ID", example = "1") @PathVariable Long lectureId,
+            @Parameter(description = "챕터 ID", example = "1") @PathVariable Long chapterId,
+            @Parameter(description = "동영상 ID", example = "1") @PathVariable Long videoId,
+            HttpServletResponse response) {
+
+        return videoService.getVideoStreamUrl(userId, lectureId, chapterId, videoId, response);
     }
 }

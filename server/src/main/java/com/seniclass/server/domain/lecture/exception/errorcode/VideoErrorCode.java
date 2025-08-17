@@ -14,10 +14,12 @@ public enum VideoErrorCode implements BaseErrorCode {
 
     // 400 Bad Request
     VIDEO_UPLOAD_INVALID(HttpStatus.BAD_REQUEST, "동영상 업로드 요청이 유효하지 않습니다."),
+    VIDEO_NOT_STREAMABLE(HttpStatus.BAD_REQUEST, "동영상 스트리밍이 불가능합니다."),
 
     // 500 Internal Server Error
     VIDEO_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "동영상 업로드에 실패했습니다."),
-    VIDEO_PROCESSING_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "동영상 처리에 실패했습니다.");
+    VIDEO_PROCESSING_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "동영상 처리에 실패했습니다."),
+    VIDEO_SIGNING_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "동영상 서명에 실패했습니다.");
 
     private final HttpStatus httpStatus;
     private final String message;

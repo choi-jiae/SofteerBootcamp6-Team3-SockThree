@@ -78,3 +78,7 @@ aws:
   s3:
     bucket: ${AWS_S3_BUCKET:senicle-bucket}
     enabled: ${AWS_S3_ENABLED:true}  # S3 사용 여부 (false면 로컬 저장소 사용)
+
+  cloudfront:
+    key-pair-id: ${CF_PUBLIC_KEY_ID}
+    private-key-path: ${CF_PRIVATE_KEY_PATH}
