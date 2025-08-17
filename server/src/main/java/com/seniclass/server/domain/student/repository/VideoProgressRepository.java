@@ -38,7 +38,7 @@ public interface VideoProgressRepository extends JpaRepository<VideoProgress, Lo
     /** 특정 강의의 학생별 진행 상황 목록 조회 (페이징 없음) */
     @Query(
             "SELECT vp FROM VideoProgress vp "
-                    + "JOIN vp.video v "
+                    + "JOIN FETCH vp.video v "
                     + "JOIN v.chapter c "
                     + "WHERE vp.student.id = :studentId AND c.lecture.id = :lectureId "
                     + "ORDER BY vp.updatedDt DESC")
@@ -48,7 +48,7 @@ public interface VideoProgressRepository extends JpaRepository<VideoProgress, Lo
     /** 특정 강의의 학생별 최근 진행 상황 조회 (특정 날짜 이후) */
     @Query(
             "SELECT vp FROM VideoProgress vp "
-                    + "JOIN vp.video v "
+                    + "JOIN FETCH vp.video v "
                     + "JOIN v.chapter c "
                     + "WHERE vp.student.id = :studentId AND c.lecture.id = :lectureId "
                     + "AND vp.updatedDt >= :afterDate "
@@ -57,4 +57,15 @@ public interface VideoProgressRepository extends JpaRepository<VideoProgress, Lo
             @Param("studentId") Long studentId,
             @Param("lectureId") Long lectureId,
             @Param("afterDate") LocalDateTime afterDate);
+
+    /** 특정 강의에서 80% 이상 시청한 비디오 개수 조회 */
+    @Query(
+            "SELECT COUNT(vp.id) "
+                    + "FROM VideoProgress vp "
+                    + "JOIN vp.video v "
+                    + "JOIN v.chapter c "
+                    + "WHERE vp.student.id = :studentId AND c.lecture.id = :lectureId "
+                    + "AND v.duration > 0 AND vp.playedTime >= (v.duration * 0.8)")
+    Long countCompletedVideosByStudentAndLecture(
+            @Param("studentId") Long studentId, @Param("lectureId") Long lectureId);
 }

@@ -205,10 +205,12 @@ public class StudentStatusServiceImpl implements StudentStatusService {
             totalLearningTime = 0L;
         }
 
-        // 시청한 영상 개수
-        List<VideoProgress> allProgress =
-                videoProgressRepository.findByStudentIdAndLectureId(studentId, lectureId);
-        Integer watchedVideoCount = allProgress.size();
+        // 80% 이상 시청한 영상 개수
+        Long completedVideoCount =
+                videoProgressRepository.countCompletedVideosByStudentAndLecture(
+                        studentId, lectureId);
+        Integer watchedVideoCount =
+                completedVideoCount != null ? completedVideoCount.intValue() : 0;
 
         // 최근 수강 강의 목록 (최근 7일, 최대 5개)
         LocalDateTime weekAgo = LocalDateTime.now().minusDays(7);
