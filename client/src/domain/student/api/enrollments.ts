@@ -8,11 +8,15 @@ const enrollmentsApi = createApi("/enrollments");
 /* Enrollment 관련 타입 정의 */
 type LectureEnrollmentRequest =
   Components["schemas"]["LectureEnrollmentRequest"];
+type Pageable = Components["schemas"]["Pageable"];
+type PageLectureEnrollmentResponse =
+  Components["schemas"]["PageLectureEnrollmentResponse"];
 type LectureEnrollmentResponse =
   Components["schemas"]["LectureEnrollmentResponse"];
 
 // 내 수강 강의 목록 조회
-const getEnrollments = () => enrollmentsApi.get<LectureEnrollmentResponse>();
+const getEnrollments = (pageable: Pageable) =>
+  enrollmentsApi.get<PageLectureEnrollmentResponse>("", { pageable });
 
 // 강의 수강 등록
 const postEnrollments = (data: LectureEnrollmentRequest) =>
@@ -22,8 +26,8 @@ const postEnrollments = (data: LectureEnrollmentRequest) =>
   );
 
 // 강의 수강 취소
-const deleteEnrollments = ({ lectureId }: LectureEnrollmentRequest) =>
-  enrollmentsApi.del(`/lecture/${lectureId}`);
+const deleteEnrollments = (lectureId: number) =>
+  enrollmentsApi.del<void>(`/lecture/${lectureId}`);
 
 // 내 수강 강의 수 조회
 // const getEnrollmentCount = () =>
@@ -34,17 +38,17 @@ const deleteEnrollments = ({ lectureId }: LectureEnrollmentRequest) =>
 // const checkEnrollment = ({lectureId}:LectureEnrollmentRequest) =>
 //     enrollmentsApi.get<LectureEnrollmentResponse>(`/check/${lectureId}`);
 
-export const useGetEnrollments = () => {
+export const useGetEnrollments = (pagable: Pageable) => {
   return useQuery({
     queryKey: ["enrollments"],
-    queryFn: getEnrollments,
+    queryFn: () => getEnrollments(pagable),
   });
 };
 
-export const usePostEnrollments = () => {
+export const usePostEnrollments = (data: LectureEnrollmentRequest) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: postEnrollments,
+    mutationFn: () => postEnrollments(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["enrollments"] });
     },
