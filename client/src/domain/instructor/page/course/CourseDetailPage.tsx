@@ -22,7 +22,7 @@ const CourseDetailPage = () => {
         }
       >
         <Route index element={<div></div>} />
-        <Route path="curriculum" element={<VideoUploadPage/>} />
+        <Route path="curriculum" element={<VideoUploadPage />} />
         <Route path="reviews" element={<div></div>} />
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
         <Route path="assignments" element={<div></div>} />

@@ -83,7 +83,7 @@ const VideoList = ({
                 uploadDate={video.uploadDate}
                 releaseDate={video.releaseDate}
                 isUploading={video.isUploading}
-              uploadProgress={video.uploadProgress} 
+                uploadProgress={video.uploadProgress}
               />
             ))}
           </div>

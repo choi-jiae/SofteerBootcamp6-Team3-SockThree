@@ -89,7 +89,7 @@ export const useUploadVideoModal = ({
         resetVideoErrors(videoId);
       }
     },
-    [updateVideoInfo, validationErrors.videos, resetVideoErrors]
+    [updateVideoInfo, validationErrors.videos]
   );
 
   // 상태 초기화
