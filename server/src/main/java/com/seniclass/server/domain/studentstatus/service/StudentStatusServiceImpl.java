@@ -1,7 +1,6 @@
 package com.seniclass.server.domain.studentstatus.service;
 
 import com.seniclass.server.domain.auth.service.AuthContext;
-import com.seniclass.server.domain.lecture.domain.Assignment;
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.Video;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
@@ -27,7 +26,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -132,55 +130,34 @@ public class StudentStatusServiceImpl implements StudentStatusService {
     }
 
     private Double calculateVideoProgressRate(Long lectureId, Long studentId) {
-        // 강의의 모든 비디오 조회
-        List<Video> lectureVideos =
-                videoRepository.findByChapterLectureIdOrderByChapterIdAscIdAsc(lectureId);
-        if (lectureVideos.isEmpty()) {
+
+        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        if (totalDuration == null || totalDuration == 0L) {
             return 0.0;
         }
 
-        // 학생의 비디오 진도 조회
-        List<VideoProgress> progressList =
-                videoProgressRepository.findByStudentIdAndLectureId(studentId, lectureId);
-
-        Map<Long, VideoProgress> progressMap =
-                progressList.stream()
-                        .collect(Collectors.toMap(vp -> vp.getVideo().getId(), vp -> vp));
-
-        long totalDuration = 0;
-        long watchedDuration = 0;
-
-        for (Video video : lectureVideos) {
-            totalDuration += video.getDuration();
-            VideoProgress progress = progressMap.get(video.getId());
-            if (progress != null) {
-                // 실제 시청 시간이 비디오 길이를 넘지 않도록 제한
-                watchedDuration += Math.min(progress.getPlayedTime(), video.getDuration());
-            }
+        Long watchedDuration =
+                videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, studentId);
+        if (watchedDuration == null) {
+            watchedDuration = 0L;
         }
 
-        return totalDuration > 0 ? (double) watchedDuration / totalDuration * 100 : 0.0;
+        return (double) watchedDuration / totalDuration * 100;
     }
 
     private Double calculateAssignmentProgressRate(Long lectureId, Long studentId) {
-        // 강의의 모든 과제 조회
-        List<Assignment> assignments = assignmentRepository.findByLectureId(lectureId);
-        if (assignments.isEmpty()) {
+        // 강의의 총 과제 수 조회
+        long totalCount = assignmentRepository.countByLectureId(lectureId);
+        if (totalCount == 0) {
             return 0.0;
         }
 
         // 학생이 제출한 과제 수 조회
-        int submittedCount = 0;
-        for (Assignment assignment : assignments) {
-            boolean submitted =
-                    assignmentSubmissionRepository.existsByStudentIdAndAssignmentId(
-                            studentId, assignment.getId());
-            if (submitted) {
-                submittedCount++;
-            }
-        }
+        long submittedCount =
+                assignmentSubmissionRepository.countByStudentIdAndAssignmentLectureId(
+                        studentId, lectureId);
 
-        return (double) submittedCount / assignments.size() * 100;
+        return (double) submittedCount / totalCount * 100;
     }
 
     private StudentDetailResponse.ProfileInfo buildProfileInfo(Student student) {
@@ -222,11 +199,15 @@ public class StudentStatusServiceImpl implements StudentStatusService {
         Double totalProgressRate = calculateVideoProgressRate(lectureId, studentId);
 
         // 총 학습 시간 계산
-        List<VideoProgress> allProgress =
-                videoProgressRepository.findByStudentIdAndLectureId(studentId, lectureId);
-        Long totalLearningTime = allProgress.stream().mapToLong(VideoProgress::getPlayedTime).sum();
+        Long totalLearningTime =
+                videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, studentId);
+        if (totalLearningTime == null) {
+            totalLearningTime = 0L;
+        }
 
         // 시청한 영상 개수
+        List<VideoProgress> allProgress =
+                videoProgressRepository.findByStudentIdAndLectureId(studentId, lectureId);
         Integer watchedVideoCount = allProgress.size();
 
         // 최근 수강 강의 목록 (최근 7일, 최대 5개)
@@ -262,24 +243,17 @@ public class StudentStatusServiceImpl implements StudentStatusService {
 
     private StudentDetailResponse.AssignmentStatus buildAssignmentStatus(
             Long lectureId, Long studentId) {
-        // 강의의 모든 과제 조회
-        List<Assignment> assignments = assignmentRepository.findByLectureId(lectureId);
-        Integer totalCount = assignments.size();
+        // 강의의 총 과제 수 조회
+        long totalCount = assignmentRepository.countByLectureId(lectureId);
 
         if (totalCount == 0) {
             return new StudentDetailResponse.AssignmentStatus(0.0, 0, 0, false);
         }
 
         // 제출한 과제 수 조회
-        Integer submittedCount = 0;
-        for (Assignment assignment : assignments) {
-            boolean submitted =
-                    assignmentSubmissionRepository.existsByStudentIdAndAssignmentId(
-                            studentId, assignment.getId());
-            if (submitted) {
-                submittedCount++;
-            }
-        }
+        long submittedCount =
+                assignmentSubmissionRepository.countByStudentIdAndAssignmentLectureId(
+                        studentId, lectureId);
 
         // 제출률 계산
         Double submissionRate = (double) submittedCount / totalCount * 100;
@@ -293,18 +267,13 @@ public class StudentStatusServiceImpl implements StudentStatusService {
                         .withSecond(0)
                         .withNano(0);
 
-        boolean submittedThisWeek = false;
-        for (Assignment assignment : assignments) {
-            List<AssignmentSubmission> submissions =
-                    assignmentSubmissionRepository.findByStudentIdAndAssignmentIdAndCreatedDtAfter(
-                            studentId, assignment.getId(), startOfWeek);
-            if (!submissions.isEmpty()) {
-                submittedThisWeek = true;
-                break;
-            }
-        }
+        List<AssignmentSubmission> submissionsThisWeek =
+                assignmentSubmissionRepository
+                        .findByStudentIdAndAssignmentLectureIdAndCreatedDtAfter(
+                                studentId, lectureId, startOfWeek);
+        boolean submittedThisWeek = !submissionsThisWeek.isEmpty();
 
         return new StudentDetailResponse.AssignmentStatus(
-                submissionRate, submittedCount, totalCount, submittedThisWeek);
+                submissionRate, (int) submittedCount, (int) totalCount, submittedThisWeek);
     }
 }

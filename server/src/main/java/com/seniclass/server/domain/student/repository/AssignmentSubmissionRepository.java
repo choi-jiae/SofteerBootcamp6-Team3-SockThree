@@ -37,7 +37,10 @@ public interface AssignmentSubmissionRepository extends JpaRepository<Assignment
     Page<AssignmentSubmission> findByStudentIdAndAssignmentLectureIdOrderByCreatedDtDesc(
             Long studentId, Long lectureId, Pageable pageable);
 
-    /** 학생의 특정 과제 제출 목록 조회 (특정 날짜 이후) */
-    List<AssignmentSubmission> findByStudentIdAndAssignmentIdAndCreatedDtAfter(
-            Long studentId, Long assignmentId, LocalDateTime afterDate);
+    /** 특정 강의에서 학생이 제출한 과제 수 조회 */
+    long countByStudentIdAndAssignmentLectureId(Long studentId, Long lectureId);
+
+    /** 특정 강의의 학생 과제 제출 목록 조회 (특정 날짜 이후) */
+    List<AssignmentSubmission> findByStudentIdAndAssignmentLectureIdAndCreatedDtAfter(
+            Long studentId, Long lectureId, LocalDateTime afterDate);
 }
