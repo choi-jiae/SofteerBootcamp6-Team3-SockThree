@@ -39,7 +39,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
 
   const level = getLevelValue(sideBarInfo?.level);
 
-  const handleButtonClick = () => {
+  const handleApplyButtonClick = () => {
     //@TODO: 강좌 신청 로직 구현
   };
 
@@ -116,7 +116,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
           size="md"
           className="typo-body-4"
           disabled={lectureStatus.isDisabled}
-          onClick={handleButtonClick}
+          onClick={handleApplyButtonClick}
         >
           {lectureStatus.buttonLabel}
         </Button>
