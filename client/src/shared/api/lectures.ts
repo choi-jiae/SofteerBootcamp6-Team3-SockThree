@@ -20,6 +20,9 @@ export type AssignmentWidgetResponse =
 export type LectureBannerResponse =
   components["schemas"]["LectureBannerResponse"];
 
+export type LectureInfoWidgetResponse =
+  components["schemas"]["LectureInfoWidgetResponse"];
+
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
 const getLecture = (lectureId: number) =>
@@ -28,6 +31,12 @@ const getLecture = (lectureId: number) =>
 // 강좌 배너 정보
 const getLectureBanner = (lectureId: number) =>
   lectureApi.get<LectureBannerResponse>(`/${lectureId}/banner`);
+
+// 강좌 사이드바 정보
+const getLectureInfoSideBar = (lectureId: number) =>
+  lectureApi.get<LectureInfoWidgetResponse>(
+    `/${lectureId}/side-widget/lecture-info`
+  );
 
 /* Widget  */
 // 강사 정보 위젯 데이터 조회 (수강생, 강사)
@@ -68,6 +77,15 @@ export const useLectureBanner = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "banner"],
     queryFn: () => getLectureBanner(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+// 강좌 사이드바 정보 조회
+export const useLectureInfoSideBar = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "side-widget", "lecture-info"],
+    queryFn: () => getLectureInfoSideBar(lectureId),
     enabled: !!lectureId,
   });
 };
