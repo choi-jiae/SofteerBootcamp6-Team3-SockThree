@@ -3,6 +3,7 @@ import { getVideoDuration } from "@/shared/utils/videoUtils";
 
 interface VideoData {
   id: string;
+  file: File;
   videoName: string;
   videoLength: number;
   videoTitle: string;
@@ -28,6 +29,7 @@ export const useSelectVideo = () => {
         const durationSec = await getVideoDuration(file);
         const newItem: VideoData = {
           id: crypto.randomUUID(),
+          file,
           videoName: file.name,
           videoLength: durationSec,
           videoTitle: "",

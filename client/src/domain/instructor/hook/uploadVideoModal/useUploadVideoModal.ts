@@ -5,10 +5,11 @@ import {
 } from "@/domain/instructor/api/chapters";
 import { useSelectVideo } from "@/domain/instructor/hook/uploadVideoModal/useSelectVideo";
 import { useUpdateTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateTitle";
-import { useCreatePresignedUrl } from "@/domain/instructor/api/lectures";
 import { useUploadVideoValidation } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoValidation";
+import { useUploadVideo } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideo";
 interface VideoData {
   id: string;
+  file: File;
   videoName: string;
   videoLength: number;
   videoTitle: string;
@@ -55,6 +56,9 @@ export const useUploadVideoModal = ({
     contentsTitle,
     selectedVideos,
   });
+
+  // 비디오 업로드 훅 사용
+  const { uploadVideosToS3 } = useUploadVideo(selectedVideos, getVideoInfo);
 
   // 목차명 변경 시 에러 클리어
   const handleContentsTitleChange = useCallback(
@@ -134,11 +138,10 @@ export const useUploadVideoModal = ({
     chapterId: number | null,
     lectureId: number
   ) => {
- 
     const isValid = validateInputs();
     if (!isValid) {
       console.log("입력 검증 실패");
-      return false; 
+      return false;
     }
 
     try {
@@ -149,15 +152,25 @@ export const useUploadVideoModal = ({
           return false;
         }
 
-    if (chapterId) {
-      await handleUpdateChapter(chapterId);
-    } else {
-      await handleCreateChapter(lectureId);
-    }
+        await uploadVideosToS3(chapterId, lectureId);
+      } else {
+        // 챕터 생성 모드
+        let newChapterId = await handleCreateChapter(lectureId);
+        if (!newChapterId) {
+          return false;
+        }
 
-    resetState();
-    onClose();
-    return true;
+        await uploadVideosToS3(newChapterId, lectureId);
+      }
+
+      resetState();
+      onClose();
+      return true;
+    } catch (error) {
+      console.error("업로드 중 예외 발생:", error);
+      alert("업로드 중 오류가 발생했습니다.");
+      return false;
+    }
   };
 
   return {
@@ -165,6 +178,7 @@ export const useUploadVideoModal = ({
     selectedVideos,
     fileInputRef,
     contentsTitleMaxLength,
+    validationErrors,
 
     handleFileInputClick,
     handleFileSelect,
@@ -173,6 +187,11 @@ export const useUploadVideoModal = ({
     resetState,
     updateTitle,
     handleUploadClick,
+    updateVideoInfo: updateVideoInfoWithValidation,
+    getVideoInfo,
+    validateInputs,
+    resetChapterTitleError,
+    resetVideoErrors,
   };
 };
 
