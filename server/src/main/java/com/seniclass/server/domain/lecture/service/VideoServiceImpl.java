@@ -190,10 +190,14 @@ public class VideoServiceImpl implements VideoService {
         List<UploadTime> uploadTimes = uploadTimeService.getAllUploadTimesEntity(lecture);
         LocalDateTime now = LocalDateTime.now();
 
-        // 1) 강좌 시작일 기준으로 앵커 시간 결정
+        // 1) 기준 시각(base) 결정: 강좌 시작 전이면 startDate 00:00, 아니면 now
+        LocalDateTime base = now;
         LocalDate startDate = lecture.getStartDate(); // LocalDate
-        LocalDateTime startAnchor = startDate != null ? startDate.atStartOfDay() : now;
-        LocalDateTime anchorTime = now.isAfter(startAnchor) ? now : startAnchor;
+        LocalDateTime startAt = startDate.atStartOfDay();
+
+        if (now.isBefore(startAt)) {
+            base = startAt;
+        }
 
         LocalDateTime nextPublicationTime = null;
 
@@ -203,14 +207,13 @@ public class VideoServiceImpl implements VideoService {
 
             // 2) 앵커 주(week)에서 target 요일·시각 계산
             LocalDateTime candidate =
-                    anchorTime
-                            .with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
+                    base.with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
                             .with(targetTime)
                             .withSecond(0)
                             .withNano(0);
 
             // 3) 앵커 시간보다 과거/동일이면 다음 주로 이동
-            if (!candidate.isAfter(anchorTime)) {
+            if (!candidate.isAfter(base)) {
                 candidate = candidate.plusWeeks(1);
             }
 
