@@ -4,9 +4,11 @@ import Button from "@/shared/components/Button";
 import useModal from "@/shared/hook/useModal";
 
 import { useState } from "react";
+import { useParams } from "react-router";
 
 const VideoUploadPage = () => {
   const { modalRef, openModal, closeModal } = useModal();
+  const params = useParams();
   const [selectedChapterId, setSelectedChapterId] = useState<number | null>(
     null
   );
@@ -39,7 +41,7 @@ const VideoUploadPage = () => {
 
   const videoListData = [
     {
-      chapterId: 1,
+      chapterId: 2,
       chapterTitle: "강의 목차 1",
       videos: [
         {
@@ -62,30 +64,6 @@ const VideoUploadPage = () => {
         },
       ],
     },
-    {
-      chapterId: 2,
-      chapterTitle: "강의 목차 2",
-      videos: [
-        {
-          id: 3,
-          videoTitle: "비디오 3",
-          duration: 180,
-          uploadDate: new Date(),
-          releaseDate: new Date(),
-          isUploading: true,
-          uploadProgress: 50,
-        },
-        {
-          id: 4,
-          videoTitle: "비디오 4",
-          duration: 200,
-          uploadDate: new Date(),
-          releaseDate: new Date(),
-          isUploading: false,
-          uploadProgress: 100,
-        },
-      ],
-    },
   ];
 
   return (
@@ -96,6 +74,7 @@ const VideoUploadPage = () => {
         onClose={handleCloseClick}
         title={getSelectedTitle(selectedChapterId)}
         chapterId={selectedChapterId}
+        lectureId={Number(params.courseId)}
       />
       <div className="flex flex-col items-end gap-5">
         <Button variant="outline" size="sm" onClick={handleCreateClick}>
