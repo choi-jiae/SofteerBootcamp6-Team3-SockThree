@@ -116,3 +116,28 @@ const CourseInfoCardDefault = ({
 };
 
 export default CourseInfoCardDefault;
+
+const createLectureStatus = (
+  isEnrolled: boolean,
+  endDate: string | Date,
+  calculateDDay: (targetDate: string | Date) => number,
+  isBeforeDay: (date: string | Date, cmp?: string | Date) => boolean
+) => {
+  return {
+    buttonStatus: isEnrolled
+      ? "attending"
+      : isBeforeDay(endDate)
+        ? "recruiting"
+        : "closed",
+    get isDisabled() {
+      return this.buttonStatus === "closed" || isEnrolled;
+    },
+    get buttonLabel() {
+      return isEnrolled
+        ? `강좌 종료 D-${calculateDDay(endDate)}일`
+        : this.buttonStatus === "recruiting"
+          ? "강좌 신청하기"
+          : "신청이 종료됐어요";
+    },
+  };
+};
