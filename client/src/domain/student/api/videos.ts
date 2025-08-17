@@ -51,14 +51,14 @@ export const useUpdateVideoProgress = (data: VideoProgressRequest) => {
   });
 };
 
-export const useGetVideoProgressByVideoId = (videoId: number) => {
+export const useVideoProgressByVideoId = (videoId: number) => {
   return useQuery({
     queryKey: ["videoProgress", videoId],
     queryFn: () => getVideoProgressByVideoId(videoId),
   });
 };
 
-export const useGetVideoProgressByLectureId = (
+export const useVideoProgressByLectureId = (
   lectureId: number,
   pageable: Pageable
 ) => {
