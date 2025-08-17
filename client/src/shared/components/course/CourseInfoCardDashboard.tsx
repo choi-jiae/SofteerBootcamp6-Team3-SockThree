@@ -83,9 +83,14 @@ const CourseInfoCardAttend = ({
       </section>
 
       {/* 남은 기간 배너 */}
-      <div className="typo-body-4 flex items-center justify-center rounded-xl bg-gray-100 p-[1rem] text-gray-500">
-        강좌 남은 기간 D - {dday}
-      </div>
+      <Button
+        variant="default"
+        size="md"
+        className="typo-body-4 w-full"
+        disabled
+      >
+        {ddayLabel}
+      </Button>
     </article>
   );
 };

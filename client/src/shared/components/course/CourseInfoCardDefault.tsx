@@ -110,11 +110,11 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
           <span className="text-sm text-gray-500">/ 시간</span>
         </div>
       </section>
-      <footer className="flex w-full justify-center">
+      <footer>
         <Button
           variant="default"
           size="md"
-          className="typo-body-4"
+          className="typo-body-4 w-full"
           disabled={lectureStatus.isDisabled}
           onClick={handleApplyButtonClick}
         >
