@@ -1,57 +1,74 @@
 import AvatarSrc from "@/assets/logo/default-avatar.svg";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import GradationChip from "@/shared/components/GradationChip";
+import type { TeacherWidgetResponse } from "@/shared/api/lectures";
 
 type Bullet = { id: number; text: string };
 
-type Stat =
-  | { key: "totalClasses"; label: "총 강좌 진행 수"; value: string }
-  | { key: "students"; label: "참여 학생 수"; value: string }
-  | { key: "matches"; label: "매칭 성사"; value: string }
-  | { key: "certs"; label: "관련 자격증"; value: string }
-  | { key: "reviews"; label: "리뷰"; value: string }
-  | { key: "avgScore"; label: "평균 강의 평가"; value: string };
-
 export interface InstructorInfoWidgetProps {
   size: "small" | "large";
-  avatarUrl?: string | null;
-  name?: string;
-  title?: string; // ex) "전 골프선수"
-  trustPercent?: number; // ex) 72
-  rating?: number; // ex) 4.9
-  tagline?: string; // ex) “골프의 모든 것을 알려드려요!”
-  leftBullets?: Bullet[]; // 작은 카드/큰 카드 좌측 "강사 정보"
-  rightBullets?: Bullet[]; // 큰 카드 전용 우측 "강사 정보"
-  stats?: Stat[]; // 큰 카드 하단 지표
+  instructorInfo: TeacherWidgetResponse;
+  job?: string;
 }
 
 const InstructorWidget = ({
-  size = "small",
-  avatarUrl,
-  name = "김골프",
-  title = "전 골프선수",
-  trustPercent = 72,
-  rating = 3.5,
-  tagline = "골프의 모든 것을 알려드려요!",
-  leftBullets = [
-    { id: 1, text: "전국 골프대회 우승 경력" },
-    { id: 2, text: "10년 이상 골프 강의 경력" },
-    { id: 3, text: "골프 관련 자격증 보유" },
-  ],
-  rightBullets = [
-    { id: 4, text: "골프 클럽 맞춤 추천" },
-    { id: 5, text: "스윙 교정 전문" },
-    { id: 6, text: "골프 퍼팅 기술 향상" },
-  ],
-  stats = [
-    { key: "totalClasses", label: "총 강좌 진행 수", value: "15" },
-    { key: "students", label: "참여 학생 수", value: "120" },
-    { key: "matches", label: "매칭 성사", value: "30" },
-    { key: "certs", label: "관련 자격증", value: "5" },
-    { key: "reviews", label: "리뷰", value: "200" },
-    { key: "avgScore", label: "평균 강의 평가", value: "4.8" },
-  ],
+  size,
+  job = "전 골프선수", //@TODO: 백엔드에 전달
+  instructorInfo: {
+    profileImageUrl: avatarUrl = AvatarSrc,
+    name = "김골프",
+    qnaResponseRate: trustPercent,
+    averageReviewRating: rating,
+    instruction: tagline = "골프의 모든 것을 알려드려요!",
+    careerList,
+    totalLectureCount,
+    totalStudentCount,
+    experienceCareerCount,
+    certificateCareerCount,
+    totalReviewCount,
+  },
 }: InstructorInfoWidgetProps) => {
+  const leftBullets: Bullet[] = careerList
+    .slice(0, 3)
+    .map((text, index) => ({ id: index + 1, text }));
+  const rightBullets: Bullet[] = careerList
+    .slice(3, 6)
+    .map((text, index) => ({ id: index + 4, text }));
+
+  // 통계 정보를 Stat 타입 으로 변환
+  const stats = [
+    {
+      key: "totalClasses",
+      label: "총 강좌 진행 수",
+      value: `${totalLectureCount.toString()}개`,
+    },
+    {
+      key: "students",
+      label: "참여 학생 수",
+      value: `${totalStudentCount.toString()}명`,
+    },
+    {
+      key: "experience",
+      label: "경력",
+      value: `${experienceCareerCount.toString()}년`,
+    },
+    {
+      key: "certs",
+      label: "관련 자격증",
+      value: `${certificateCareerCount.toString()}개`,
+    },
+    {
+      key: "reviews",
+      label: "리뷰",
+      value: `${totalReviewCount.toString()}개`,
+    },
+    {
+      key: "avgScore",
+      label: "평균 강의 평가",
+      value: rating.toFixed(1),
+    },
+  ];
+
   if (size === "small") {
     return (
       <div className="flex h-[20.5rem] w-[20.5rem] flex-col justify-center gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
@@ -61,8 +78,8 @@ const InstructorWidget = ({
           <div className="flex flex-col">
             <div className="flex items-end gap-[.5rem]">
               <span className="typo-title-4 text-gray-900">{name}</span>
-              {title ? (
-                <span className="typo-label-3 text-gray-500">{title}</span>
+              {job ? (
+                <span className="typo-label-3 text-gray-500">{job}</span>
               ) : null}
             </div>
           </div>
@@ -109,9 +126,7 @@ const InstructorWidget = ({
               {/* 이름 영역 */}
               <div className="flex items-center gap-[.5rem]">
                 <span className="typo-title-4 text-gray-900">{name}</span>
-                <span className="typo-label-2 text-gray-500">
-                  {title ?? ""}
-                </span>
+                <span className="typo-label-2 text-gray-500">{job ?? ""}</span>
               </div>
               {/* 인기도 영역 */}
               <div className="flex items-center justify-start gap-[.75rem]">
