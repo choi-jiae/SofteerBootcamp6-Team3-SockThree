@@ -8,6 +8,7 @@ import com.seniclass.server.domain.lecture.dto.request.VideoUploadRequest;
 import com.seniclass.server.domain.lecture.dto.response.VideoStreamResponse;
 import com.seniclass.server.domain.lecture.dto.response.VideoUploadResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.ChapterErrorCode;
+import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.ChapterRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
@@ -15,7 +16,7 @@ import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollment
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.global.exception.CommonException;
 import com.seniclass.server.global.exception.errorcode.LectureErrorCode;
-import com.seniclass.server.global.exception.errorcode.UserErrorCode;
+import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
