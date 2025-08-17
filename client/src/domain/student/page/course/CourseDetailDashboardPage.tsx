@@ -1,12 +1,12 @@
-import StudentStatsWidget from "@/domain/student/component/widgets/StudentStatsWidget";
-import InstructorInfoWidget from "@/domain/student/component/widgets/InstructorInfoWidget";
+import StudentStatsWidget from "@/shared/components/widgets/StudentStatsWidget";
+import InstructorInfoWidget from "@/shared/components/widgets/InstructorInfoWidget";
 import { useLectureWidgets } from "@/shared/hook/useLectureWidgets";
 import { useParams } from "react-router";
 import type {
   TeacherWidgetResponse,
   LectureStatisticsResponse,
 } from "@/shared/api/lectures";
-import ReviewWidgets from "@/domain/student/component/widgets/ReviewWidget";
+import ReviewWidgets from "@/shared/components/widgets/ReviewWidget";
 
 const CourseDetailDashboardPage = () => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();

@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { StudentStatsWidgetProps } from "@/domain/student/component/widgets/StudentStatsWidget";
+import type { StudentStatsWidgetProps } from "@/shared/components/widgets/StudentStatsWidget";
 
 export const useStudentStatsState = ({
   videoStatistics,
