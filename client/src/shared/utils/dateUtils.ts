@@ -16,3 +16,18 @@ export const formatDate = (
 
   return [year, month, day].join(delimiter);
 };
+
+// dday 계산 함수
+export const calculateDDay = (targetDate: Date | string | number) => {
+  const today = new Date();
+  const target = new Date(targetDate);
+
+  if (isNaN(target.getTime())) {
+    throw new Error("Invalid target date");
+  }
+
+  const diffTime = target.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  return diffDays;
+};
