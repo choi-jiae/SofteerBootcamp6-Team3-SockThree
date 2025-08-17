@@ -1,5 +1,5 @@
-import { useLocation, Routes, Route, Navigate } from "react-router";
-import CourseInfoCardAttend from "@/shared/components/course/CourseInfoCardAttend";
+import { useLocation, Routes, Route, Navigate, useParams } from "react-router";
+import CourseInfoCardDashboard from "@/shared/components/course/CourseInfoCardDashboard";
 import CourseDetailWrapper from "@/shared/components/course/CourseDetailWrapper";
 import CourseInfoCardDefault from "@/shared/components/course/CourseInfoCardDefault";
 
@@ -23,7 +23,13 @@ const CourseDetailPage = () => {
           element={
             <CourseDetailWrapper
               isDashboard={isDashboard}
-              sidebarContent={rightSideBarComponent}
+              sidebarContent={
+                isDashboard ? (
+                  <CourseInfoCardDashboard />
+                ) : (
+                  <CourseInfoCardDefault isEnrolled={isEnrolled} />
+                )
+              }
               isEnrolled={isEnrolled}
             />
           }
