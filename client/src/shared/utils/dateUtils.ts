@@ -1,10 +1,10 @@
 // Date 객체 format과 관련한 함수
 export const formatDate = (
-  dateInput: Date | string | number,
+  dateInput: Date | string | number | undefined | null,
   delimiter: "-" | ".",
   fullYear = false
 ) => {
-  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const date = dateInput ? new Date(dateInput) : new Date();
 
   if (isNaN(date.getTime())) {
     throw new Error("Invalid date");
@@ -18,9 +18,11 @@ export const formatDate = (
 };
 
 // dday 계산 함수
-export const calculateDDay = (targetDate: Date | string | number) => {
+export const calculateDDay = (
+  targetDate: Date | string | number | undefined
+) => {
   const today = new Date();
-  const target = new Date(targetDate);
+  const target = targetDate ? new Date(targetDate) : new Date();
 
   if (isNaN(target.getTime())) {
     throw new Error("Invalid target date");
@@ -34,10 +36,10 @@ export const calculateDDay = (targetDate: Date | string | number) => {
 
 // before 계산 함수
 export const isBeforeDay = (
-  targetDate: Date | string | number,
+  targetDate: Date | string | number | undefined,
   cmp?: Date | string | number
 ): boolean => {
-  const target = new Date(targetDate);
+  const target = targetDate ? new Date(targetDate) : new Date();
   const compareTo = cmp ? new Date(cmp) : new Date();
 
   return target.getTime() < compareTo.getTime();
@@ -45,10 +47,10 @@ export const isBeforeDay = (
 
 // after 계산 함수
 export const isAfterDay = (
-  targetDate: Date | string | number,
+  targetDate: Date | string | number | undefined,
   cmp?: Date | string | number
 ): boolean => {
-  const target = new Date(targetDate);
+  const target = targetDate ? new Date(targetDate) : new Date();
   const compareTo = cmp ? new Date(cmp) : new Date();
 
   return target.getTime() > compareTo.getTime();
