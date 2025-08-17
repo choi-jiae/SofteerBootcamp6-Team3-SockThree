@@ -44,12 +44,12 @@ export const useEnrollments = (pagable: Pageable) => {
   });
 };
 
-export const useCreateEnrollments = (data: LectureEnrollmentRequest) => {
+export const useCreateEnrollment = (data: LectureEnrollmentRequest) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => createEnrollments(data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["enrollments"] });
+      qc.invalidateQueries({ queryKey: ["enrollment"] });
     },
   });
 };
