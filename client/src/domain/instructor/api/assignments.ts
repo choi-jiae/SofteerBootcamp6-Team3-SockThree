@@ -35,6 +35,29 @@ const getSubmissionsByAssignment = (
   );
 };
 
+/* Assignment */
+// 과제 수정 - 백엔드 수정 요청
+// const updateAssignment = (
+//   assignmentId: number,
+// ) => {
+//   return assignmentsApi.put<AssignmentResponse, void>(
+//     `/${assignmentId}`,
+//   );
+// }
+
+// 과제 삭제
+const deleteAssignment = (assignmentId: number) => {
+  return assignmentsApi.del<void>(`/${assignmentId}`);
+};
+
+// 과제 생성 - 백엔드 수정 요청
+// const createAssignment = (request: Components["schemas"]["AssignmentRequest"]) => {
+//   return assignmentsApi.post<AssignmentResponse, Components["schemas"]["AssignmentRequest"]>(
+//     "",
+//     request
+//   );
+// };
+
 export const useUpdateFeedback = (
   submissionId: number,
   request: FeedbackUpdateRequest
@@ -58,5 +81,17 @@ export const useSubmissionsByAssignment = (
     queryKey: ["submissionsByAssignment", assignmentId, pageable],
     queryFn: () => getSubmissionsByAssignment(pageable, assignmentId),
     enabled: !!assignmentId,
+  });
+};
+
+export const useDeleteAssignment = (assignmentId: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteAssignment(assignmentId),
+    onSuccess: () => {
+      qc.invalidateQueries({
+        queryKey: ["assignments"],
+      });
+    },
   });
 };
