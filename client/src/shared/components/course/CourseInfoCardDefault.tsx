@@ -5,6 +5,7 @@ import Button from "@/shared/components/Button";
 import { calculateDDay, isBeforeDay } from "@/shared/utils/dateUtils";
 import { useParams } from "react-router";
 import { useLecture, useLectureInfoSideBar } from "@/shared/api/lectures";
+import { getLevelValue } from "@/shared/utils/mapperEnum";
 
 interface CourseInfoCardProps {
   isEnrolled: boolean;
@@ -35,6 +36,8 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
     calculateDDay,
     isBeforeDay
   );
+
+  const level = getLevelValue(sideBarInfo?.level);
 
   const handleButtonClick = () => {
     //@TODO: 강좌 신청 로직 구현
@@ -88,7 +91,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
           <span>난이도</span>
         </div>
         <p className="typo-body-4 tracking-tight text-gray-800">
-          {sideBarInfo?.level}
+          {level.title}
         </p>
       </section>
       <div className="h-px w-full bg-gray-200" />
