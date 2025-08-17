@@ -7,18 +7,13 @@ import CourseInfoCardDefault from "@/shared/components/course/CourseInfoCardDefa
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import CourseDetailVideoListPage from "@/domain/student/page/course/CourseDetailVideoListPage";
 import VideoPlayPage from "@/shared/page/video/VideoPlayPage";
+import { useCheckEnrollment } from "@/domain/student/api/enrollments";
 
 const CourseDetailPage = () => {
   const location = useLocation();
   const isDashboard = location.pathname.includes("/dashboard");
-  const isEnrolled = true; //@TODO: 서버의 enrollment/check 를 통해 받아옴
-
-  // 현재 페이지가 대시보드인지 여부에 따라 사이드바 컴포넌트를 결정
-  const rightSideBarComponent = isDashboard ? (
-    <CourseInfoCardAttend />
-  ) : (
-    <CourseInfoCardDefault isEnrolled={isEnrolled} />
-  );
+  const { courseId: lectureId } = useParams<{ courseId: string }>();
+  const { data: isEnrolled } = useCheckEnrollment(Number(lectureId));
 
   return (
     <>
