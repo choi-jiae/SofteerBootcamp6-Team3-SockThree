@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.service;
 
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Chapter;
+import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.UploadTime;
 import com.seniclass.server.domain.lecture.domain.Video;
 import com.seniclass.server.domain.lecture.dto.request.VideoUploadRequest;
@@ -18,10 +19,7 @@ import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import com.seniclass.server.global.exception.CommonException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.file.Path;
-import java.time.DayOfWeek;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
@@ -183,32 +181,42 @@ public class VideoServiceImpl implements VideoService {
                 "lectures/%d/chapters/%d/video/%d/full", lectureId, chapterId, videoId);
     }
 
-    /** UploadTime을 기반으로 다음 공개 일정을 계산 현재 시간 이후 가장 가까운 업로드 시간을 반환 */
-    private LocalDateTime calculateNextPublicationDateTime(
-            com.seniclass.server.domain.lecture.domain.Lecture lecture) {
+    /**
+     * UploadTime을 기반으로 다음 공개 일정을 계산: - 강좌 시작 전이면 startDate 이후 첫 업로드 시간 - 강좌 시작 후면 현재(now) 이후 가장 가까운
+     * 업로드 시간
+     */
+    private LocalDateTime calculateNextPublicationDateTime(Lecture lecture) {
+
         List<UploadTime> uploadTimes = uploadTimeService.getAllUploadTimesEntity(lecture);
         LocalDateTime now = LocalDateTime.now();
+
+        // 1) 강좌 시작일 기준으로 앵커 시간 결정
+        LocalDate startDate = lecture.getStartDate(); // LocalDate
+        LocalDateTime startAnchor = startDate != null ? startDate.atStartOfDay() : now;
+        LocalDateTime anchorTime = now.isAfter(startAnchor) ? now : startAnchor;
+
         LocalDateTime nextPublicationTime = null;
 
         for (UploadTime uploadTime : uploadTimes) {
             DayOfWeek targetDayOfWeek = uploadTime.getDayOfWeek();
             LocalTime targetTime = uploadTime.getScheduledAt();
 
-            // 이번 주 해당 요일의 날짜 계산
-            LocalDateTime thisWeekTarget =
-                    now.with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
+            // 2) 앵커 주(week)에서 target 요일·시각 계산
+            LocalDateTime candidate =
+                    anchorTime
+                            .with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
                             .with(targetTime)
                             .withSecond(0)
                             .withNano(0);
 
-            // 현재 시간보다 이전이면 다음 주로 이동
-            if (thisWeekTarget.isBefore(now) || thisWeekTarget.isEqual(now)) {
-                thisWeekTarget = thisWeekTarget.plusWeeks(1);
+            // 3) 앵커 시간보다 과거/동일이면 다음 주로 이동
+            if (!candidate.isAfter(anchorTime)) {
+                candidate = candidate.plusWeeks(1);
             }
 
-            // 가장 가까운 시간 선택
-            if (nextPublicationTime == null || thisWeekTarget.isBefore(nextPublicationTime)) {
-                nextPublicationTime = thisWeekTarget;
+            // 4) 가장 가까운 후보 선택
+            if (nextPublicationTime == null || candidate.isBefore(nextPublicationTime)) {
+                nextPublicationTime = candidate;
             }
         }
 
