@@ -13,11 +13,25 @@ interface CourseInfoCardProps {
 const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
   if (!lectureId) {
-    throw new Error();
+    throw new Error("강좌 ID가 없습니다. URL을 확인해주세요.");
   }
-  const { data: sideBarInfo } = useLectureInfoSideBar(Number(lectureId));
+  const {
+    data: sideBarInfo,
+    isError,
+    isLoading,
+  } = useLectureInfoSideBar(Number(lectureId));
   const { data: lectureInfo } = useLecture(Number(lectureId));
-  if (!sideBarInfo) throw new Error();
+
+  if (isLoading) {
+    return <p className="text-gray-500">강좌 정보를 불러오는 중...</p>;
+  }
+  if (isError) {
+    return (
+      <p className="text-red-500">강좌 정보를 불러오는 데 실패했습니다.</p>
+    );
+  }
+  if (!sideBarInfo)
+    return <p className="text-gray-500">강좌 정보가 없습니다.</p>;
 
   const lectureStatus = createLectureStatus(
     isEnrolled,
