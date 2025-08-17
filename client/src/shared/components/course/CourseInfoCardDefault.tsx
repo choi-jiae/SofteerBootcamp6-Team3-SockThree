@@ -2,7 +2,7 @@
 import CalendarIcon from "@/assets/icons/default/calendar.svg?react";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import Button from "@/shared/components/Button";
-import { calculateDDay, isBeforeDay } from "@/shared/utils/dateUtils";
+import { calculateDDay, isAfterDay } from "@/shared/utils/dateUtils";
 import { useParams } from "react-router";
 import { useLecture, useLectureInfoSideBar } from "@/shared/api/lectures";
 import { getLevelValue } from "@/shared/utils/mapperEnum";
@@ -34,7 +34,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
     isEnrolled,
     sideBarInfo?.endDate ?? new Date(),
     calculateDDay,
-    isBeforeDay
+    isAfterDay
   );
 
   const level = getLevelValue(sideBarInfo?.level);
@@ -131,12 +131,12 @@ const createLectureStatus = (
   isEnrolled: boolean,
   endDate: string | Date,
   calculateDDay: (targetDate: string | Date) => number,
-  isBeforeDay: (date: string | Date, cmp?: string | Date) => boolean
+  isAfterDay: (date: string | Date, cmp?: string | Date) => boolean
 ) => {
   return {
     buttonStatus: isEnrolled
       ? "attending"
-      : isBeforeDay(endDate)
+      : isAfterDay(endDate)
         ? "recruiting"
         : "closed",
     get isDisabled() {
