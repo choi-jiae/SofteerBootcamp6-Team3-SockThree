@@ -31,3 +31,14 @@ export const calculateDDay = (targetDate: Date | string | number) => {
 
   return diffDays;
 };
+
+// before 계산 함수
+export const isBeforeDay = (
+  targetDate: Date | string | number,
+  cmp?: Date | string | number
+): boolean => {
+  const target = new Date(targetDate);
+  const compareTo = cmp ? new Date(cmp) : new Date();
+
+  return target.getTime() < compareTo.getTime();
+};
