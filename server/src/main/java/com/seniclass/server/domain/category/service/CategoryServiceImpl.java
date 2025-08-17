@@ -21,6 +21,7 @@ public class CategoryServiceImpl implements CategoryService {
     private final SubCategoryRepository subCategoryRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public CategoryResponse getCategories() {
         List<SubCategory> subs = subCategoryRepository.findAllWithMainCategory();
 
