@@ -4,6 +4,7 @@ import type { UserType } from "@/shared/types/auth";
 import { AuthProvider } from "@/shared/context/AuthContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/shared/utils/queryClient";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 export const rootLoader = () => {
   return checkAuth();
@@ -16,6 +17,7 @@ const RootLayout = () => {
       <AuthProvider userType={userType}>
         <Outlet />
       </AuthProvider>
+      <ReactQueryDevtools initialIsOpen={true} />
     </QueryClientProvider>
   );
 };
