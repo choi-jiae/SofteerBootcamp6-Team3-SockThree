@@ -5,7 +5,7 @@ import { Outlet } from "react-router";
 interface CourseDetailWrapperProps {
   sidebarContent?: React.ReactNode;
   isDashboard?: boolean;
-  isEnrolled: boolean;
+  isEnrolled?: boolean;
 }
 
 const CourseDetailWrapper = ({
