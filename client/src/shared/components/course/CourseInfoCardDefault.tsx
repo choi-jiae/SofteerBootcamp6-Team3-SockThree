@@ -8,30 +8,17 @@ import { useLecture, useLectureInfoSideBar } from "@/shared/api/lectures";
 import { getLevelValue } from "@/shared/utils/mapperEnum";
 
 interface CourseInfoCardProps {
-  isEnrolled: boolean;
+  isEnrolled?: boolean;
 }
 
 const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
 
-  const {
-    data: sideBarInfo,
-    isError,
-    isLoading,
-  } = useLectureInfoSideBar(Number(lectureId));
+  const { data: sideBarInfo } = useLectureInfoSideBar(Number(lectureId));
   const { data: lectureInfo } = useLecture(Number(lectureId));
 
-  if (isLoading) {
-    return <p className="text-gray-500">강좌 정보를 불러오는 중...</p>;
-  }
-  if (isError) {
-    return (
-      <p className="text-red-500">강좌 정보를 불러오는 데 실패했습니다.</p>
-    );
-  }
-
   const lectureStatus = createLectureStatus(
-    isEnrolled,
+    isEnrolled || false,
     sideBarInfo?.endDate ?? new Date(),
     calculateDDay,
     isAfterDay
