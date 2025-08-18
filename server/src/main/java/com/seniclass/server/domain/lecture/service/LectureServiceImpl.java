@@ -1,5 +1,7 @@
 package com.seniclass.server.domain.lecture.service;
 
+import com.seniclass.server.domain.auth.enums.UserRole;
+import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.category.domain.SubCategory;
 import com.seniclass.server.domain.category.repository.SubCategoryRepository;
 import com.seniclass.server.domain.lecture.domain.Assignment;
@@ -10,6 +12,7 @@ import com.seniclass.server.domain.lecture.dto.request.LectureUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.*;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
+import com.seniclass.server.domain.lecture.repository.ChapterRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
@@ -50,6 +53,7 @@ public class LectureServiceImpl implements LectureService {
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final VideoRepository videoRepository;
     private final LectureBookmarkRepository lectureBookmarkRepository;
+    private final ChapterRepository chapterRepository;
 
     @Override
     public LectureResponse createLecture(
@@ -249,6 +253,57 @@ public class LectureServiceImpl implements LectureService {
                 lecture.getSubCategory().getMainCategory(),
                 lecture.getSubCategory(),
                 lectureDuration);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LectureCurriculumResponse getLectureCurriculum(Long lectureId) {
+        Lecture lecture = getLectureEntity(lectureId);
+
+        // 1. 유저가 수강중인 강의인지 혹은 강좌의 강사인지 확인
+        UserRole currentUserRole = AuthContext.getCurrentUserRole();
+        if (currentUserRole == UserRole.STUDENT) {
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(AuthContext.getCurrentUserId(), lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        } else if (currentUserRole == UserRole.TEACHER) {
+            if (!lecture.getTeacher().getId().equals(AuthContext.getCurrentUserId())) {
+                throw new CommonException(UserErrorCode.USER_NOT_AUTHORIZED);
+            }
+        }
+
+        // 2. 강의의 모든 챕터와 비디오 정보 조회
+        List<LectureCurriculumResponse.VideoCurriculumResponse> videoResponses =
+                videoRepository.findAllByChapterLectureId(lectureId).stream()
+                        .map(
+                                video ->
+                                        LectureCurriculumResponse.VideoCurriculumResponse.from(
+                                                video.getId(),
+                                                video.getName(),
+                                                video.getDuration(),
+                                                video.getCreatedDt().toLocalDate(),
+                                                video.getStreamable(),
+                                                video.getPublicationDateTime()
+                                                        .isBefore(LocalDateTime.now())))
+                        .toList();
+
+        List<LectureCurriculumResponse.ChapterCurriculumResponse> chapterResponses =
+                chapterRepository.findAllByLectureId(lectureId).stream()
+                        .map(
+                                chapter ->
+                                        LectureCurriculumResponse.ChapterCurriculumResponse.from(
+                                                chapter.getId(),
+                                                chapter.getName(),
+                                                videoRepository.countByChapterId(chapter.getId()),
+                                                videoResponses))
+                        .toList();
+
+        return LectureCurriculumResponse.from(
+                lectureId, videoRepository.countByChapterLectureId(lectureId), chapterResponses);
     }
 
     private Lecture getLectureEntity(Long lectureId) {

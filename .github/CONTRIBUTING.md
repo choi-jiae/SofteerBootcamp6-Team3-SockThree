@@ -228,5 +228,5 @@ Closes #123
 
 ## 📚 추가 참고 문서
 
-- [DDD 개발 가이드](.github/DDD_GUIDE.md) - Domain Driven Design 적용 방법
-- [프로젝트 구조 가이드](.github/PROJECT_STRUCTURE.md) - 전체 프로젝트 구조
+- [DDD 개발 가이드](DDD_GUIDE.md) - Domain Driven Design 적용 방법
+- [프로젝트 구조 가이드](PROJECT_STRUCTURE.md) - 전체 프로젝트 구조
