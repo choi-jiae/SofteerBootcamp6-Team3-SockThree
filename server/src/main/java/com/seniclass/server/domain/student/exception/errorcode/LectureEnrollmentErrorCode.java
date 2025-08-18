@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 public enum LectureEnrollmentErrorCode implements BaseErrorCode {
     LECTURE_ENROLLMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "수강 등록 정보를 찾을 수 없습니다."),
     LECTURE_ENROLLMENT_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 수강 등록된 강의입니다."),
+    LECTURE_CAPACITY_EXCEEDED(HttpStatus.BAD_REQUEST, "강의 수강 정원이 초과되었습니다."),
+    LECTURE_NOT_OPEN_YET(HttpStatus.BAD_REQUEST, "아직 수강 신청이 가능하지 않은 강의입니다."),
     ;
 
     private final HttpStatus httpStatus;
