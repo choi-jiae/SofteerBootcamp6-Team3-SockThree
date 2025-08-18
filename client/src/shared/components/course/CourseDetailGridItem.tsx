@@ -10,14 +10,12 @@ interface CourseDetailGridItemProps {
   teacherName?: string;
   title?: string;
   days?: string[];
-  startTime?: string;
-  endTime?: string;
   rating?: number;
   reviews?: number;
-  price?: number;
+  price: number;
   isEnded?: boolean;
   isHeartButton?: boolean;
-  defaultFavorite?: boolean;
+  isHearted?: boolean;
   onClick?: () => void;
 }
 
@@ -26,17 +24,15 @@ const CourseDetailGridItem = ({
   teacherName = "홍길동",
   title = "프론트엔드 개발자 양성 과정",
   days = ["월", "수", "금"],
-  startTime = "10:00",
-  endTime = "12:00",
   rating = 4.5,
   reviews = 120,
   price = 2000000,
   isEnded = false,
   isHeartButton = true,
-  defaultFavorite = false,
+  isHearted = false,
   onClick = () => {},
 }: CourseDetailGridItemProps) => {
-  const [favorite, setFavorite] = useState(defaultFavorite);
+  const [favorite, setFavorite] = useState(isHearted);
 
   const toggleFavorite = () => {
     setFavorite((prev) => !prev);
@@ -59,7 +55,7 @@ const CourseDetailGridItem = ({
       {/* 이미지 영역 */}
       <div className="relative">
         {isEnded && (
-          <div className="rounded-[1.25rem] w-full h-full bg-black/60 typo-label-0 absolute top-0 text-white items-center justify-center flex">
+          <div className="typo-label-0 absolute top-0 flex h-full w-full items-center justify-center rounded-[1.25rem] bg-black/60 text-white">
             종료된 강좌입니다.
           </div>
         )}
@@ -94,12 +90,8 @@ const CourseDetailGridItem = ({
           {teacherName}
         </span>
         <span className="typo-title-3 truncate whitespace-nowrap">{title}</span>
-        <div className="flex items-center gap-[.9375rem]">
-          <span className="typo-body-6">{days.join(" ")}</span>
-          <span className="typo-body-6">
-            {startTime} ~ {endTime}
-          </span>
-        </div>
+
+        <span className="typo-body-6">{days.join(" ")}</span>
 
         {/* 별점 */}
         <div className="flex items-end justify-between">

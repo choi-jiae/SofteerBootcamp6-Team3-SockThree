@@ -4,17 +4,15 @@ import { useNavigate } from "react-router";
 
 interface CourseDetailGridItemProps {
   courseId: number;
-  imageUrl?: string;
-  teacherName?: string;
-  title?: string;
-  days?: string[];
-  startTime?: string;
-  endTime?: string;
-  rating?: number;
-  reviews?: number;
-  price?: number;
-  isHeartButton?: boolean;
-  defaultFavorite?: boolean;
+  imageUrl: string;
+  teacherName: string;
+  title: string;
+  days: string[];
+  rating: number;
+  reviews: number;
+  price: number;
+  isHeartButton: boolean;
+  isHearted: boolean;
 }
 
 interface CourseTabContentProps {
@@ -35,13 +33,11 @@ const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
       teacherName={course.teacherName}
       title={course.title}
       days={course.days}
-      startTime={course.startTime}
-      endTime={course.endTime}
       rating={course.rating}
       reviews={course.reviews}
       price={course.price}
       isHeartButton={course.isHeartButton}
-      defaultFavorite={course.defaultFavorite}
+      isHearted={course.isHearted}
       onClick={() => handleCardClick(course.courseId)}
     />
   );

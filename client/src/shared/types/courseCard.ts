@@ -4,8 +4,6 @@ export interface Course {
   teacherName: string;
   title: string;
   days: string[];
-  startTime: string;
-  endTime: string;
   isEnded: boolean;
 }
 
@@ -15,9 +13,9 @@ export interface CourseWithProgress extends Course {
 }
 
 export interface CourseWithDetail extends Course {
-  rating?: number;
-  reviews?: number;
-  price?: number;
-  isHeartButton?: boolean;
-  defaultFavorite?: boolean;
+  rating: number;
+  reviews: number;
+  price: number;
+  isHeartButton: boolean;
+  isHearted: boolean;
 }
