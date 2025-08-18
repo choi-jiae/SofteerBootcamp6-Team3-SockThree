@@ -1,4 +1,4 @@
-import CourseProgressCard from "@/shared/components/course/CourseProgressCard";
+import CourseProgressCard from "@/domain/student/component/mypage/CourseProgressCard";
 import InfoChip from "@/shared/components/InfoChip";
 import { fakerKO as faker } from "@faker-js/faker";
 
