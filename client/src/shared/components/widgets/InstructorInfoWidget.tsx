@@ -3,8 +3,7 @@ import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import GradationChip from "@/shared/components/GradationChip";
 import type { TeacherWidgetResponse } from "@/shared/api/lectures";
 import { useInstructorWidget } from "@/shared/hook/useInstructorInfoWidget";
-
-type Bullet = { id: number; text: string };
+import renderBullets from "@/shared/components/widgets/renderBullet";
 
 export interface InstructorInfoWidgetProps {
   size: "small" | "large";
@@ -156,14 +155,5 @@ const StatBox = ({ label, value }: { label: string; value: string }) => (
     <span className="typo-title-6 text-gray-900">{value}</span>
   </div>
 );
-
-function renderBullets(list: Bullet[]) {
-  return list.map((item) => (
-    <li key={item.id} className="flex items-center gap-[.5rem]">
-      <span className="h-[.375rem] w-[.375rem] rounded-full bg-main-500" />
-      <span className="typo-body-6">{item.text}</span>
-    </li>
-  ));
-}
 
 export default InstructorWidget;
