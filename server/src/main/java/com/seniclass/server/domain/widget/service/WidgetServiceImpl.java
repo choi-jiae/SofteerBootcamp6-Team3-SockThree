@@ -3,16 +3,16 @@ package com.seniclass.server.domain.widget.service;
 import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
-import com.seniclass.server.domain.lecture.domain.Assignment;
-import com.seniclass.server.domain.lecture.domain.Lecture;
-import com.seniclass.server.domain.lecture.domain.Review;
-import com.seniclass.server.domain.lecture.domain.Video;
+import com.seniclass.server.domain.lecture.domain.*;
+import com.seniclass.server.domain.lecture.dto.response.WidgetSettingResponse;
+import com.seniclass.server.domain.lecture.enums.WidgetType;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
+import com.seniclass.server.domain.lecture.repository.WidgetSettingRepository;
 import com.seniclass.server.domain.student.domain.AssignmentSubmission;
 import com.seniclass.server.domain.student.domain.LectureQna;
 import com.seniclass.server.domain.student.domain.Student;
@@ -30,6 +30,7 @@ import com.seniclass.server.domain.widget.dto.response.*;
 import com.seniclass.server.global.exception.CommonException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -57,6 +58,7 @@ public class WidgetServiceImpl implements WidgetService {
     private final UserRepository userRepository;
     private final VideoRepository videoRepository;
     private final LectureStatisticsService lectureStatisticsService;
+    private final WidgetSettingRepository widgetSettingRepository;
 
     @Override
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
@@ -291,6 +293,13 @@ public class WidgetServiceImpl implements WidgetService {
         return NextVideoWidgetResponse.of(video.getId(), video.getName(), video.getDescription());
     }
 
+    private Map<WidgetType, WidgetSettingResponse> getWidgetSettingsMap(Long lectureId) {
+        return widgetSettingRepository.findAllByLectureId(lectureId).stream()
+                .collect(
+                        Collectors.toMap(
+                                WidgetSetting::getWidgetType, WidgetSettingResponse::from));
+    }
+
     @Override
     public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
         CompletableFuture<LectureStatisticsResponse> statisticsFuture =
@@ -307,21 +316,33 @@ public class WidgetServiceImpl implements WidgetService {
         CompletableFuture<NextVideoWidgetResponse> nextVideoFuture =
                 CompletableFuture.supplyAsync(() -> getNextVideoWidget(userId, lectureId));
 
+        // 위젯 세팅들을 한 번에 조회
+        CompletableFuture<Map<WidgetType, WidgetSettingResponse>> widgetSettingsFuture =
+                CompletableFuture.supplyAsync(() -> getWidgetSettingsMap(lectureId));
+
         CompletableFuture.allOf(
                         statisticsFuture,
                         assignmentFuture,
                         reviewFuture,
                         qnaFuture,
                         teacherFuture,
-                        nextVideoFuture)
+                        nextVideoFuture,
+                        widgetSettingsFuture)
                 .join();
 
+        Map<WidgetType, WidgetSettingResponse> widgetSettings = widgetSettingsFuture.join();
+
         return new AllWidgetsResponse(
-                statisticsFuture.join(),
-                assignmentFuture.join(),
-                reviewFuture.join(),
-                qnaFuture.join(),
-                teacherFuture.join(),
-                nextVideoFuture.join());
+                WidgetWithSettingResponse.of(
+                        statisticsFuture.join(), widgetSettings.get(WidgetType.STUDENTS_STATUS)),
+                WidgetWithSettingResponse.of(
+                        assignmentFuture.join(), widgetSettings.get(WidgetType.SUBMISSION)),
+                WidgetWithSettingResponse.of(
+                        reviewFuture.join(), widgetSettings.get(WidgetType.REVIEW)),
+                WidgetWithSettingResponse.of(qnaFuture.join(), widgetSettings.get(WidgetType.QNA)),
+                WidgetWithSettingResponse.of(
+                        teacherFuture.join(), widgetSettings.get(WidgetType.TEACHER_INFO)),
+                WidgetWithSettingResponse.of(
+                        nextVideoFuture.join(), widgetSettings.get(WidgetType.NEXT_LECTURE)));
     }
 }

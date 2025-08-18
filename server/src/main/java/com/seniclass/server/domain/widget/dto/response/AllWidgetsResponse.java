@@ -11,20 +11,20 @@ import lombok.NoArgsConstructor;
 public class AllWidgetsResponse {
 
     @JsonProperty("statistics")
-    private LectureStatisticsResponse lectureStatistics;
+    private WidgetWithSettingResponse<LectureStatisticsResponse> lectureStatistics;
 
     @JsonProperty("assignment")
-    private AssignmentWidgetResponse assignmentWidget;
+    private WidgetWithSettingResponse<AssignmentWidgetResponse> assignmentWidget;
 
     @JsonProperty("review")
-    private ReviewWidgetResponse reviewWidget;
+    private WidgetWithSettingResponse<ReviewWidgetResponse> reviewWidget;
 
     @JsonProperty("qna")
-    private QnaWidgetResponse qnaWidget;
+    private WidgetWithSettingResponse<QnaWidgetResponse> qnaWidget;
 
     @JsonProperty("teacher")
-    private TeacherWidgetResponse teacherWidget;
+    private WidgetWithSettingResponse<TeacherWidgetResponse> teacherWidget;
 
     @JsonProperty("nextVideo")
-    private NextVideoWidgetResponse nextVideoWidget;
+    private WidgetWithSettingResponse<NextVideoWidgetResponse> nextVideoWidget;
 }
