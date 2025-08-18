@@ -149,7 +149,7 @@ public class VideoServiceImpl implements VideoService {
                         .orElseThrow(() -> new CommonException(VideoErrorCode.VIDEO_NOT_FOUND));
 
         // 3. Video가 스트리밍 가능한 상태인지 확인
-        if (!video.getStreamable()) {
+        if (!video.getStreamable() || video.getPublicationDateTime().isAfter(LocalDateTime.now())) {
             throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
         }
 
