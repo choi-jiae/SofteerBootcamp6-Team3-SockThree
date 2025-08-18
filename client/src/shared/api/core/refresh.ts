@@ -34,7 +34,11 @@ export const withAutoRefresh = async <T>(fn: () => Promise<T>) => {
     return await fn();
   } catch (err) {
     const e = err as ApiError;
-    if (e instanceof ApiError && e.status === 401) {
+    if (
+      e instanceof ApiError &&
+      e.status === 401 &&
+      e.errorClassName === "ACCESS_TOKEN_EXPIRED"
+    ) {
       try {
         await refreshAccessToken();
         return fn();
