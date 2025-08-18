@@ -6,8 +6,12 @@ export interface CourseCard {
   days: string[];
   startTime: string;
   endTime: string;
-  currentVideo: number;
-  maxVideo: number;
+  currentVideo?: number;
+  maxVideo?: number;
+  rating?: number;
+  reviews?: number;
+  price?: number;
+  isHeartButton?: boolean;
   defaultFavorite?: boolean;
   onClick?: () => void;
 }
