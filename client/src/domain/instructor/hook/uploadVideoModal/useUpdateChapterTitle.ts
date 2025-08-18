@@ -1,7 +1,7 @@
 import { truncateToMaxLength } from "@/shared/utils/textUtils";
 import { useEffect, useState } from "react";
 
-export const useUpdateTitle = (initialTitle = "") => {
+export const useUpdateChapterTitle = (initialTitle = "") => {
   const [contentsTitle, setContentsTitle] = useState(initialTitle);
   const contentsTitleMaxLength = 30;
 

@@ -4,7 +4,7 @@ import {
   useUpdateChapter,
 } from "@/domain/instructor/api/chapters";
 import { useSelectVideo } from "@/domain/instructor/hook/uploadVideoModal/useSelectVideo";
-import { useUpdateTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateTitle";
+import { useUpdateChapterTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateChapterTitle";
 import { useUploadVideoValidation } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoValidation";
 import { useUploadVideo } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideo";
 interface VideoData {
@@ -42,9 +42,8 @@ export const useUploadVideoModal = ({
     contentsTitle,
     contentsTitleMaxLength,
     handleContentsTitleChange: originalHandleContentsTitleChange,
-    updateTitle,
     resetTitle,
-  } = useUpdateTitle(initialTitle);
+  } = useUpdateChapterTitle(initialTitle);
 
   // 입력 검증 훅 사용
   const {
@@ -184,14 +183,8 @@ export const useUploadVideoModal = ({
     handleFileSelect,
     handleVideoDelete,
     handleContentsTitleChange,
-    resetState,
-    updateTitle,
     handleUploadClick,
     updateVideoInfo: updateVideoInfoWithValidation,
-    getVideoInfo,
-    validateInputs,
-    resetChapterTitleError,
-    resetVideoErrors,
   };
 };
 
