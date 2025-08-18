@@ -8,7 +8,7 @@ interface CourseTabProps {
   tabItems?: TabItem[];
 }
 
-const CourseTab = ({
+const FilterTabBar = ({
   tabItems = [
     {
       label: "진행 중인 강좌",
@@ -48,4 +48,4 @@ const CourseTab = ({
   );
 };
 
-export default CourseTab;
+export default FilterTabBar;
