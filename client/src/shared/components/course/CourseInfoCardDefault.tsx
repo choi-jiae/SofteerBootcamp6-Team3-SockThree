@@ -3,9 +3,10 @@ import CalendarIcon from "@/assets/icons/default/calendar.svg?react";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import Button from "@/shared/components/Button";
 import { calculateDDay, isAfterDay } from "@/shared/utils/dateUtils";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useLecture, useLectureInfoSideBar } from "@/shared/api/lectures";
 import { getLevelValue } from "@/shared/utils/mapperEnum";
+import { useCreateEnrollment } from "@/domain/student/api/enrollments";
 
 interface CourseInfoCardProps {
   isEnrolled?: boolean;
@@ -13,9 +14,13 @@ interface CourseInfoCardProps {
 
 const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
+  const navigate = useNavigate();
 
   const { data: sideBarInfo } = useLectureInfoSideBar(Number(lectureId));
   const { data: lectureInfo } = useLecture(Number(lectureId));
+  const createEnrollment = useCreateEnrollment({
+    lectureId: Number(lectureId),
+  });
 
   const lectureStatus = createLectureStatus(
     isEnrolled || false,
@@ -27,7 +32,14 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   const level = getLevelValue(sideBarInfo?.level);
 
   const handleApplyButtonClick = () => {
-    //@TODO: 강좌 신청 로직 구현
+    createEnrollment.mutate(undefined, {
+      onSuccess: () => {
+        navigate(`/course/${lectureId}/dashboard`);
+      },
+      onError: (error) => {
+        throw new Error("강좌 신청에 실패했습니다: " + error.message);
+      },
+    });
   };
 
   return (
