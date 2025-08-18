@@ -1,17 +1,22 @@
 package com.seniclass.server.domain.widget.service;
 
+import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Assignment;
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.Review;
+import com.seniclass.server.domain.lecture.domain.Video;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
+import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.domain.AssignmentSubmission;
 import com.seniclass.server.domain.student.domain.LectureQna;
 import com.seniclass.server.domain.student.domain.Student;
+import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
 import com.seniclass.server.domain.student.repository.AssignmentSubmissionRepository;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.LectureQnaRepository;
@@ -19,8 +24,11 @@ import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.domain.teacher.domain.Teacher;
 import com.seniclass.server.domain.teacher.enums.Type;
 import com.seniclass.server.domain.teacher.repository.CareerRepository;
+import com.seniclass.server.domain.user.domain.User;
+import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.domain.widget.dto.response.*;
 import com.seniclass.server.global.exception.CommonException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -45,6 +53,8 @@ public class WidgetServiceImpl implements WidgetService {
     private final CareerRepository careerRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final S3Service S3Service;
+    private final UserRepository userRepository;
+    private final VideoRepository videoRepository;
 
     @Override
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
@@ -221,5 +231,61 @@ public class WidgetServiceImpl implements WidgetService {
                 experienceCareerCount,
                 certificateCareerCount,
                 totalReviewCount);
+    }
+
+    @Override
+    public NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId) {
+
+        User user = userRepository.getReferenceById(userId);
+
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        // 해당 강의에 동영상이 존재하는지 조회
+        if (!videoRepository.existsByChapterLectureId(lectureId)) {
+            throw new CommonException(VideoErrorCode.VIDEO_NOT_FOUND);
+        }
+
+        Video video = null;
+
+        if (user.getRole() == UserRole.TEACHER) {
+            // 강사가 해당 강의의 동영상을 조회할 수 있는지 확인
+            if (!lecture.getTeacher().getId().equals(userId)) {
+                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+            }
+
+            video =
+                    videoRepository
+                            .findLatestUploadedForLectureByTeacher(
+                                    userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1))
+                            .get(1);
+
+        } else {
+            // 수강중인 강좌인지 확인
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(userId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+
+            // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
+            List<Video> videoList =
+                    videoRepository.findNextVideo(
+                            lectureId, userId, java.time.LocalDateTime.now(), PageRequest.of(0, 1));
+
+            Optional<Video> nextVideo = videoList.stream().findFirst();
+
+            if (nextVideo.isEmpty()) {
+                throw new CommonException(VideoErrorCode.VIDEO_NOT_FOUND);
+            }
+
+            video = nextVideo.get();
+        }
+
+        return NextVideoWidgetResponse.of(video.getId(), video.getName(), video.getDescription());
     }
 }

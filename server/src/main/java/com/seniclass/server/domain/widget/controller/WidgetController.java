@@ -9,10 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Widget", description = "위젯 데이터 조회 API (추후 하나의 API로 통합 예정)")
 @RestController
@@ -106,5 +103,21 @@ public class WidgetController {
     public TeacherWidgetResponse getTeacherWidget(
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         return widgetService.getTeacherWidget(lectureId);
+    }
+
+    @Operation(
+            summary = "다음 동영상 위젯 데이터 조회 (수강생, 강사)",
+            description =
+                    """
+            수강생이 다음에 시청할 동영상에 대한 정보를 조회합니다.
+
+            포함되는 정보:
+            1. 다음 강좌 제목, 설명, 동영상 ID
+            """)
+    @GetMapping("/next-video")
+    public NextVideoWidgetResponse getNextVideoWidget(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
+        return widgetService.getNextVideoWidget(userId, lectureId);
     }
 }
