@@ -16,3 +16,25 @@ export const formatDate = (
 
   return [year, month, day].join(delimiter);
 };
+
+/**
+ * 입력된 날짜가 마감일 이후인지 확인하는 함수
+ * @param endDate - 마감일
+ * @param date - 비교할 날짜 (기본값: 현재 날짜)
+ * @returns {boolean} - date가 endDate 이후면 true, 아니면 false
+ */
+export const isAfterEndDate = (
+  endDate: Date | string | number,
+  date?: Date | string | number
+): boolean => {
+  const endDateObj = endDate instanceof Date ? endDate : new Date(endDate);
+
+  let dateObj;
+  if (date === undefined) {
+    dateObj = new Date();
+  } else {
+    dateObj = date instanceof Date ? date : new Date(date);
+  }
+
+  return dateObj.getTime() > endDateObj.getTime();
+};
