@@ -30,7 +30,7 @@ SELECT AVG(l.maxStudent)
 FROM Lecture l
 WHERE l.subCategory.id = :subCategoryId
 """)
-    Double averageMaxStudentBySubCategoryId(@Param("subCategoryId")Long subCategoryId);
+    Double averageMaxStudentBySubCategoryId(@Param("subCategoryId") Long subCategoryId);
 
     // * 하위 카테고리 ID로 강의 개수 조회 */
     Long countBySubCategoryId(Long subCategoryId);
