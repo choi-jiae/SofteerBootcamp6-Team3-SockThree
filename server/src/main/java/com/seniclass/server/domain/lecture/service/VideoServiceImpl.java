@@ -165,7 +165,7 @@ public class VideoServiceImpl implements VideoService {
         response.addHeader(
                 "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
 
-        return new VideoStreamResponse(video.getStreamingPath());
+        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8");
     }
 
     /** 임시 S3 키 생성 (Video 엔티티 생성용) */
