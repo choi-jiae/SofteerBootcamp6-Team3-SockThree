@@ -1,5 +1,5 @@
-import CourseDetailRoutingTabBar from "@/shared/components/course/CourseDetailRoutingTabBar";
-import CourseDetailHeader from "@/shared/components/course/CourseDetailHeader";
+import CourseDetailRoutingTabBar from "@/shared/components/course/detail/CourseDetailRoutingTabBar";
+import CourseDetailHeader from "@/shared/components/course/detail/CourseDetailHeader";
 import { Outlet } from "react-router";
 
 interface CourseDetailWrapperProps {

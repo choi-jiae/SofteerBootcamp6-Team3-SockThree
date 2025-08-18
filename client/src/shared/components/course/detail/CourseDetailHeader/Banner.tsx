@@ -7,27 +7,30 @@ import PersonIcon from "@/assets/icons/default/person.svg?react";
 import type { LectureBannerResponse } from "@/shared/api/lectures";
 
 interface CourseInfoCardProps {
-  courseInfo: LectureBannerResponse;
+  bannerInfo?: LectureBannerResponse;
 }
 
-const CourseBanner = ({ courseInfo }: CourseInfoCardProps) => {
-  const imageUrl = courseInfo.presignedImageURL;
+const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
   return (
     <div
       className="relative h-[21.3125rem] w-full rounded-[1.25rem] bg-cover bg-center"
-      style={{ backgroundImage: `url(${imageUrl})` }}
+      style={{
+        backgroundImage: bannerInfo?.presignedImageURL
+          ? `url(${bannerInfo?.presignedImageURL})`
+          : undefined,
+      }}
     >
       <div className="absolute inset-0 overflow-hidden rounded-[1.875rem] bg-gradient-to-t from-black to-transparent px-[1.5625rem] py-[1.25rem]">
         <div className="flex h-full flex-col justify-between text-white">
-          {cardTopContainer(courseInfo)}
-          {cardBottomContainer(courseInfo)}
+          {bannerInfo && BannerTopContainer(bannerInfo)}
+          {bannerInfo && BannerBottomContainer(bannerInfo)}
         </div>
       </div>
     </div>
   );
 };
 
-const cardTopContainer = ({
+const BannerTopContainer = ({
   bookMarkCount,
   mainCategoryName,
   subCategoryName,
@@ -53,7 +56,7 @@ const cardTopContainer = ({
   );
 };
 
-const cardBottomContainer = ({
+const BannerBottomContainer = ({
   maxStudentCount,
   enrolledStudentCount,
   name: title,
@@ -86,4 +89,4 @@ const cardBottomContainer = ({
   );
 };
 
-export default CourseBanner;
+export default Banner;
