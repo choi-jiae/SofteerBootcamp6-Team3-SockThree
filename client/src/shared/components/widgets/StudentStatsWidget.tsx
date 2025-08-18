@@ -12,7 +12,7 @@ import {
   PolarGrid,
 } from "recharts";
 import type { LectureStatisticsResponse } from "@/shared/api/lectures";
-import { useStudentStatsState } from "@/shared/hook/useStudentStatsState";
+import { useStudentStatsWidget } from "@/shared/hook/useStudentStatsWidget";
 
 export interface StudentStatsWidgetProps extends LectureStatisticsResponse {
   size: "small" | "large";
@@ -24,7 +24,7 @@ const StudentStatsWidget = ({
   assignmentStatistics,
   ageGroupStatistics,
 }: StudentStatsWidgetProps) => {
-  const data = useStudentStatsState({
+  const data = useStudentStatsWidget({
     videoStatistics,
     assignmentStatistics,
     ageGroupStatistics,
@@ -45,7 +45,7 @@ export default StudentStatsWidget;
 const SmallStatsWidget = ({
   data,
 }: {
-  data: ReturnType<typeof useStudentStatsState>;
+  data: ReturnType<typeof useStudentStatsWidget>;
 }) => (
   <div className="flex h-[20.5rem] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
     <Header title="전체 수강생 현황" />
@@ -75,7 +75,7 @@ const SmallStatsWidget = ({
 const LargeStatsWidget = ({
   data,
 }: {
-  data: ReturnType<typeof useStudentStatsState>;
+  data: ReturnType<typeof useStudentStatsWidget>;
 }) => (
   <div className="flex h-[20.5rem] w-[63.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
     <Header title="전체 수강생 현황" />
@@ -99,7 +99,7 @@ const VideoStatsWidget = ({
   metrics,
 }: {
   hasData: boolean;
-  metrics: ReturnType<typeof useStudentStatsState>["videoMetrics"];
+  metrics: ReturnType<typeof useStudentStatsWidget>["videoMetrics"];
 }) => (
   <FramedBox>
     {hasData ? (

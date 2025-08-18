@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { StudentStatsWidgetProps } from "@/shared/components/widgets/StudentStatsWidget";
 
-export const useStudentStatsState = ({
+export const useStudentStatsWidget = ({
   videoStatistics,
   assignmentStatistics,
   ageGroupStatistics,
