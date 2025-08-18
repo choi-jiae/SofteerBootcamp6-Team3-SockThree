@@ -65,17 +65,23 @@ public record LectureCurriculumResponse(
                     LocalDate videoUpdateDate,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
-                            description = "스트리밍 가능 여부",
+                            description = "스트리밍 처리 여부 ( HLS 스트리밍 처리 여부 )",
                             example = "true")
-                    Boolean streamingAvailable) {
+                    Boolean streamable,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+                            description = "강의가 공개되었는지 여부 ( 강좌 공개일자가 지나서 스트리밍이 가능한지 여부 )",
+                            example = "false")
+                    Boolean isVideoOpened) {
         public static VideoCurriculumResponse from(
                 Long videoId,
                 String videoName,
                 Long videoDuration,
                 LocalDate videoUpdateDate,
-                Boolean streamingAvailable) {
+                Boolean streamable,
+                Boolean isVideoOpened) {
             return new VideoCurriculumResponse(
-                    videoId, videoName, videoDuration, videoUpdateDate, streamingAvailable);
+                    videoId, videoName, videoDuration, videoUpdateDate, streamable, isVideoOpened);
         }
     }
 

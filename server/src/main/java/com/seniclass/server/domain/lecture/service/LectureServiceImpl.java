@@ -286,9 +286,9 @@ public class LectureServiceImpl implements LectureService {
                                                 video.getName(),
                                                 video.getDuration(),
                                                 video.getCreatedDt().toLocalDate(),
-                                                video.getStreamable()
-                                                        && video.getPublicationDateTime()
-                                                                .isBefore(LocalDateTime.now())))
+                                                video.getStreamable(),
+                                                video.getPublicationDateTime()
+                                                        .isBefore(LocalDateTime.now())))
                         .toList();
 
         List<LectureCurriculumResponse.ChapterCurriculumResponse> chapterResponses =
