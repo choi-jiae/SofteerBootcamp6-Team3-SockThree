@@ -1,10 +1,7 @@
 import MyPageCard from "@/domain/student/component/mypage/MyPageCard";
 
-import { useNavigate } from "react-router";
-
-import RightArrowIcon from "@/assets/icons/default/arrow-right.svg?react";
-
 import { fakerKO as faker } from "@faker-js/faker";
+import { useNavigate } from "react-router";
 
 const MyPage = () => {
   const userName = "쓰리";
@@ -22,19 +19,15 @@ const MyPage = () => {
   const navigate = useNavigate();
 
   const handleCurrentCourseClick = () => {
-    navigate("/student/mypage/current-course");
+    navigate("/mypage/current");
   };
 
   const handleEndCourseClick = () => {
-    navigate("/student/mypage/end-course");
+    navigate("/mypage/end");
   };
 
   const handleHeartCourseClick = () => {
-    navigate("/student/mypage/heart");
-  };
-
-  const handleMyInfoClick = () => {
-    navigate("/student/mypage/my-info");
+    navigate("/mypage/heart");
   };
 
   const cardsData = [
@@ -77,17 +70,6 @@ const MyPage = () => {
               onClick={card.onClick}
             />
           ))}
-        </div>
-        <div className="flex h-[3.0625rem] w-full justify-end">
-          <button
-            className="flex h-[3.0625rem] w-[14.8125rem] cursor-pointer flex-row items-center justify-between p-[.625rem]"
-            onClick={handleMyInfoClick}
-          >
-            <span className="typo-body-1">내 정보 수정하기</span>
-            <div className="flex h-[1.75rem] w-[1.75rem] items-center justify-center rounded-full bg-black">
-              <RightArrowIcon className="w-[.4456rem] text-white" />
-            </div>
-          </button>
         </div>
       </div>
     </div>
