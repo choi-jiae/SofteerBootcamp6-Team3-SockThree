@@ -26,6 +26,8 @@ jobs:
           filters: |
             backend:
               - 'server/**'
+              - 'docker/**'
+              - 'scripts/**'
               - '.github/workflows/ci.yml'
             frontend:
               - 'client/**'
