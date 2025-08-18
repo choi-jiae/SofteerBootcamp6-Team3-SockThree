@@ -9,9 +9,11 @@ import com.seniclass.server.domain.lecture.service.VideoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,7 +62,7 @@ public class VideoController {
             description = "학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
     @PostMapping("/{videoId}/stream")
     @RequireAuth(roles = {UserRole.STUDENT})
-    public VideoStreamResponse finalizeVideoUpload(
+    public VideoStreamResponse streamVideo(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "강의 ID", example = "1") @PathVariable Long lectureId,
             @Parameter(description = "챕터 ID", example = "1") @PathVariable Long chapterId,
@@ -68,5 +70,24 @@ public class VideoController {
             HttpServletResponse response) {
 
         return videoService.getVideoStreamUrl(userId, lectureId, chapterId, videoId, response);
+    }
+
+    @Operation(
+            summary = "동영상 스트리밍 쿠키 리프레시 요청 (학생)",
+            description = "동영상을 스트리밍하는 도중 쿠키를 리프레시하는 요청입니다. 타이머로 자동 호출되어야 합니다.")
+    @PostMapping("/{videoId}/refresh")
+    @RequireAuth(roles = {UserRole.STUDENT})
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ResponseEntity<Void> refreshVideoSignedCookie(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "강의 ID", example = "1") @PathVariable Long lectureId,
+            @Parameter(description = "챕터 ID", example = "1") @PathVariable Long chapterId,
+            @Parameter(description = "동영상 ID", example = "1") @PathVariable Long videoId,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+
+        videoService.refreshVideoSignedCookie(lectureId, chapterId, videoId, request, response);
+
+        return ResponseEntity.ok().build();
     }
 }
