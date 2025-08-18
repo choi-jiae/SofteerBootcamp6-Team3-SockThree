@@ -27,7 +27,8 @@ public class AssignmentController {
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentResponse createAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
-            @Parameter(hidden = true) @Valid @RequestBody AssignmentCreateRequest request) {
+            @Parameter(description = "과제 생성에 필요한 정보") @Valid @RequestBody
+                    AssignmentCreateRequest request) {
         return assignmentService.createAssignment(userId, request);
     }
 
@@ -45,7 +46,8 @@ public class AssignmentController {
     public AssignmentResponse updateAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "수정할 과제 ID") @PathVariable Long assignmentId,
-            @Parameter(hidden = true) @Valid @RequestBody AssignmentUpdateRequest request) {
+            @Parameter(description = "과제 수정에 필요한 정보") @Valid @RequestBody
+                    AssignmentUpdateRequest request) {
         return assignmentService.updateAssignment(userId, assignmentId, request);
     }
 

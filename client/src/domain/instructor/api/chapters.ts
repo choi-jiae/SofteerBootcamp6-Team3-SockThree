@@ -28,13 +28,15 @@ const updateChapter = (chapterId: number, request: ChapterUpdateRequest) => {
   );
 };
 
+
 // ================
 // chapter 관련 훅 정의
 // ================
 export const useCreateChapter = () => {
+
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (request: ChapterCreateRequest) => createChapter(request),
+    mutationFn: () => createChapter(request),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["chapters"] });
     },

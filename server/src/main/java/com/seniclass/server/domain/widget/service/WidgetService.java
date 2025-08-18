@@ -1,9 +1,6 @@
 package com.seniclass.server.domain.widget.service;
 
-import com.seniclass.server.domain.widget.dto.response.AssignmentWidgetResponse;
-import com.seniclass.server.domain.widget.dto.response.QnaWidgetResponse;
-import com.seniclass.server.domain.widget.dto.response.ReviewWidgetResponse;
-import com.seniclass.server.domain.widget.dto.response.TeacherWidgetResponse;
+import com.seniclass.server.domain.widget.dto.response.*;
 
 public interface WidgetService {
 
@@ -18,4 +15,7 @@ public interface WidgetService {
 
     /** 강사 정보 위젯 데이터 조회 - 강사의 이름, 나이, 성별, 자기소개, 프로필 이미지 */
     TeacherWidgetResponse getTeacherWidget(Long lectureId);
+
+    /** 다음 동영상 위젯 데이터 조회 - 다음 동영상의 ID, 제목, 설명 */
+    NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId);
 }
