@@ -1,4 +1,4 @@
-import CourseInfoCard from "@/shared/components/course/CourseInfoCard";
+import CourseBanner from "@/shared/components/course/CourseBanner";
 import { useLecture, useLectureBanner } from "@/shared/api/lectures";
 import { useParams } from "react-router";
 
@@ -14,7 +14,7 @@ const CourseDetailHeader = () => {
 
   return (
     <>
-      <CourseInfoCard courseInfo={bannerInfo} />
+      <CourseBanner courseInfo={bannerInfo} />
       <div className="min-h-[10rem] w-full rounded-[1.5rem] bg-white shadow-bg">
         <div className="flex flex-col gap-[0.5rem] p-[2rem]">
           <h3 className="typo-body-4">강좌 소개</h3>

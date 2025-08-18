@@ -10,7 +10,7 @@ interface CourseInfoCardProps {
   courseInfo: LectureBannerResponse;
 }
 
-const CourseInfoCard = ({ courseInfo }: CourseInfoCardProps) => {
+const CourseBanner = ({ courseInfo }: CourseInfoCardProps) => {
   const imageUrl = courseInfo.presignedImageURL;
   return (
     <div
@@ -86,4 +86,4 @@ const cardBottomContainer = ({
   );
 };
 
-export default CourseInfoCard;
+export default CourseBanner;
