@@ -68,7 +68,7 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
         // 강의 시작일 확인 (아직 오픈 전이어야 함)
         LocalDate today = LocalDate.now();
         if (!today.isBefore(lecture.getStartDate())) {
-            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_NOT_OPEN_YET);
+            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_ALREADY_STARTED);
         }
 
         // 강의 수강 정원 확인 (락이 걸린 상태에서 수행)
