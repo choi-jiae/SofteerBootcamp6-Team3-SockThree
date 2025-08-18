@@ -126,23 +126,28 @@ const LargeReviewWidgets = ({
       {/* 헤더 */}
       <Header
         title="리뷰"
-        subtitle="베스트 리뷰 3개"
+        subtitle="베스트 리뷰"
         averageRating={avgRating}
         ratingCount={ratingCount}
       />
 
-      {/* 카드 3열 */}
-      <div className="grid grid-cols-3 gap-[1rem]">
-        {topReviews.slice(0, 3).map((r) => (
-          <ReviewCard
-            key={r.reviewId}
-            author={r.studentName}
-            rating={r.rating}
-            text={r.content}
-            verifiedPercent={ratioToPercent(r.studentReviewRatio)}
-          />
-        ))}
-      </div>
+      {topReviews.length > 0 ? (
+        <div className="grid grid-cols-3 gap-[1rem]">
+          {topReviews.slice(0, 3).map((r) => (
+            <ReviewCard
+              key={r.reviewId}
+              author={r.studentName}
+              rating={r.rating}
+              text={r.content}
+              verifiedPercent={ratioToPercent(r.studentReviewRatio)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
+          아직 리뷰가 없습니다.
+        </div>
+      )}
 
       <div className="flex w-full justify-end">
         <button
