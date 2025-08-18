@@ -13,6 +13,7 @@ import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -55,9 +56,8 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
 
         Lecture lecture =
                 lectureRepository
-                        .findById(request.lectureId())
+                        .findByIdWithLock(request.lectureId())
                         .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
-        // 변경 필요
 
         // 이미 수강 등록한 강의인지 확인
         if (lectureEnrollmentRepository.existsByStudentIdAndLectureId(
@@ -65,7 +65,18 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
             throw new CommonException(LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_ALREADY_EXISTS);
         }
 
-        // TODO: 수강 정원 확인, 수강 가능 조건 확인 등 비즈니스 로직 추가
+        // 강의 시작일 확인 (아직 오픈 전이어야 함)
+        LocalDate today = LocalDate.now();
+        if (!today.isBefore(lecture.getStartDate())) {
+            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_ALREADY_STARTED);
+        }
+
+        // 강의 수강 정원 확인 (락이 걸린 상태에서 수행)
+        Integer currentEnrollmentCount =
+                lectureEnrollmentRepository.countByLectureId(request.lectureId());
+        if (currentEnrollmentCount >= lecture.getMaxStudent()) {
+            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_CAPACITY_EXCEEDED);
+        }
 
         LectureEnrollment enrollment = LectureEnrollment.createLectureEnrollment(student, lecture);
         LectureEnrollment saved = lectureEnrollmentRepository.save(enrollment);
