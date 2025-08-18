@@ -277,6 +277,7 @@ public class LectureServiceImpl implements LectureService {
 
         return LectureAverageInfoResponse.of(
                 subCategoryId, subCategory.getName(), averageMaxStudent, averageFeeDoubleValue);
+    }
 
     @Transactional(readOnly = true)
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId) {
