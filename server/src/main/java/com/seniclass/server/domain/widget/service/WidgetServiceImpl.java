@@ -55,6 +55,7 @@ public class WidgetServiceImpl implements WidgetService {
     private final S3Service S3Service;
     private final UserRepository userRepository;
     private final VideoRepository videoRepository;
+    private final LectureStatisticsService lectureStatisticsService;
 
     @Override
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
@@ -287,5 +288,18 @@ public class WidgetServiceImpl implements WidgetService {
         }
 
         return NextVideoWidgetResponse.of(video.getId(), video.getName(), video.getDescription());
+    }
+
+    @Override
+    public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
+        LectureStatisticsResponse statistics =
+                lectureStatisticsService.getLectureStatistics(lectureId);
+        AssignmentWidgetResponse assignment = getAssignmentWidget(lectureId);
+        ReviewWidgetResponse review = getReviewWidget(lectureId);
+        QnaWidgetResponse qna = getQnaWidget(lectureId);
+        TeacherWidgetResponse teacher = getTeacherWidget(lectureId);
+        NextVideoWidgetResponse nextVideo = getNextVideoWidget(userId, lectureId);
+
+        return new AllWidgetsResponse(statistics, assignment, review, qna, teacher, nextVideo);
     }
 }
