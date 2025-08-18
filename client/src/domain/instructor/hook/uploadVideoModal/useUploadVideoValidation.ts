@@ -65,10 +65,7 @@ export const useUploadVideoValidation = ({
     setValidationErrors(errors);
 
     // 에러가 있으면 false 반환
-    return (
-      Object.keys(errors).length === 0 &&
-      (!errors.videos || Object.keys(errors.videos).length === 0)
-    );
+    return Object.keys(errors).length === 0;
   }, [contentsTitle, selectedVideos]);
 
   // 목차명 수정 시 에러 초기화
