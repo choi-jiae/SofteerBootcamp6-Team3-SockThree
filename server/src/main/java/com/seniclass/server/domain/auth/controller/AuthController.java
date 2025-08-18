@@ -1,6 +1,7 @@
 package com.seniclass.server.domain.auth.controller;
 
 import com.seniclass.server.domain.auth.dto.*;
+import com.seniclass.server.domain.auth.dto.ValidateResponse;
 import com.seniclass.server.domain.auth.exception.errorcode.AuthErrorCode;
 import com.seniclass.server.domain.auth.service.AuthService;
 import com.seniclass.server.global.exception.CommonException;
@@ -71,12 +72,12 @@ public class AuthController {
 
     @Operation(summary = "토큰 유효성 검사 (공통)")
     @GetMapping("/validate")
-    @ResponseStatus(HttpStatus.OK)
-    public void validateToken(HttpServletRequest request) {
+    public ValidateResponse validateToken(HttpServletRequest request) {
         String token = extractTokenFromRequest(request);
-        if (token == null || !authService.isTokenValid(token)) {
+        if (token == null) {
             throw new CommonException(AuthErrorCode.UNAUTHORIZED);
         }
+        return new ValidateResponse(authService.getCurrentUser(token).getRole());
     }
 
     private String extractTokenFromRequest(HttpServletRequest request) {
