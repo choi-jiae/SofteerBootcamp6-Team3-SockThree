@@ -1,7 +1,9 @@
-import CourseDetailCard from "@/shared/components/course/CourseDetailCard";
+import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
 import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
+import type { CourseCard } from "@/shared/types/courseCard";
+import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 
 const EndCoursePage = () => {
   const navigate = useNavigate();
@@ -48,6 +50,20 @@ const EndCoursePage = () => {
     navigate(`/student/course/${id}/dashboard`);
   };
 
+  const renderCourseCards = (course: CourseCard) => (
+    <CourseDetailGridItem
+      key={course.courseId}
+      imageUrl={course.imageUrl}
+      teacherName={course.teacherName}
+      title={course.title}
+      days={course.days}
+      startTime={course.startTime}
+      endTime={course.endTime}
+      defaultFavorite={true}
+      onClick={() => handleCardClick(course.courseId)}
+    />
+  );
+
   return (
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
       <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent to-100% pt-[4.625rem] pb-[1.875rem]">
@@ -58,21 +74,11 @@ const EndCoursePage = () => {
           총 {currentCourseLength}개
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-[2.125rem]">
-        {course.map((course) => (
-          <CourseDetailCard
-            key={course.courseId}
-            imageUrl={course.imageUrl}
-            teacherName={course.teacherName}
-            title={course.title}
-            days={course.days}
-            startTime={course.startTime}
-            endTime={course.endTime}
-            defaultFavorite={true}
-            onClick={() => handleCardClick(course.courseId)}
-          />
-        ))}
-      </div>
+      <CourseCardGrid
+        data={course}
+        renderCard={renderCourseCards}
+        emptyMessage="찜한 강좌가 없습니다."
+      />
     </div>
   );
 };

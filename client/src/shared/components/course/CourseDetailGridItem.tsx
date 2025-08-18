@@ -5,7 +5,7 @@ import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import CircleButton from "@/shared/components/CircleButton";
 import YellowStartIcon from "@/assets/icons/default/yellow-star.svg?react";
 
-interface CourseDetailCardProps {
+interface CourseDetailGridItemProps {
   imageUrl?: string;
   teacherName?: string;
   title?: string;
@@ -20,7 +20,7 @@ interface CourseDetailCardProps {
   onClick?: () => void;
 }
 
-const CourseDetailCard = ({
+const CourseDetailGridItem = ({
   imageUrl = "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
   teacherName = "홍길동",
   title = "프론트엔드 개발자 양성 과정",
@@ -33,7 +33,7 @@ const CourseDetailCard = ({
   isHeartButton = true,
   defaultFavorite = false,
   onClick = () => {},
-}: CourseDetailCardProps) => {
+}: CourseDetailGridItemProps) => {
   const [favorite, setFavorite] = useState(defaultFavorite);
 
   const toggleFavorite = () => {
@@ -120,4 +120,4 @@ const CourseDetailCard = ({
   );
 };
 
-export default CourseDetailCard;
+export default CourseDetailGridItem;
