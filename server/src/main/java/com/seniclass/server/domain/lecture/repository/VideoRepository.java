@@ -86,4 +86,8 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
             @Param("lectureId") Long lectureId,
             @Param("now") LocalDateTime now,
             Pageable pageable);
+
+    List<Video> findAllByChapterLectureId(Long lectureId);
+
+    Integer countByChapterId(Long lectureId);
 }
