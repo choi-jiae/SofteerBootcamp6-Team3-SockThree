@@ -1,4 +1,4 @@
-import CourseCardContainer from "@/domain/instructor/component/course/CourseCardContainer";
+import CourseTabContent from "@/shared/components/course/CourseTabContent";
 import Button from "@/shared/components/Button";
 import CourseTab from "@/shared/components/course/CourseTab";
 import { fakerKO as faker } from "@faker-js/faker";
@@ -49,9 +49,9 @@ const HomePage = () => {
   const tabItems = [
     {
       label: "진행 중인 강좌",
-      content: <CourseCardContainer cardItems={currentCourse} />,
+      content: <CourseTabContent cardItems={currentCourse} />,
     },
-    { label: "종료된 강좌", content: <CourseCardContainer cardItems={[]} /> },
+    { label: "종료된 강좌", content: <CourseTabContent cardItems={[]} /> },
   ];
 
   const handleNewCourseClick = () => {
