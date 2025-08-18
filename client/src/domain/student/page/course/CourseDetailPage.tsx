@@ -1,7 +1,7 @@
 import { useLocation, Routes, Route, Navigate, useParams } from "react-router";
-import CourseInfoCardDashboard from "@/shared/components/course/CourseInfoCardDashboard";
-import CourseDetailWrapper from "@/shared/components/course/CourseDetailWrapper";
-import CourseInfoCardDefault from "@/shared/components/course/CourseInfoCardDefault";
+import CourseInfoCardDashboard from "@/shared/components/course/detail/CourseInfoCardDashboard";
+import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailWrapper";
+import CourseInfoCardDefault from "@/shared/components/course/detail/CourseInfoCardDefault";
 
 //"/course/:courseId/*" 이내의 페이지
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";

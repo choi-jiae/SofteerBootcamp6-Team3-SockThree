@@ -1,5 +1,5 @@
 import { Route, Routes, useLocation } from "react-router";
-import CourseDetailWrapper from "@/shared/components/course/CourseDetailWrapper";
+import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailWrapper";
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 
 const CourseDetailPage = () => {
