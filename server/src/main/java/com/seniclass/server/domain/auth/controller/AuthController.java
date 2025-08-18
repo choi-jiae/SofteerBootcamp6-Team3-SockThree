@@ -74,7 +74,7 @@ public class AuthController {
     @GetMapping("/validate")
     public ValidateResponse validateToken(HttpServletRequest request) {
         String token = extractTokenFromRequest(request);
-        if (token == null) {
+        if (token == null || !authService.isTokenValid(token)) {
             throw new CommonException(AuthErrorCode.UNAUTHORIZED);
         }
         return new ValidateResponse(authService.getCurrentUser(token).getRole());
