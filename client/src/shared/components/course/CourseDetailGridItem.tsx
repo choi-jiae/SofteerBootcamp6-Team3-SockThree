@@ -46,7 +46,7 @@ const CourseDetailGridItem = ({
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:shadow-main">
       {/* 호버 시 카드 위(z)에 뜨는 버튼 */}
-      <div className="absolute top-[19.0625rem] right-[2.3125rem] z-20 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+      <div className="absolute top-[19.0625rem] right-[2.3125rem] z-30 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
         <Button
           variant="outline"
           className="typo-label-1 h-[3.3125rem] w-[6.25rem] cursor-pointer"
@@ -58,6 +58,12 @@ const CourseDetailGridItem = ({
 
       {/* 이미지 영역 */}
       <div className="relative">
+        {isEnded && (
+          <div className="rounded-[1.25rem] w-full h-full bg-black/60 typo-label-0 absolute top-0 text-white items-center justify-center flex">
+            종료된 강좌입니다.
+          </div>
+        )}
+
         <img
           src={imageUrl}
           alt={title}
