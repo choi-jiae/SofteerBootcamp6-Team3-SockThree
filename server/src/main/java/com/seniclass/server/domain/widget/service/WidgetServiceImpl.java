@@ -31,6 +31,7 @@ import com.seniclass.server.global.exception.CommonException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -292,14 +293,35 @@ public class WidgetServiceImpl implements WidgetService {
 
     @Override
     public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
-        LectureStatisticsResponse statistics =
-                lectureStatisticsService.getLectureStatistics(lectureId);
-        AssignmentWidgetResponse assignment = getAssignmentWidget(lectureId);
-        ReviewWidgetResponse review = getReviewWidget(lectureId);
-        QnaWidgetResponse qna = getQnaWidget(lectureId);
-        TeacherWidgetResponse teacher = getTeacherWidget(lectureId);
-        NextVideoWidgetResponse nextVideo = getNextVideoWidget(userId, lectureId);
+        CompletableFuture<LectureStatisticsResponse> statisticsFuture =
+                CompletableFuture.supplyAsync(
+                        () -> lectureStatisticsService.getLectureStatistics(lectureId));
+        CompletableFuture<AssignmentWidgetResponse> assignmentFuture =
+                CompletableFuture.supplyAsync(() -> getAssignmentWidget(lectureId));
+        CompletableFuture<ReviewWidgetResponse> reviewFuture =
+                CompletableFuture.supplyAsync(() -> getReviewWidget(lectureId));
+        CompletableFuture<QnaWidgetResponse> qnaFuture =
+                CompletableFuture.supplyAsync(() -> getQnaWidget(lectureId));
+        CompletableFuture<TeacherWidgetResponse> teacherFuture =
+                CompletableFuture.supplyAsync(() -> getTeacherWidget(lectureId));
+        CompletableFuture<NextVideoWidgetResponse> nextVideoFuture =
+                CompletableFuture.supplyAsync(() -> getNextVideoWidget(userId, lectureId));
 
-        return new AllWidgetsResponse(statistics, assignment, review, qna, teacher, nextVideo);
+        CompletableFuture.allOf(
+                        statisticsFuture,
+                        assignmentFuture,
+                        reviewFuture,
+                        qnaFuture,
+                        teacherFuture,
+                        nextVideoFuture)
+                .join();
+
+        return new AllWidgetsResponse(
+                statisticsFuture.join(),
+                assignmentFuture.join(),
+                reviewFuture.join(),
+                qnaFuture.join(),
+                teacherFuture.join(),
+                nextVideoFuture.join());
     }
 }
