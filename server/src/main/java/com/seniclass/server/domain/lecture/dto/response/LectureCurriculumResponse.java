@@ -1,0 +1,89 @@
+package com.seniclass.server.domain.lecture.dto.response;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
+import java.util.List;
+
+@Schema(description = "강의 커리큘럼 응답")
+public record LectureCurriculumResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 ID", example = "1")
+                Long lectureId,
+        @Schema(
+                        requiredMode = Schema.RequiredMode.REQUIRED,
+                        description = "강의 총 수",
+                        example = "6")
+                Long lectureVideoCount,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "챕터 목록")
+                List<ChapterCurriculumResponse> chapters) {
+
+    @Schema(description = "챕터 커리큘럼 응답")
+    public record ChapterCurriculumResponse(
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "챕터 ID",
+                            example = "1")
+                    Long chapterId,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "챕터명",
+                            example = "챕터 1")
+                    String chapterName,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "총 강의 수",
+                            example = "2")
+                    Integer chapterVideoCount,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "비디오 목록")
+                    List<VideoCurriculumResponse> videos) {
+        public static ChapterCurriculumResponse from(
+                Long chapterId,
+                String chapterName,
+                Integer chapterVideoCount,
+                List<VideoCurriculumResponse> videos) {
+            return new ChapterCurriculumResponse(chapterId, chapterName, chapterVideoCount, videos);
+        }
+    }
+
+    @Schema(description = "비디오 커리큘럼 응답")
+    public record VideoCurriculumResponse(
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 ID",
+                            example = "1")
+                    Long videoId,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오명",
+                            example = "비디오 1")
+                    String videoName,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 길이(초)",
+                            example = "300")
+                    Long videoDuration,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 업데이트 날짜",
+                            example = "2025-08-18")
+                    LocalDate videoUpdateDate,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "스트리밍 가능 여부",
+                            example = "true")
+                    Boolean streamingAvailable) {
+        public static VideoCurriculumResponse from(
+                Long videoId,
+                String videoName,
+                Long videoDuration,
+                LocalDate videoUpdateDate,
+                Boolean streamingAvailable) {
+            return new VideoCurriculumResponse(
+                    videoId, videoName, videoDuration, videoUpdateDate, streamingAvailable);
+        }
+    }
+
+    public static LectureCurriculumResponse from(
+            Long lectureId, Long lectureVideoCount, List<ChapterCurriculumResponse> chapters) {
+        return new LectureCurriculumResponse(lectureId, lectureVideoCount, chapters);
+    }
+}
