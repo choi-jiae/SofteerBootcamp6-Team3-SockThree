@@ -1,6 +1,13 @@
 import { createApi } from "@/shared/api/core/createApi";
 import type { components } from "@/shared/types/openapi";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  useInfiniteQuery,
+} from "@tanstack/react-query";
+import { getLecture } from "@/shared/api/lectures";
 
 /* Endpoint 정의 */
 const bookmarksApi = createApi("/bookmarks");
@@ -15,9 +22,10 @@ export type PageLectureBookmarkResponse =
 export type Pageable = components["schemas"]["Pageable"];
 
 /* Lecture Bookmark */
+
 // 내 북마크 목록 조회
 const getMyBookmarks = (pageable: Pageable) =>
-  bookmarksApi.get<PageLectureBookmarkResponse>("", { pageable });
+  bookmarksApi.get<PageLectureBookmarkResponse>("", pageable);
 
 // 북마크 추가
 const addBookmark = (data: LectureBookmarkRequest) =>
@@ -38,12 +46,47 @@ const removeBookmarkByLectureId = (lectureId: number) =>
 //   * bookmarks API 훅 *
 // ========================
 
-// 내 북마크 목록 조회
-export const useMyBookmarks = (pageable: Pageable) => {
-  return useQuery({
-    queryKey: ["bookmarks", "my", pageable],
-    queryFn: () => getMyBookmarks(pageable),
+// 무한 스크롤용 북마크 조회
+export const useInfiniteBookmarks = (size = 6) => {
+  const bookmarksQuery = useInfiniteQuery({
+    queryKey: ["bookmarks"],
+    queryFn: ({ pageParam }) =>
+      getMyBookmarks({
+        page: pageParam,
+        size,
+      }),
+    getNextPageParam: (nextPage) => {
+      if (!nextPage.last && nextPage.number !== undefined) {
+        return nextPage.number + 1;
+      }
+      return undefined;
+    },
+    initialPageParam: 0,
   });
+
+  // 모든 페이지에서 lectureId 추출
+  const allLectureIds =
+    bookmarksQuery.data?.pages.flatMap(
+      (page) => page.content?.map((bookmark) => bookmark.lectureId) || []
+    ) || [];
+
+  // 각 강의의 상세 정보 조회
+  const lectureQueries = useQueries({
+    queries: allLectureIds.map((lectureId) => ({
+      queryKey: ["lecture", lectureId],
+      queryFn: () => getLecture(lectureId),
+      enabled: !!lectureId,
+    })),
+  });
+
+  return {
+    bookmarksQuery,
+    lectureQueries,
+    totalElements: bookmarksQuery.data?.pages?.[0]?.totalElements || 0,
+    fetchNextPage: bookmarksQuery.fetchNextPage,
+    hasNextPage: bookmarksQuery.hasNextPage,
+    isFetchingNextPage: bookmarksQuery.isFetchingNextPage,
+  };
 };
 
 // 북마크 추가

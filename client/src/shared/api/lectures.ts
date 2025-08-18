@@ -22,7 +22,7 @@ export type LectureBannerResponse =
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
-const getLecture = (lectureId: number) =>
+export const getLecture = (lectureId: number) =>
   lectureApi.get<LectureResponse>(`/${lectureId}`);
 
 // 강좌 배너 정보
