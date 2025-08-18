@@ -153,7 +153,7 @@ public class VideoServiceImpl implements VideoService {
                         .orElseThrow(() -> new CommonException(VideoErrorCode.VIDEO_NOT_FOUND));
 
         // 3. Video가 스트리밍 가능한 상태인지 확인
-        if (!video.getStreamable()) {
+        if (!video.getStreamable() || video.getPublicationDateTime().isAfter(LocalDateTime.now())) {
             throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
         }
 
@@ -169,7 +169,7 @@ public class VideoServiceImpl implements VideoService {
         response.addHeader(
                 "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
 
-        return new VideoStreamResponse(video.getStreamingPath());
+        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8");
     }
 
     @Override
