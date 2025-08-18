@@ -15,6 +15,7 @@ interface CourseDetailGridItemProps {
   rating?: number;
   reviews?: number;
   price?: number;
+  isEnded?: boolean;
   isHeartButton?: boolean;
   defaultFavorite?: boolean;
   onClick?: () => void;
@@ -30,6 +31,7 @@ const CourseDetailGridItem = ({
   rating = 4.5,
   reviews = 120,
   price = 2000000,
+  isEnded = false,
   isHeartButton = true,
   defaultFavorite = false,
   onClick = () => {},

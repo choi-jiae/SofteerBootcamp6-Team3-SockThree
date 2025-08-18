@@ -10,6 +10,7 @@ interface CourseProgressGridItemProps {
   endTime?: string;
   currentVideo?: number;
   maxVideo?: number;
+  isEnded?: boolean;
   onClick?: () => void;
 }
 
@@ -22,6 +23,7 @@ const CourseProgressGridItem = ({
   endTime = "12:00",
   currentVideo = 3,
   maxVideo = 10,
+  isEnded = false,
   onClick = () => {},
 }: CourseProgressGridItemProps) => {
   return (

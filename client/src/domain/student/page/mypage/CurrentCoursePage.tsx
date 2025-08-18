@@ -4,7 +4,8 @@ import InfoChip from "@/shared/components/InfoChip";
 import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
-import type { CourseCard } from "@/shared/types/courseCard";
+import type { CourseWithProgress } from "@/shared/types/courseCard";
+
 const CurrentCoursePage = () => {
   const navigate = useNavigate();
   const studentName = "홍길동";
@@ -45,6 +46,7 @@ const CurrentCoursePage = () => {
       ]),
       currentVideo: faker.number.int({ min: 1, max: 10 }),
       maxVideo: faker.number.int({ min: 10, max: 20 }),
+      isEnded: false,
     };
   };
 
@@ -55,7 +57,7 @@ const CurrentCoursePage = () => {
     navigate(`/student/course/${id}/dashboard`);
   };
 
-  const renderCourseCards = (course: CourseCard) => (
+  const renderCourseCards = (course: CourseWithProgress) => (
     <CourseProgressGridItem
       key={course.courseId}
       imageUrl={course.imageUrl}
@@ -66,6 +68,7 @@ const CurrentCoursePage = () => {
       endTime={course.endTime}
       currentVideo={course.currentVideo}
       maxVideo={course.maxVideo}
+      isEnded={course.isEnded}
       onClick={() => handleCardClick(course.courseId)}
     />
   );

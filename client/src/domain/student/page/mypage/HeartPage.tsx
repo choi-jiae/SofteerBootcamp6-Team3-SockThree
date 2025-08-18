@@ -2,7 +2,7 @@ import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridIte
 import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
-import type { CourseCard } from "@/shared/types/courseCard";
+import type { CourseWithDetail } from "@/shared/types/courseCard";
 import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 
 const EndCoursePage = () => {
@@ -40,6 +40,7 @@ const EndCoursePage = () => {
       ]),
       currentVideo: faker.number.int({ min: 1, max: 10 }),
       maxVideo: faker.number.int({ min: 10, max: 20 }),
+      isEnded: faker.datatype.boolean(),
     };
   };
 
@@ -50,7 +51,7 @@ const EndCoursePage = () => {
     navigate(`/student/course/${id}/dashboard`);
   };
 
-  const renderCourseCards = (course: CourseCard) => (
+  const renderCourseCards = (course: CourseWithDetail) => (
     <CourseDetailGridItem
       key={course.courseId}
       imageUrl={course.imageUrl}
@@ -59,6 +60,7 @@ const EndCoursePage = () => {
       days={course.days}
       startTime={course.startTime}
       endTime={course.endTime}
+      isEnded={course.isEnded}
       defaultFavorite={true}
       onClick={() => handleCardClick(course.courseId)}
     />
