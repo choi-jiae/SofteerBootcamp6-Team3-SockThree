@@ -5,7 +5,7 @@ interface CourseDetailTabBarProps {
   isEnrolled?: boolean;
 }
 
-const CourseDetailTabBar = ({ isEnrolled }: CourseDetailTabBarProps) => {
+const CourseDetailRoutingTabBar = ({ isEnrolled }: CourseDetailTabBarProps) => {
   const { courseId } = useParams();
   const location = useLocation();
 
@@ -72,4 +72,4 @@ const CourseDetailTabBar = ({ isEnrolled }: CourseDetailTabBarProps) => {
   );
 };
 
-export default CourseDetailTabBar;
+export default CourseDetailRoutingTabBar;

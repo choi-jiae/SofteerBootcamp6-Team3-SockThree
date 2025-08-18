@@ -1,4 +1,4 @@
-import CourseDetailTabBar from "@/shared/components/course/CourseDetailTabBar";
+import CourseDetailRoutingTabBar from "@/shared/components/course/CourseDetailRoutingTabBar";
 import CourseDetailHeader from "@/shared/components/course/CourseDetailHeader";
 import { Outlet } from "react-router";
 
@@ -22,7 +22,7 @@ const CourseDetailWrapper = ({
           </section>
           {sidebarContent && <div>{sidebarContent}</div>}
         </div>
-        <CourseDetailTabBar isEnrolled={isEnrolled} />
+        <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
         <div className="mt-[1rem] w-full">
           <Outlet />
         </div>
@@ -35,7 +35,7 @@ const CourseDetailWrapper = ({
       <div className="flex w-full flex-row gap-[1rem] py-6">
         <section className="flex flex-1 flex-col gap-[1rem]">
           <CourseDetailHeader />
-          <CourseDetailTabBar isEnrolled={isEnrolled} />
+          <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
           <div className="flex-1">
             <Outlet />
           </div>
