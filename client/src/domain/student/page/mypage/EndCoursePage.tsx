@@ -1,8 +1,10 @@
-import CourseProgressCard from "@/domain/student/component/mypage/CourseProgressCard";
+import CourseProgressGridItem from "@/domain/student/component/mypage/CourseProgressGridItem";
+import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 import InfoChip from "@/shared/components/InfoChip";
 import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
+import type { CourseCard } from "@/shared/types/courseCard";
 
 const EndCoursePage = () => {
   const navigate = useNavigate();
@@ -54,6 +56,21 @@ const EndCoursePage = () => {
     navigate(`/student/course/${id}/dashboard`);
   };
 
+  const renderCourseCards = (course: CourseCard) => (
+    <CourseProgressGridItem
+      key={course.courseId}
+      imageUrl={course.imageUrl}
+      teacherName={course.teacherName}
+      title={course.title}
+      days={course.days}
+      startTime={course.startTime}
+      endTime={course.endTime}
+      currentVideo={course.currentVideo}
+      maxVideo={course.maxVideo}
+      onClick={() => handleCardClick(course.courseId)}
+    />
+  );
+
   return (
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
       <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent to-100% pt-[4.625rem] pb-[1.875rem]">
@@ -65,22 +82,11 @@ const EndCoursePage = () => {
           총 {currentCourseLength}건
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-[2.125rem]">
-        {course.map((course) => (
-          <CourseProgressCard
-            key={course.courseId}
-            imageUrl={course.imageUrl}
-            teacherName={course.teacherName}
-            title={course.title}
-            days={course.days}
-            startTime={course.startTime}
-            endTime={course.endTime}
-            currentVideo={course.currentVideo}
-            maxVideo={course.maxVideo}
-            onClick={() => handleCardClick(course.courseId)}
-          />
-        ))}
-      </div>
+      <CourseCardGrid
+        data={course}
+        renderCard={renderCourseCards}
+        emptyMessage="수강 완료한 강좌가 없습니다."
+      />
     </div>
   );
 };
