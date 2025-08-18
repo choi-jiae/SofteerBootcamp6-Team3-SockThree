@@ -148,4 +148,12 @@ public class LectureController {
             @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
         return lectureService.getLectureBanner(lectureId);
     }
+
+    @Operation(summary = "강좌의 커리큘럼 (강사, 학생)", description = "강좌의 커리큘럼 정보를 조회합니다.")
+    @GetMapping("/{lectureId}/curriculum")
+    @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
+    public LectureCurriculumResponse getLectureCurriculum(
+            @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
+        return lectureService.getLectureCurriculum(lectureId);
+    }
 }
