@@ -251,6 +251,30 @@ public class LectureServiceImpl implements LectureService {
                 lectureDuration);
     }
 
+    @Override
+    public LectureAverageInfoResponse getLectureAverageInfo(Long subCategoryId) {
+        SubCategory subCategory =
+                subCategoryRepository
+                        .findById(subCategoryId)
+                        .orElseThrow(
+                                () -> new CommonException(LectureErrorCode.SUB_CATEGORY_NOT_FOUND));
+
+        // 동일한 서브 카테고리를 갖는 강좌가 등록되어 있는지 확인
+        Long lectureCount = lectureRepository.countBySubCategoryId(subCategoryId);
+        if (lectureCount == 0) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        // 평균 수강료, 평균 최대 인원 수 조회
+        Integer averageFeeDoubleValue = lectureRepository.averageFeeBySubCategoryId(subCategoryId).intValue();
+        Integer averageMaxStudent = lectureRepository.averageMaxStudentBySubCategoryId(subCategoryId).intValue();
+
+        return LectureAverageInfoResponse.of(subCategoryId,
+                subCategory.getName(),
+                averageMaxStudent,
+                averageFeeDoubleValue);
+    }
+
     private Lecture getLectureEntity(Long lectureId) {
         return lectureRepository
                 .findById(lectureId)
