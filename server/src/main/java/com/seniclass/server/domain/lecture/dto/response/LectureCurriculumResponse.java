@@ -8,10 +8,7 @@ import java.util.List;
 public record LectureCurriculumResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 ID", example = "1")
                 Long lectureId,
-        @Schema(
-                        requiredMode = Schema.RequiredMode.REQUIRED,
-                        description = "강의 총 수",
-                        example = "6")
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 총 수", example = "6")
                 Long lectureVideoCount,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "챕터 목록")
                 List<ChapterCurriculumResponse> chapters) {
