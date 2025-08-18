@@ -266,13 +266,13 @@ public class LectureServiceImpl implements LectureService {
         }
 
         // 평균 수강료, 평균 최대 인원 수 조회
-        Integer averageFeeDoubleValue = lectureRepository.averageFeeBySubCategoryId(subCategoryId).intValue();
-        Integer averageMaxStudent = lectureRepository.averageMaxStudentBySubCategoryId(subCategoryId).intValue();
+        Integer averageFeeDoubleValue =
+                lectureRepository.averageFeeBySubCategoryId(subCategoryId).intValue();
+        Integer averageMaxStudent =
+                lectureRepository.averageMaxStudentBySubCategoryId(subCategoryId).intValue();
 
-        return LectureAverageInfoResponse.of(subCategoryId,
-                subCategory.getName(),
-                averageMaxStudent,
-                averageFeeDoubleValue);
+        return LectureAverageInfoResponse.of(
+                subCategoryId, subCategory.getName(), averageMaxStudent, averageFeeDoubleValue);
     }
 
     private Lecture getLectureEntity(Long lectureId) {

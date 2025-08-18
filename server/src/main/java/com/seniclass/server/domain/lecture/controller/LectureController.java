@@ -156,7 +156,8 @@ public class LectureController {
     @GetMapping("average-info")
     @RequireAuth(roles = {UserRole.TEACHER})
     public LectureAverageInfoResponse getLectureAverageInfo(
-            @Parameter(description = "조회할 서브 카테고리 ID") @PathParam("subCategoryId") Long subCategoryId) {
+            @Parameter(description = "조회할 서브 카테고리 ID") @PathParam("subCategoryId")
+                    Long subCategoryId) {
         return lectureService.getLectureAverageInfo(subCategoryId);
     }
 }
