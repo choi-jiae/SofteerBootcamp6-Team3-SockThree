@@ -1,4 +1,3 @@
-// CourseInfoCardAttend.tsx (신청 후)
 import { PieChart, Pie, Cell, Label } from "recharts";
 import { calculateDDay, formatDate } from "@/shared/utils/dateUtils";
 import { useLectureSideInfoMyStatus } from "@/domain/student/api/lectures";
