@@ -1,7 +1,6 @@
 package com.seniclass.server.domain.auth.controller;
 
 import com.seniclass.server.domain.auth.dto.*;
-import com.seniclass.server.domain.auth.dto.ValidateResponse;
 import com.seniclass.server.domain.auth.exception.errorcode.AuthErrorCode;
 import com.seniclass.server.domain.auth.service.AuthService;
 import com.seniclass.server.global.exception.CommonException;
