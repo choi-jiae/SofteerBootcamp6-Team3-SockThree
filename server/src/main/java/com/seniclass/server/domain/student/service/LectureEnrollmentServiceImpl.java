@@ -56,7 +56,7 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
 
         Lecture lecture =
                 lectureRepository
-                        .findById(request.lectureId())
+                        .findByIdWithLock(request.lectureId())
                         .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
 
         // 이미 수강 등록한 강의인지 확인
@@ -65,17 +65,17 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
             throw new CommonException(LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_ALREADY_EXISTS);
         }
 
-        // 강의 수강 정원 확인
-        Integer currentEnrollmentCount =
-                lectureEnrollmentRepository.countByLectureId(request.lectureId());
-        if (currentEnrollmentCount >= lecture.getMaxStudent()) {
-            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_CAPACITY_EXCEEDED);
-        }
-
         // 강의 시작일 확인 (아직 오픈 전이어야 함)
         LocalDate today = LocalDate.now();
         if (!today.isBefore(lecture.getStartDate())) {
             throw new CommonException(LectureEnrollmentErrorCode.LECTURE_NOT_OPEN_YET);
+        }
+
+        // 강의 수강 정원 확인 (락이 걸린 상태에서 수행)
+        Integer currentEnrollmentCount =
+                lectureEnrollmentRepository.countByLectureId(request.lectureId());
+        if (currentEnrollmentCount >= lecture.getMaxStudent()) {
+            throw new CommonException(LectureEnrollmentErrorCode.LECTURE_CAPACITY_EXCEEDED);
         }
 
         LectureEnrollment enrollment = LectureEnrollment.createLectureEnrollment(student, lecture);
