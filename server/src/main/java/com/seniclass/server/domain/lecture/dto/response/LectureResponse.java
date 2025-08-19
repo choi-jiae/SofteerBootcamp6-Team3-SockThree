@@ -4,6 +4,7 @@ import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.enums.Level;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
+import java.util.List;
 
 @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 상세 정보 응답 DTO")
 public record LectureResponse(
@@ -51,13 +52,15 @@ public record LectureResponse(
                         description = "강의 상세 설명",
                         example = "본 강의는 초보자를 위한 맞춤형 커리큘럼으로 구성되어 있습니다.")
                 String description,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 업로드 시간 리스트")
+                List<UploadTimeResponse> uploadTimeList,
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "강의 이미지 URL or Key",
                         example = "https://aws.com/lectures/images/lecture1.jpg?signedKey=123")
                 String imageURL) {
 
-    public static LectureResponse from(Lecture lecture) {
+    public static LectureResponse of(Lecture lecture, List<UploadTimeResponse> uploadTimeList) {
         return new LectureResponse(
                 lecture.getId(),
                 lecture.getName(),
@@ -69,10 +72,12 @@ public record LectureResponse(
                 lecture.getFee(),
                 lecture.getInstruction(),
                 lecture.getDescription(),
+                uploadTimeList,
                 null);
     }
 
-    public static LectureResponse from(Lecture lecture, String presignedImageURL) {
+    public static LectureResponse of(
+            Lecture lecture, String presignedImageURL, List<UploadTimeResponse> uploadTimeList) {
         return new LectureResponse(
                 lecture.getId(),
                 lecture.getName(),
@@ -84,6 +89,7 @@ public record LectureResponse(
                 lecture.getFee(),
                 lecture.getInstruction(),
                 lecture.getDescription(),
+                uploadTimeList,
                 presignedImageURL);
     }
 }
