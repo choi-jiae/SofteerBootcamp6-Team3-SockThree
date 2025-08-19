@@ -3,6 +3,9 @@ package com.seniclass.server.domain.lecture.repository;
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -39,4 +42,16 @@ WHERE l.subCategory.id = :subCategoryId
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT l FROM Lecture l WHERE l.id = :lectureId")
     Optional<Lecture> findByIdWithLock(@Param("lectureId") Long lectureId);
+
+    @Query("""
+SELECT l
+FROM Lecture l
+LEFT JOIN LectureEnrollment e ON e.lecture = l
+WHERE l.startDate >= CURRENT_DATE
+GROUP BY l.id, l.maxStudent, l.startDate
+HAVING (l.maxStudent - COUNT(e))
+       <= function('greatest', 1, function('floor', l.maxStudent * 0.25))
+ORDER BY l.startDate ASC
+""")
+    Page<Lecture> findAllByCurrentDateAndMaxStudent(Pageable pageable);
 }
