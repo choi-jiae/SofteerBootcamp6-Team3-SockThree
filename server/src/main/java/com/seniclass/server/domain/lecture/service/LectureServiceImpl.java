@@ -323,6 +323,7 @@ public class LectureServiceImpl implements LectureService {
                                                 video.getName(),
                                                 video.getDuration(),
                                                 video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
                                                 video.getStreamable(),
                                                 video.getPublicationDateTime()
                                                         .isBefore(LocalDateTime.now())))
