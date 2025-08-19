@@ -4,10 +4,16 @@ import { formatDate } from "@/shared/utils/dateUtils.ts";
 import type { Components } from "@/shared/types/openapi-type.ts";
 
 type Review = NonNullable<
-  Components["schemas"]["PageReviewResponse"]["content"]
+  Components["schemas"]["PageReviewWithProgressResponse"]["content"]
 >[number];
 
-const ReviewItem = ({ studentName, rating, content, createdDt }: Review) => {
+const ReviewItem = ({
+  studentName,
+  rating,
+  content,
+  createdDt,
+  studentProgressRate,
+}: Review) => {
   return (
     <div className="flex flex-col justify-between rounded-10 border-gray-600 bg-white p-[1rem]">
       <div className="flex items-center justify-between">
@@ -17,7 +23,9 @@ const ReviewItem = ({ studentName, rating, content, createdDt }: Review) => {
         </div>
         <GradationChip>
           <div className="flex gap-[0.25rem]">
-            <span className="typo-label-3 text-gray-900">{100}%</span>
+            <span className="typo-label-3 text-gray-900">
+              {studentProgressRate}%
+            </span>
             <span className="typo-label-4 text-gray-600">수강</span>
           </div>
         </GradationChip>
