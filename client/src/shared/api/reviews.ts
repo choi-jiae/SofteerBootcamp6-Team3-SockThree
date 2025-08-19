@@ -15,8 +15,8 @@ const getReview = (reviewId: number) =>
   reviewsApi.get<ReviewResponse>(`/${reviewId}`);
 
 // 강의별 리뷰 목록 조회
-const getReviewsByLecture = (lectureId: number, pageable: Pageable) =>
-  reviewsApi.get<PageReviewResponse>(`/${lectureId}/reviews`, { pageable });
+export const getReviewsByLecture = (lectureId: number, pageable: Pageable) =>
+  reviewsApi.get<PageReviewResponse>(`/lectures/${lectureId}`, pageable);
 
 // ========================
 //   * Review API 훅 *
@@ -34,7 +34,7 @@ export const useReview = (reviewId: number) => {
 // 강의별 리뷰 목록 조회
 export const useReviewsByLecture = (lectureId: number, pageable: Pageable) => {
   return useQuery({
-    queryKey: ["reviews", "lecture", lectureId, pageable],
+    queryKey: ["reviews", lectureId],
     queryFn: () => getReviewsByLecture(lectureId, pageable),
     enabled: !!lectureId,
   });
