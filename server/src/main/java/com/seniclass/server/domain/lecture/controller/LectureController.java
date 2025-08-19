@@ -20,7 +20,6 @@ import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -177,9 +176,7 @@ public class LectureController {
     @GetMapping("/nearly-full")
     @RequireAuth(roles = {UserRole.STUDENT})
     public Page<LectureBannerResponse> getNearlyFullLectures(
-            @PageableDefault(size = 7 )
-            Pageable pageable
-    ) {
+            @PageableDefault(size = 7) Pageable pageable) {
         return lectureService.getNearlyFullLectures(pageable);
     }
 }

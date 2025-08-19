@@ -3,7 +3,6 @@ package com.seniclass.server.domain.lecture.repository;
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -43,7 +42,8 @@ WHERE l.subCategory.id = :subCategoryId
     @Query("SELECT l FROM Lecture l WHERE l.id = :lectureId")
     Optional<Lecture> findByIdWithLock(@Param("lectureId") Long lectureId);
 
-    @Query("""
+    @Query(
+            """
 SELECT l
 FROM Lecture l
 LEFT JOIN LectureEnrollment e ON e.lecture = l

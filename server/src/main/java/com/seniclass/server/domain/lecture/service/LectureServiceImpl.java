@@ -348,43 +348,44 @@ public class LectureServiceImpl implements LectureService {
     }
 
     public Page<LectureBannerResponse> getNearlyFullLectures(Pageable pageable) {
-        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.unsorted());
+        Pageable unsorted =
+                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.unsorted());
         Page<Lecture> lectures = lectureRepository.findAllByCurrentDateAndMaxStudent(unsorted);
 
-        return lectures.map(lecture -> {
-            Long lectureId = lecture.getId();
+        return lectures.map(
+                lecture -> {
+                    Long lectureId = lecture.getId();
 
-            // 1. 이미지 presigned URL
-            String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
+                    // 1. 이미지 presigned URL
+                    String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
 
-            // 2. 강의 찜 개수
-            Integer bookMarkCount = lectureBookmarkRepository.countByLectureId(lectureId);
+                    // 2. 강의 찜 개수
+                    Integer bookMarkCount = lectureBookmarkRepository.countByLectureId(lectureId);
 
-            // 3. 최대 수강 인원, 현재 수강 인원
-            Integer maxStudentCount = lecture.getMaxStudent();
-            Integer enrolledStudentCount = lectureEnrollmentRepository.countByLectureId(lectureId);
+                    // 3. 최대 수강 인원, 현재 수강 인원
+                    Integer maxStudentCount = lecture.getMaxStudent();
+                    Integer enrolledStudentCount =
+                            lectureEnrollmentRepository.countByLectureId(lectureId);
 
-            // 4. 강의 기간(개월 단위)
-            LocalDate startDate = lecture.getStartDate();
-            LocalDate endDate = lecture.getEndDate();
-            Integer lectureDuration = (int) startDate.until(endDate).toTotalMonths() + 1;
+                    // 4. 강의 기간(개월 단위)
+                    LocalDate startDate = lecture.getStartDate();
+                    LocalDate endDate = lecture.getEndDate();
+                    Integer lectureDuration = (int) startDate.until(endDate).toTotalMonths() + 1;
 
-            // 변환
-            return LectureBannerResponse.of(
-                    lectureId,
-                    presignedImageURL,
-                    lecture.getName(),
-                    lecture.getCohort(),
-                    bookMarkCount,
-                    maxStudentCount,
-                    enrolledStudentCount,
-                    lecture.getSubCategory().getMainCategory(),
-                    lecture.getSubCategory(),
-                    lectureDuration
-            );
-        });
+                    // 변환
+                    return LectureBannerResponse.of(
+                            lectureId,
+                            presignedImageURL,
+                            lecture.getName(),
+                            lecture.getCohort(),
+                            bookMarkCount,
+                            maxStudentCount,
+                            enrolledStudentCount,
+                            lecture.getSubCategory().getMainCategory(),
+                            lecture.getSubCategory(),
+                            lectureDuration);
+                });
     }
-
 
     private Lecture getLectureEntity(Long lectureId) {
         return lectureRepository
