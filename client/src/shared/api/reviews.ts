@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 const reviewsApi = createApi("/reviews");
 
 /* Review 관련 타입 정의 */
-export type PageReviewResponse = components["schemas"]["PageReviewResponse"];
+export type PageReviewResponse =
+  components["schemas"]["PageReviewWithProgressResponse"];
 
 /* Review */
 // 리뷰 조회
