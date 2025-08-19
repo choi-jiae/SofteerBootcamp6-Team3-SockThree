@@ -746,9 +746,29 @@ export interface paths {
         };
         /**
          * [Page] 강의별 리뷰 목록 조회 (강사, 수강생)
-         * @description 특정 강의의 모든 리뷰를 페이징하여 조회합니다.
+         * @description 특정 강의의 모든 리뷰를 페이징하여 조회합니다. 각 리뷰마다 수강생의 해당 강좌 수강률을 포함합니다.
          */
         get: operations["getReviewsByLecture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reviews/lectures/{lectureId}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 강의 평점 평균 조회 (강사, 수강생)
+         * @description 특정 강의의 평균 평점을 조회합니다.
+         */
+        get: operations["getLectureRating"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1798,11 +1818,26 @@ export interface components {
              * @example 본 강의는 초보자를 위한 맞춤형 커리큘럼으로 구성되어 있습니다.
              */
             description: string;
+            /** @description 강의 업로드 시간 리스트 */
+            uploadTimeList: components["schemas"]["UploadTimeResponse"][];
             /**
              * @description 강의 이미지 URL or Key
              * @example https://aws.com/lectures/images/lecture1.jpg?signedKey=123
              */
             imageURL: string;
+        };
+        /** @description 업로드 시간 응답 */
+        UploadTimeResponse: {
+            /**
+             * @description 요일
+             * @example 월
+             */
+            dayOfWeek: string;
+            /**
+             * @description 시간
+             * @example HH:mm
+             */
+            scheduledAt: string;
         };
         /** @description 수정할 위젯 설정 정보 */
         WidgetSettingUpdateRequest: {
@@ -2676,14 +2711,14 @@ export interface components {
             /** @description 과제 현황 정보 */
             assignmentStatus: components["schemas"]["AssignmentStatus"];
         };
-        PageReviewResponse: {
+        PageReviewWithProgressResponse: {
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
             /** Format: int32 */
             size?: number;
-            content?: components["schemas"]["ReviewResponse"][];
+            content?: components["schemas"]["ReviewWithProgressResponse"][];
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
@@ -2693,6 +2728,81 @@ export interface components {
             first?: boolean;
             last?: boolean;
             empty?: boolean;
+        };
+        /** @description 수강률을 포함한 리뷰 응답 */
+        ReviewWithProgressResponse: {
+            /**
+             * Format: int64
+             * @description 리뷰 ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description 리뷰 내용
+             * @example 정말 좋은 강의였습니다!
+             */
+            content: string;
+            /**
+             * Format: double
+             * @description 평점
+             * @example 4.5
+             */
+            rating: number;
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            lectureId: number;
+            /**
+             * @description 강의 제목
+             * @example Java 기초 강의
+             */
+            lectureTitle: string;
+            /**
+             * Format: int64
+             * @description 학생 ID
+             * @example 1
+             */
+            studentId: number;
+            /**
+             * @description 학생 이름
+             * @example 홍길동
+             */
+            studentName: string;
+            /**
+             * Format: double
+             * @description 수강생의 해당 강좌 수강률 (%)
+             * @example 75.5
+             */
+            studentProgressRate: number;
+            /**
+             * Format: date-time
+             * @description 생성일시
+             * @example 2024-01-01T10:00:00
+             */
+            createdDt: string;
+            /**
+             * Format: date-time
+             * @description 수정일시
+             * @example 2024-01-01T10:00:00
+             */
+            updatedDt: string;
+        };
+        /** @description 강의 평점 응답 */
+        LectureRatingResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            lectureId: number;
+            /**
+             * Format: double
+             * @description 평균 평점 (0.0 ~ 5.0)
+             * @example 4.2
+             */
+            averageRating: number;
         };
         PageLectureQnaResponse: {
             /** Format: int64 */
@@ -3056,19 +3166,6 @@ export interface components {
              */
             fee: number;
         };
-        /** @description 업로드 시간 응답 */
-        UploadTimeResponse: {
-            /**
-             * @description 요일
-             * @example 월
-             */
-            dayOfWeek: string;
-            /**
-             * @description 시간
-             * @example HH:mm
-             */
-            scheduledAt: string;
-        };
         /** @description 챕터 커리큘럼 응답 */
         ChapterCurriculumResponse: {
             /**
@@ -3133,6 +3230,12 @@ export interface components {
              * @example 2025-08-18
              */
             videoUpdateDate: string;
+            /**
+             * Format: date
+             * @description 비디오 공개 날짜
+             * @example 2025-08-21
+             */
+            videoPublicationDate: string;
             /**
              * @description 스트리밍 처리 여부 ( HLS 스트리밍 처리 여부 )
              * @example true
@@ -4665,7 +4768,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageReviewResponse"];
+                    "*/*": components["schemas"]["PageReviewWithProgressResponse"];
+                };
+            };
+        };
+    };
+    getLectureRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 강의 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LectureRatingResponse"];
                 };
             };
         };
