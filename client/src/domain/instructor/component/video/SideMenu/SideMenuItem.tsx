@@ -7,16 +7,12 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
 }
 
 export interface VideoListData {
   contentsId?: number;
   contentsTitle?: string;
   videos?: VideoData[];
-  completedVideos?: number;
-  totalVideos?: number;
 }
 
 interface SideMenuItemProps {

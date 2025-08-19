@@ -7,56 +7,6 @@ const VideoPlayPage = () => {
   const videoDescription =
     "이 영상에서는 골프를 시작하기 위한 준비물과 OT 내용을 소개합니다.";
 
-  const videoLists = [
-    {
-      contentsId: 1,
-      contentsTitle: "1. 골프의 기초",
-      completedVideos: 1,
-      totalVideos: 3,
-      videos: [
-        {
-          id: 101,
-          videoTitle: "OT 및 준비물",
-          duration: 372, // 6분 12초
-          updatedDate: new Date(),
-          isCompleted: true,
-        },
-        {
-          id: 102,
-          videoTitle: "그립 잡기",
-          duration: 765, // 12분 45초
-          updatedDate: new Date(),
-        },
-        {
-          id: 103,
-          videoTitle: "어드레스 세팅",
-          duration: 603,
-          updatedDate: new Date(),
-        },
-      ],
-    },
-    {
-      contentsId: 2,
-      contentsTitle: "2. 스윙 만들기",
-      completedVideos: 0,
-      totalVideos: 2,
-      videos: [
-        {
-          id: 201,
-          videoTitle: "백스윙",
-          duration: 591,
-          updatedDate: new Date(),
-        },
-        {
-          id: 202,
-          videoTitle: "다운스윙",
-          duration: 680,
-          updatedDate: new Date(),
-        },
-      ],
-    },
-  ];
-
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
@@ -71,9 +21,6 @@ const VideoPlayPage = () => {
         courseTitle="골프 함께 시작해요"
         startDate={new Date("2023-10-01")}
         endDate={new Date("2023-12-31")}
-        completedVideos={1}
-        totalVideos={5}
-        videoLists={videoLists}
         activeVideoId={activeVideoId}
         onSelectVideo={(id) => {
           setActiveVideoId(id);

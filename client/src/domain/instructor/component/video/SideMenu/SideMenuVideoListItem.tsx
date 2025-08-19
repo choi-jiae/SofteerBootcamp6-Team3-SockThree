@@ -5,8 +5,6 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
 }
 
 interface SideMenuVideoListItemProps {
@@ -21,9 +19,7 @@ const SideMenuVideoListItem = ({
   onSelectVideo,
   isMenuOpen,
 }: SideMenuVideoListItemProps) => {
-  const isCompleted = video.watchedTime
-    ? video.watchedTime >= video.duration
-    : false;
+
   return (
     <li key={video.id}>
       {isMenuOpen && (
@@ -34,9 +30,7 @@ const SideMenuVideoListItem = ({
           }`}
         >
           <span
-            className={`h-2 w-2 rounded-full ${
-              isCompleted ? "bg-main-500" : "bg-gray-300"
-            }`}
+            className="h-2 w-2 rounded-full"
           />
           <span className="flex-1 truncate">{video.videoTitle}</span>
           <span className="typo-label-4 text-gray-500">
