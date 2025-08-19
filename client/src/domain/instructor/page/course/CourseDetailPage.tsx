@@ -2,6 +2,7 @@ import { Route, Routes, useLocation } from "react-router";
 import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailWrapper";
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import VideoUploadPage from "@/domain/instructor/page/course/VideoUploadPage";
+import VideoPlayPage from "@/shared/page/video/VideoPlayPage";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -28,6 +29,10 @@ const CourseDetailPage = () => {
         <Route path="assignments" element={<div></div>} />
         <Route path="questions" element={<div></div>} />
       </Route>
+      <Route
+        path="curriculum/chapter/:chapterId/video/:videoId"
+        element={<VideoPlayPage />}
+      />
     </Routes>
   );
 };

@@ -78,6 +78,8 @@ const VideoList = ({
             {videos.map((video, idx) => (
               <VideoListItem
                 key={video.id}
+                videoId={video.id}
+                chapterId={chapterId}
                 index={idx + 1}
                 title={video.videoTitle}
                 duration={video.duration}
