@@ -4,7 +4,9 @@ import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.lecture.dto.request.ReviewCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
+import com.seniclass.server.domain.lecture.dto.response.LectureRatingResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
+import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
 import com.seniclass.server.domain.lecture.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -67,10 +69,10 @@ public class ReviewController {
 
     @Operation(
             summary = "[Page] 강의별 리뷰 목록 조회 (강사, 수강생)",
-            description = "특정 강의의 모든 리뷰를 페이징하여 조회합니다.")
+            description = "특정 강의의 모든 리뷰를 페이징하여 조회합니다. 각 리뷰마다 수강생의 해당 강좌 수강률을 포함합니다.")
     @GetMapping("/lectures/{lectureId}")
     @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
-    public Page<ReviewResponse> getReviewsByLecture(
+    public Page<ReviewWithProgressResponse> getReviewsByLecture(
             @Parameter(description = "강의 ID") @PathVariable Long lectureId,
             @PageableDefault(size = 20, sort = "createdDt", direction = Sort.Direction.DESC)
                     Pageable pageable) {
@@ -84,5 +86,13 @@ public class ReviewController {
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         return reviewService.getMyReviewByLecture(userId, lectureId);
+    }
+
+    @Operation(summary = "강의 평점 평균 조회 (강사, 수강생)", description = "특정 강의의 평균 평점을 조회합니다.")
+    @GetMapping("/lectures/{lectureId}/rating")
+    @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
+    public LectureRatingResponse getLectureRating(
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
+        return reviewService.getLectureRating(lectureId);
     }
 }
