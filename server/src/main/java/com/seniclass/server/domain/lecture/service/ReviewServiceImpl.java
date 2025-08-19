@@ -4,6 +4,7 @@ import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.Review;
 import com.seniclass.server.domain.lecture.dto.request.ReviewCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
+import com.seniclass.server.domain.lecture.dto.response.LectureRatingResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
@@ -144,6 +145,19 @@ public class ReviewServiceImpl implements ReviewService {
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
         return ReviewResponse.from(review);
+    }
+
+    @Override
+    public LectureRatingResponse getLectureRating(Long lectureId) {
+        // 강의 존재 여부 확인
+        if (!lectureRepository.existsById(lectureId)) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        // 평균 평점 조회
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lectureId);
+
+        return LectureRatingResponse.of(lectureId, averageRating);
     }
 
     private Double calculateVideoProgressRate(Long lectureId, Long studentId) {

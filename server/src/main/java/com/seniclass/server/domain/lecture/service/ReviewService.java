@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.service;
 
 import com.seniclass.server.domain.lecture.dto.request.ReviewCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
+import com.seniclass.server.domain.lecture.dto.response.LectureRatingResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
 import org.springframework.data.domain.Page;
@@ -26,4 +27,7 @@ public interface ReviewService {
 
     /** 현재 학생의 특정 강의에 대한 리뷰 조회 */
     ReviewResponse getMyReviewByLecture(Long userId, Long lectureId);
+
+    /** 특정 강의의 평점 평균 조회 */
+    LectureRatingResponse getLectureRating(Long lectureId);
 }
