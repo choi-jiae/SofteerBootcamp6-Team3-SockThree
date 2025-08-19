@@ -65,6 +65,11 @@ public record LectureCurriculumResponse(
                     LocalDate videoUpdateDate,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 공개 날짜",
+                            example = "2025-08-21")
+                    LocalDate videoPublicationDate,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "스트리밍 처리 여부 ( HLS 스트리밍 처리 여부 )",
                             example = "true")
                     Boolean streamable,
@@ -78,10 +83,17 @@ public record LectureCurriculumResponse(
                 String videoName,
                 Long videoDuration,
                 LocalDate videoUpdateDate,
+                LocalDate videoPublicationDate,
                 Boolean streamable,
                 Boolean isVideoOpened) {
             return new VideoCurriculumResponse(
-                    videoId, videoName, videoDuration, videoUpdateDate, streamable, isVideoOpened);
+                    videoId,
+                    videoName,
+                    videoDuration,
+                    videoUpdateDate,
+                    videoPublicationDate,
+                    streamable,
+                    isVideoOpened);
         }
     }
 

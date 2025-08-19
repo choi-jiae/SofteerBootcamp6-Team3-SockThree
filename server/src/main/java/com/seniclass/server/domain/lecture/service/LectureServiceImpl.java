@@ -105,7 +105,12 @@ public class LectureServiceImpl implements LectureService {
         widgetSettingService.createDefaultWidgetSettings(savedLecture);
 
         String presignedImageURL = fileStorageService.getFileUrl(imageKey);
-        return LectureResponse.from(savedLecture, presignedImageURL);
+
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(savedLecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
+        return LectureResponse.of(savedLecture, presignedImageURL, uploadTimeResponseList);
     }
 
     @Override
@@ -114,7 +119,11 @@ public class LectureServiceImpl implements LectureService {
         Lecture lecture = getLectureEntity(lectureId);
         String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
 
-        return LectureResponse.from(lecture, presignedImageURL);
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(lecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
+        return LectureResponse.of(lecture, presignedImageURL, uploadTimeResponseList);
     }
 
     @Override
@@ -150,8 +159,12 @@ public class LectureServiceImpl implements LectureService {
                 request.description(),
                 imageKey);
 
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(lecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
         String presignedImageURL = fileStorageService.getFileUrl(imageKey);
-        return LectureResponse.from(lecture, presignedImageURL);
+        return LectureResponse.of(lecture, presignedImageURL, uploadTimeResponseList);
     }
 
     public void deleteLecture(Long lectureId) {
@@ -310,6 +323,7 @@ public class LectureServiceImpl implements LectureService {
                                                 video.getName(),
                                                 video.getDuration(),
                                                 video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
                                                 video.getStreamable(),
                                                 video.getPublicationDateTime()
                                                         .isBefore(LocalDateTime.now())))
