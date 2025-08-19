@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -147,6 +148,17 @@ public class LectureController {
     public LectureBannerResponse getLectureBanner(
             @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
         return lectureService.getLectureBanner(lectureId);
+    }
+
+    @Operation(
+            summary = "동일한 서브 카테고리에 속한 강좌의 평균 정보 (강사)",
+            description = "동일한 서브 카테고리에 속한 강좌의 평균 정보를 조회합니다. 강좌 생성 화면에서 사용됩니다.")
+    @GetMapping("average-info")
+    @RequireAuth(roles = {UserRole.TEACHER})
+    public LectureAverageInfoResponse getLectureAverageInfo(
+            @Parameter(description = "조회할 서브 카테고리 ID") @PathParam("subCategoryId")
+                    Long subCategoryId) {
+        return lectureService.getLectureAverageInfo(subCategoryId);
     }
 
     @Operation(summary = "강좌의 커리큘럼 (강사, 학생)", description = "강좌의 커리큘럼 정보를 조회합니다.")
