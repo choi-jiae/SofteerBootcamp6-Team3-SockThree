@@ -65,7 +65,7 @@ const VideoPlayPage = () => {
           {videoDescription}
         </p>
 
-        <VideoPlayer videoUrl="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+        <VideoPlayer/>
       </div>
       <VideoSidebar
         courseTitle="골프 함께 시작해요"
