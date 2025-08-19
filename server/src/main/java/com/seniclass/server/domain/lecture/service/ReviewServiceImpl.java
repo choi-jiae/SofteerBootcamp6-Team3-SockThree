@@ -5,10 +5,12 @@ import com.seniclass.server.domain.lecture.domain.Review;
 import com.seniclass.server.domain.lecture.dto.request.ReviewCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
+import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.ReviewErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
@@ -31,6 +33,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final LectureRepository lectureRepository;
     private final StudentRepository studentRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
+    private final VideoRepository videoRepository;
 
     @Transactional
     @Override
@@ -107,7 +110,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public Page<ReviewResponse> getReviewsByLecture(Long lectureId, Pageable pageable) {
+    public Page<ReviewWithProgressResponse> getReviewsByLecture(Long lectureId, Pageable pageable) {
         // 강의 존재 여부 확인
         if (!lectureRepository.existsById(lectureId)) {
             throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
@@ -115,7 +118,12 @@ public class ReviewServiceImpl implements ReviewService {
 
         Page<Review> reviews =
                 reviewRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, pageable);
-        return reviews.map(ReviewResponse::from);
+        return reviews.map(
+                review -> {
+                    Double progressRate =
+                            calculateVideoProgressRate(lectureId, review.getStudent().getId());
+                    return ReviewWithProgressResponse.from(review, progressRate);
+                });
     }
 
     @Override
@@ -136,5 +144,17 @@ public class ReviewServiceImpl implements ReviewService {
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
         return ReviewResponse.from(review);
+    }
+
+    private Double calculateVideoProgressRate(Long lectureId, Long studentId) {
+        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        if (totalDuration == 0L) {
+            return 0.0;
+        }
+
+        Long watchedDuration =
+                videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, studentId);
+
+        return (double) watchedDuration / totalDuration * 100;
     }
 }
