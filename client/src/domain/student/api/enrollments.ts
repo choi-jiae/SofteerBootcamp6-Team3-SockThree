@@ -1,6 +1,7 @@
 import { createApi } from "@/shared/api/core/createApi";
 import type { Components } from "@/shared/types/openapi-type";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/shared/hook/useAuth.tsx";
 
 /* endpoint 정의 */
 const enrollmentsApi = createApi("/enrollments");
@@ -58,13 +59,14 @@ export const useDeleteEnrollments = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteEnrollments,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["enrollments"] });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["enrollments"] });
     },
   });
 };
 
 export const useCheckEnrollment = (lectureId: number | undefined) => {
+  const { userType } = useAuth();
   return useQuery({
     queryKey: ["enrollment", lectureId],
     enabled: !!lectureId,
@@ -72,6 +74,7 @@ export const useCheckEnrollment = (lectureId: number | undefined) => {
       if (!lectureId) {
         throw new Error("Lecture ID is required to check enrollment");
       }
+      if (userType === "instructor") return { isEnrolled: true };
       return await checkEnrollment({ lectureId });
     },
   });
