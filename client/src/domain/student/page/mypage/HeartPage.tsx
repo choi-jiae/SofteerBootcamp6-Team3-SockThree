@@ -9,55 +9,10 @@ import { isAfterEndDate } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 
-// Data transformation logic - separate from UI
-const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
-  return {
-    courseId: lecture.id,
-    imageUrl: lecture.imageURL,
-    teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
-    title: lecture.name,
-    days: ["수", "목"], // @TODO: api 수정 시 서버 값으로 변경
-    isEnded: isAfterEndDate(lecture.startDate),
-    isHearted: true,
-    rating: 4.5, // @TODO: api 수정 시 서버 값으로 변경
-    reviews: 120, // @TODO: api 수정 시 서버 값으로 변경
-    price: lecture.fee,
-    isHeartButton: true,
-  };
-};
-
-const useHeartPageData = () => {
-  const {
-    bookmarksQuery,
-    lectureQueries,
-    totalElements,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteBookmarks(6);
-
-  const lectureData = lectureQueries.map((result) => result.data);
-
-  const courseDetailData = lectureData
-    .filter((lecture): lecture is LectureResponse => lecture != null)
-    .map(toCourseDetailVM);
-
-  return {
-    courseDetailData,
-    totalBookmarks: totalElements,
-    isLoading: bookmarksQuery.isLoading,
-    isError: bookmarksQuery.isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  };
-};
-
 const HeartPage = () => {
   const navigate = useNavigate();
   const studentName = "홍길동";
 
-  // Data logic - separated from UI
   const {
     courseDetailData,
     totalBookmarks,
@@ -73,10 +28,9 @@ const HeartPage = () => {
   useInterSectionObserver({
     ref: loadMoreDiv,
     onIntersect: () => {
-      console.log("Load more triggered");
       fetchNextPage();
     },
-    threshold: 0.1,
+    threshold: 0.5,
     enabled: hasNextPage && !isFetchingNextPage,
   });
 
@@ -140,3 +94,47 @@ const HeartPage = () => {
 };
 
 export default HeartPage;
+
+// 데이터 관련 로직
+const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
+  return {
+    courseId: lecture.id,
+    imageUrl: lecture.imageURL,
+    teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
+    title: lecture.name,
+    days: ["수", "목"], // @TODO: api 수정 시 서버 값으로 변경
+    isEnded: isAfterEndDate(lecture.startDate),
+    isHearted: true,
+    rating: 4.5, // @TODO: api 수정 시 서버 값으로 변경
+    reviews: 120, // @TODO: api 수정 시 서버 값으로 변경
+    price: lecture.fee,
+    isHeartButton: true,
+  };
+};
+
+const useHeartPageData = () => {
+  const {
+    bookmarksQuery,
+    lectureQueries,
+    totalElements,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteBookmarks(6);
+
+  const lectureData = lectureQueries.map((result) => result.data);
+
+  const courseDetailData = lectureData
+    .filter((lecture): lecture is LectureResponse => lecture != null)
+    .map(toCourseDetailVM);
+
+  return {
+    courseDetailData,
+    totalBookmarks: totalElements,
+    isLoading: bookmarksQuery.isLoading,
+    isError: bookmarksQuery.isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  };
+};

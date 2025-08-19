@@ -12,11 +12,11 @@ interface UseInterSectionObserverProps {
 export const useInterSectionObserver = ({
   ref,
   onIntersect,
-  threshold = 0.1,
-  enabled = true,
+  threshold = 0.5,
+  enabled = false,
 }: UseInterSectionObserverProps) => {
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled && !ref) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -42,5 +42,5 @@ export const useInterSectionObserver = ({
     return () => {
       observer.unobserve(currentRef);
     };
-  }, [ref, onIntersect]);
+  }, [ref, onIntersect, threshold]);
 };
