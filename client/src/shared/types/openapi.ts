@@ -341,7 +341,27 @@ export interface paths {
          * 동영상 스트리밍 요청 (학생)
          * @description 학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.
          */
-        post: operations["finalizeVideoUpload"];
+        post: operations["streamVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/{lectureId}/chapters/{chapterId}/video/{videoId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 동영상 스트리밍 쿠키 리프레시 요청 (학생)
+         * @description 동영상을 스트리밍하는 도중 쿠키를 리프레시하는 요청입니다. 타이머로 자동 호출되어야 합니다.
+         */
+        post: operations["refreshVideoSignedCookie"];
         delete?: never;
         options?: never;
         head?: never;
@@ -361,7 +381,7 @@ export interface paths {
          * 동영상 분할 완료 알림 (Lambda)
          * @description Lambda에서 동영상 분할 완료 후 호출하여 Video 엔티티의 streamable 상태를 true로 변경합니다.
          */
-        post: operations["finalizeVideoUpload_1"];
+        post: operations["finalizeVideoUpload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -918,6 +938,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/{lectureId}/widgets/next-video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 다음 동영상 위젯 데이터 조회 (수강생, 강사)
+         * @description 수강생이 다음에 시청할 동영상에 대한 정보를 조회합니다.
+         *
+         *     포함되는 정보:
+         *     1. 다음 강좌 제목, 설명, 동영상 ID
+         *
+         */
+        get: operations["getNextVideoWidget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/widgets/assignment": {
         parameters: {
             query?: never;
@@ -935,6 +979,26 @@ export interface paths {
          *
          */
         get: operations["getAssignmentWidget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/{lectureId}/widgets/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 모든 위젯 데이터 통합 조회
+         * @description 강의와 관련된 모든 위젯 데이터를 한 번에 조회합니다.
+         */
+        get: operations["getAllWidgets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -983,6 +1047,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/{lectureId}/curriculum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 강좌의 커리큘럼 (강사, 학생)
+         * @description 강좌의 커리큘럼 정보를 조회합니다.
+         */
+        get: operations["getLectureCurriculum"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/banner": {
         parameters: {
             query?: never;
@@ -995,6 +1079,26 @@ export interface paths {
          * @description 강좌의 대략적인 정보를 포함하여 이미지 링크를 포함하는 배너 정보를 받습니다.
          */
         get: operations["getLectureBanner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/average-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 동일한 서브 카테고리에 속한 강좌의 평균 정보 (강사)
+         * @description 동일한 서브 카테고리에 속한 강좌의 평균 정보를 조회합니다. 강좌 생성 화면에서 사용됩니다.
+         */
+        get: operations["getLectureAverageInfo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2426,10 +2530,10 @@ export interface components {
             offset?: number;
             sort?: components["schemas"]["SortObject"];
             /** Format: int32 */
-            pageNumber?: number;
-            /** Format: int32 */
             pageSize?: number;
             paged?: boolean;
+            /** Format: int32 */
+            pageNumber?: number;
             unpaged?: boolean;
         };
         SortObject: {
@@ -2783,6 +2887,18 @@ export interface components {
             /** @description 내 질문 목록 */
             myQuestions: components["schemas"]["QnaItem"][];
         };
+        /** @description 다음 비디오 위젯 응답 */
+        NextVideoWidgetResponse: {
+            /**
+             * Format: int64
+             * @description 다음 강좌 ID
+             */
+            nextVideoId: number;
+            /** @description 다음 강좌 제목 */
+            nextVideoTitle: string;
+            /** @description 다음 강좌 설명 */
+            nextVideoDescription: string;
+        };
         /** @description 과제 위젯 응답 */
         AssignmentWidgetResponse: {
             /**
@@ -2817,6 +2933,56 @@ export interface components {
              * @description 최근 제출일
              */
             recentSubmissionDateTime: string;
+        };
+        AllWidgetsResponse: {
+            /** @description 강좌 통계 위젯 응답 */
+            statistics: components["schemas"]["WidgetWithSettingResponseLectureStatisticsResponse"];
+            /** @description 과제 위젯 응답 */
+            assignment: components["schemas"]["WidgetWithSettingResponseAssignmentWidgetResponse"];
+            /** @description 리뷰 위젯 응답 */
+            review: components["schemas"]["WidgetWithSettingResponseReviewWidgetResponse"];
+            /** @description Q&A 위젯 응답 */
+            qna: components["schemas"]["WidgetWithSettingResponseQnaWidgetResponse"];
+            /** @description 강사 위젯 응답 */
+            teacher: components["schemas"]["WidgetWithSettingResponseTeacherWidgetResponse"];
+            /** @description 다음 비디오 위젯 응답 */
+            nextVideo: components["schemas"]["WidgetWithSettingResponseNextVideoWidgetResponse"];
+        };
+        WidgetWithSettingResponseAssignmentWidgetResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["AssignmentWidgetResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
+        };
+        WidgetWithSettingResponseLectureStatisticsResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["LectureStatisticsResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
+        };
+        WidgetWithSettingResponseNextVideoWidgetResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["NextVideoWidgetResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
+        };
+        WidgetWithSettingResponseQnaWidgetResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["QnaWidgetResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
+        };
+        WidgetWithSettingResponseReviewWidgetResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["ReviewWidgetResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
+        };
+        WidgetWithSettingResponseTeacherWidgetResponse: {
+            /** @description 위젯 데이터 */
+            data: components["schemas"]["TeacherWidgetResponse"];
+            /** @description 위젯 설정 정보 */
+            setting: components["schemas"]["WidgetSettingResponse"];
         };
         /** @description 내 강의 현황 위젯 응답 */
         MyLectureStatusWidgetResponse: {
@@ -2903,6 +3069,81 @@ export interface components {
              */
             scheduledAt: string;
         };
+        /** @description 챕터 커리큘럼 응답 */
+        ChapterCurriculumResponse: {
+            /**
+             * Format: int64
+             * @description 챕터 ID
+             * @example 1
+             */
+            chapterId: number;
+            /**
+             * @description 챕터명
+             * @example 챕터 1
+             */
+            chapterName: string;
+            /**
+             * Format: int32
+             * @description 총 강의 수
+             * @example 2
+             */
+            chapterVideoCount: number;
+            /** @description 비디오 목록 */
+            videos: components["schemas"]["VideoCurriculumResponse"][];
+        };
+        /** @description 강의 커리큘럼 응답 */
+        LectureCurriculumResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            lectureId: number;
+            /**
+             * Format: int64
+             * @description 강의 총 수
+             * @example 6
+             */
+            lectureVideoCount: number;
+            /** @description 챕터 목록 */
+            chapters: components["schemas"]["ChapterCurriculumResponse"][];
+        };
+        /** @description 비디오 커리큘럼 응답 */
+        VideoCurriculumResponse: {
+            /**
+             * Format: int64
+             * @description 비디오 ID
+             * @example 1
+             */
+            videoId: number;
+            /**
+             * @description 비디오명
+             * @example 비디오 1
+             */
+            videoName: string;
+            /**
+             * Format: int64
+             * @description 비디오 길이(초)
+             * @example 300
+             */
+            videoDuration: number;
+            /**
+             * Format: date
+             * @description 비디오 업데이트 날짜
+             * @example 2025-08-18
+             */
+            videoUpdateDate: string;
+            /**
+             * @description 스트리밍 처리 여부 ( HLS 스트리밍 처리 여부 )
+             * @example true
+             */
+            streamable: boolean;
+            /**
+             * @description 강의가 공개되었는지 여부 ( 강좌 공개일자가 지나서 스트리밍이 가능한지 여부 )
+             * @example false
+             */
+            isVideoOpened?: boolean;
+        };
         /** @description 강의 배너 응답 */
         LectureBannerResponse: {
             /**
@@ -2962,6 +3203,32 @@ export interface components {
              */
             lectureDuration: number;
         };
+        /** @description 강의 평균 정보 응답 */
+        LectureAverageInfoResponse: {
+            /**
+             * Format: int64
+             * @description 하위 카테고리 ID
+             * @example 1
+             */
+            subCategoryId: number;
+            /**
+             * @description 하위 카테고리명
+             * @example 골프
+             */
+            subCategoryName: string;
+            /**
+             * Format: int32
+             * @description 평균 최대 수강생
+             * @example 50
+             */
+            averageMaxStudent: number;
+            /**
+             * Format: int32
+             * @description 평균 수강료
+             * @example 100000
+             */
+            averageFee: number;
+        };
         PageLectureEnrollmentResponse: {
             /** Format: int64 */
             totalElements?: number;
@@ -3011,6 +3278,10 @@ export interface components {
             first?: boolean;
             last?: boolean;
             empty?: boolean;
+        };
+        ValidateResponse: {
+            /** @enum {string} */
+            role: "STUDENT" | "TEACHER" | "ADMIN";
         };
         PageAssignmentSubmissionResponse: {
             /** Format: int64 */
@@ -3705,7 +3976,7 @@ export interface operations {
             };
         };
     };
-    finalizeVideoUpload: {
+    streamVideo: {
         parameters: {
             query?: never;
             header?: never;
@@ -3741,7 +4012,41 @@ export interface operations {
             };
         };
     };
-    finalizeVideoUpload_1: {
+    refreshVideoSignedCookie: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description 강의 ID
+                 * @example 1
+                 */
+                lectureId: number;
+                /**
+                 * @description 챕터 ID
+                 * @example 1
+                 */
+                chapterId: number;
+                /**
+                 * @description 동영상 ID
+                 * @example 1
+                 */
+                videoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finalizeVideoUpload: {
         parameters: {
             query?: {
                 /** @description HLS 스트리밍 경로 */
@@ -4549,6 +4854,29 @@ export interface operations {
             };
         };
     };
+    getNextVideoWidget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 강의 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NextVideoWidgetResponse"];
+                };
+            };
+        };
+    };
     getAssignmentWidget: {
         parameters: {
             query?: never;
@@ -4568,6 +4896,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AssignmentWidgetResponse"];
+                };
+            };
+        };
+    };
+    getAllWidgets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 강좌 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AllWidgetsResponse"];
                 };
             };
         };
@@ -4618,6 +4969,29 @@ export interface operations {
             };
         };
     };
+    getLectureCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 조회할 강좌 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LectureCurriculumResponse"];
+                };
+            };
+        };
+    };
     getLectureBanner: {
         parameters: {
             query?: never;
@@ -4637,6 +5011,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LectureBannerResponse"];
+                };
+            };
+        };
+    };
+    getLectureAverageInfo: {
+        parameters: {
+            query: {
+                /** @description 조회할 서브 카테고리 ID */
+                subCategoryId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LectureAverageInfoResponse"];
                 };
             };
         };
@@ -4793,7 +5190,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["ValidateResponse"];
+                };
             };
         };
     };
