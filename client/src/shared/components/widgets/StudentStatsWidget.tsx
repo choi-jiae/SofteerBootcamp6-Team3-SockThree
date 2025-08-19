@@ -10,6 +10,7 @@ import {
   RadarChart,
   PolarAngleAxis,
   PolarGrid,
+  DotProps,
 } from "recharts";
 import type { LectureStatisticsResponse } from "@/shared/api/lectures";
 import { useStudentStatsWidget } from "@/shared/hook/useStudentStatsWidget";
@@ -212,8 +213,7 @@ const AgeStatsWidget = ({
 );
 
 // 커스텀 ActiveDot 컴포넌트
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const CustomActiveDot = (props: any) => {
+const CustomActiveDot = (props: DotProps) => {
   const { cx, cy, payload } = props;
   return (
     <g>
