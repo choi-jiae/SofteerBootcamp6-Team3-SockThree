@@ -42,33 +42,6 @@ const VideoUploadPage = () => {
     return selectedVideoList?.chapterTitle || "";
   };
 
-  // const videoListData = [
-  //   {
-  //     chapterId: 2,
-  //     chapterTitle: "강의 목차 1",
-  //     videos: [
-  //       {
-  //         id: 1,
-  //         videoTitle: "비디오 1",
-  //         duration: 120,
-  //         uploadDate: new Date(),
-  //         releaseDate: new Date(),
-  //         isUploading: true,
-  //         uploadProgress: 75,
-  //       },
-  //       {
-  //         id: 2,
-  //         videoTitle: "비디오 2",
-  //         duration: 150,
-  //         uploadDate: new Date(),
-  //         releaseDate: new Date(),
-  //         isUploading: false,
-  //         uploadProgress: 100,
-  //       },
-  //     ],
-  //   },
-  // ];
-
   return (
     <>
       {/* 모달 */}
