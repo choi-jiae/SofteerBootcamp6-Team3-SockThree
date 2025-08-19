@@ -16,6 +16,25 @@ public interface LectureRepository extends JpaRepository<Lecture, Long> {
     // * 강사 ID로 강의 개수 조회 */
     Integer countByTeacherId(Long teacherId);
 
+    // * 동일한 subCategoryId 를 갖는 강의들의 평균 수강료 */
+    @Query("""
+SELECT AVG(l.fee)
+FROM Lecture l
+WHERE l.subCategory.id = :subCategoryId
+""")
+    Double averageFeeBySubCategoryId(@Param("subCategoryId") Long subCategoryId);
+
+    // * 동일한 subCategoryId 를 갖는 강의들의 평균 최대 수강생 수 */
+    @Query("""
+SELECT AVG(l.maxStudent)
+FROM Lecture l
+WHERE l.subCategory.id = :subCategoryId
+""")
+    Double averageMaxStudentBySubCategoryId(@Param("subCategoryId") Long subCategoryId);
+
+    // * 하위 카테고리 ID로 강의 개수 조회 */
+    Long countBySubCategoryId(Long subCategoryId);
+
     /** 비관적 락을 사용하여 강의 조회 (수강 신청 시 동시성 제어) */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT l FROM Lecture l WHERE l.id = :lectureId")

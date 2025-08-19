@@ -120,4 +120,13 @@ public class WidgetController {
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         return widgetService.getNextVideoWidget(userId, lectureId);
     }
+
+    @Operation(summary = "모든 위젯 데이터 통합 조회", description = "강의와 관련된 모든 위젯 데이터를 한 번에 조회합니다.")
+    @GetMapping("/all")
+    @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
+    public AllWidgetsResponse getAllWidgets(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "강좌 ID") @PathVariable Long lectureId) {
+        return widgetService.getAllWidgets(userId, lectureId);
+    }
 }

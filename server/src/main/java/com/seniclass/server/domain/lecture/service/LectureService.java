@@ -22,5 +22,7 @@ public interface LectureService {
 
     public LectureBannerResponse getLectureBanner(Long lectureId);
 
+    public LectureAverageInfoResponse getLectureAverageInfo(Long subCategoryId);
+
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId);
 }
