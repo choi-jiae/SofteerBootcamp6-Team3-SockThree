@@ -1,4 +1,4 @@
-import SideMenuVideoListItem from "@/shared/components/video/SideMenuVideoListItem";
+import SideMenuVideoListItem from "@/domain/instructor/component/video/SideMenu/SideMenuVideoListItem";
 import { useLectureCurriculum } from "@/shared/api/lectures";
 import type {
   ChapterResponse,

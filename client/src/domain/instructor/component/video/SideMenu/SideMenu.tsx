@@ -1,12 +1,28 @@
 import { useState } from "react";
-import type { VideoListData } from "@/domain/student/types/video";
 
 import ArrowRightIcon from "@/assets/icons/default/arrow-right.svg?react";
 import MenuIcon from "@/assets/icons/default/menu.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
-import SideMenuItem from "@/shared/components/video/SideMenuItem";
+import SideMenuItem from "@/domain/instructor/component/video/SideMenu/SideMenuItem";
 
 import { formatDate } from "@/shared/utils/dateUtils";
+
+export interface VideoData {
+  id: number;
+  videoTitle: string;
+  duration: number;
+  updatedDate: Date;
+  watchedTime?: number;
+  isCompleted?: boolean;
+}
+
+export interface VideoListData {
+  contentsId?: number;
+  contentsTitle?: string;
+  videos?: VideoData[];
+  completedVideos?: number;
+  totalVideos?: number;
+}
 
 interface SideMenuProps {
   courseTitle: string;

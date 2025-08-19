@@ -1,23 +1,6 @@
 import TriangleUp from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDown from "@/assets/icons/default/triangle-down.svg?react";
 
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
-}
-
-export interface VideoListData {
-  contentsId?: number;
-  contentsTitle?: string;
-  videos?: VideoData[];
-  completedVideos?: number;
-  totalVideos?: number;
-}
-
 interface SideMenuChapterHeaderProps {
   id: number;
   title?: string;

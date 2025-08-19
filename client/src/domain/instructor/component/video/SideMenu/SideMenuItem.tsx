@@ -1,6 +1,6 @@
 import { useState } from "react";
-import SideMenuChapterHeader from "@/shared/components/video/SideMenuChapterHeader";
-import SideMenuVideoList from "@/shared/components/video/SideMenuVideoList";
+import SideMenuChapterHeader from "@/domain/instructor/component/video/SideMenu/SideMenuChapterHeader";
+import SideMenuVideoList from "@/domain/instructor/component/video/SideMenu/SideMenuVideoList";
 
 export interface VideoData {
   id: number;
