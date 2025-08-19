@@ -13,11 +13,8 @@ const CourseDetailPage = () => {
   const location = useLocation();
   const isDashboard = location.pathname.includes("/dashboard");
   const { courseId: lectureId } = useParams<{ courseId: string }>();
-  const { data: isEnrolled, isFetching } = useCheckEnrollment(
-    Number(lectureId)
-  );
-  if (isFetching) return <div>안녕</div>;
-
+  const { data } = useCheckEnrollment(Number(lectureId));
+  const { isEnrolled } = data || { isEnrolled: false };
   return (
     <>
       {/*  탭 내부 라우팅 */}
