@@ -20,6 +20,9 @@ export type AssignmentWidgetResponse =
 export type LectureBannerResponse =
   components["schemas"]["LectureBannerResponse"];
 
+export type LectureCurriculumResponse =
+  components["schemas"]["LectureCurriculumResponse"];
+
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
 const getLecture = (lectureId: number) =>
@@ -49,6 +52,10 @@ const getQnaWidget = (lectureId: number) =>
 // 과제 위젯 데이터 조회 (수강생, 강사)
 const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
+
+// 강좌의 커리큘럼
+const getLectureCurriculum = (lectureId: number) =>
+  lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
 
 // ========================
 //  * lectures API 훅 정의 *
@@ -113,6 +120,15 @@ export const useAssignmentWidget = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "widget", "assignment"],
     queryFn: () => getAssignmentWidget(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+// 강좌 커리큘럼 조회
+export const useLectureCurriculum = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "curriculum"],
+    queryFn: () => getLectureCurriculum(lectureId),
     enabled: !!lectureId,
   });
 };
