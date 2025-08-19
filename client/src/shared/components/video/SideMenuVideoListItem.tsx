@@ -1,18 +1,26 @@
-import type { VideoData } from "@/shared/types/video";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
 
-interface VideoSideMenuVideoListItemProps {
+export interface VideoData {
+  id: number;
+  videoTitle: string;
+  duration: number;
+  updatedDate: Date;
+  watchedTime?: number;
+  isCompleted?: boolean;
+}
+
+interface SideMenuVideoListItemProps {
   video: VideoData;
   isActive: boolean;
   onSelectVideo: (videoId: number) => void;
   isMenuOpen: boolean;
 }
-const VideoSideMenuVideoListItem = ({
+const SideMenuVideoListItem = ({
   video,
   isActive,
   onSelectVideo,
   isMenuOpen,
-}: VideoSideMenuVideoListItemProps) => {
+}: SideMenuVideoListItemProps) => {
   const isCompleted = video.watchedTime
     ? video.watchedTime >= video.duration
     : false;
@@ -40,4 +48,4 @@ const VideoSideMenuVideoListItem = ({
   );
 };
 
-export default VideoSideMenuVideoListItem;
+export default SideMenuVideoListItem;

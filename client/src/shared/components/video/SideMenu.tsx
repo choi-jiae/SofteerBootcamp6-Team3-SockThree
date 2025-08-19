@@ -4,11 +4,11 @@ import type { VideoListData } from "@/domain/student/types/video";
 import ArrowRightIcon from "@/assets/icons/default/arrow-right.svg?react";
 import MenuIcon from "@/assets/icons/default/menu.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
-import VideoSideMenuItem from "@/shared/components/video/VideoSideMenuItem";
+import SideMenuItem from "@/shared/components/video/SideMenuItem";
 
 import { formatDate } from "@/shared/utils/dateUtils";
 
-interface VideoSidebarProps {
+interface SideMenuProps {
   courseTitle: string;
   startDate: Date;
   endDate: Date;
@@ -20,7 +20,7 @@ interface VideoSidebarProps {
   onSelectVideo?: (videoId: number) => void;
 }
 
-const VideoSidebar = ({
+const SideMenu = ({
   courseTitle,
   startDate,
   endDate,
@@ -30,7 +30,7 @@ const VideoSidebar = ({
   activeVideoId,
   isProgress = true,
   onSelectVideo,
-}: VideoSidebarProps) => {
+}: SideMenuProps) => {
   const [isOpen, setIsOpen] = useState(true);
 
   const handelMenuClick = () => {
@@ -77,7 +77,7 @@ const VideoSidebar = ({
       </div>
 
       {/* 챕터/비디오 목록 */}
-      <VideoSideMenuItem
+      <SideMenuItem
         videoLists={videoLists}
         activeVideoId={activeVideoId}
         onSelectVideo={onSelectVideo}
@@ -87,4 +87,4 @@ const VideoSidebar = ({
   );
 };
 
-export default VideoSidebar;
+export default SideMenu;
