@@ -1,17 +1,17 @@
-import ReviewItem from "@/shared/components/review/ReviewItem.tsx";
+import ReviewItem from "@/shared/components/review/ReviewItem";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { getReviewsByLecture } from "@/shared/api/reviews.ts";
-import { useParams } from "react-router";
+import { getReviewsByLecture } from "@/shared/api/reviews";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
 
 const ReviewList = () => {
-  const { courseId: lectureId } = useParams<{ courseId: string }>();
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
 
   const PAGE_SIZE = 4;
 
   const { data, fetchNextPage, hasNextPage } = useInfiniteQuery({
     queryKey: ["reviews", lectureId],
     queryFn: ({ pageParam = 0 }) =>
-      getReviewsByLecture(Number(lectureId), {
+      getReviewsByLecture(lectureId ?? 0, {
         page: pageParam,
         size: PAGE_SIZE,
       }),
