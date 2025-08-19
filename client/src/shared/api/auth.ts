@@ -40,7 +40,7 @@ export const logout = () => authApi.post<void, void>("/logout");
 export const refresh = () => authApi.post<TokenResponse, void>("/refresh");
 
 // 토큰 검증
-export const validate = () => authApi.get<void>("/validate");
+export const validate = () => authApi.get<Record<string, string>>("/validate");
 
 // @TODO 쿼리키 규칙
 // const authKeys = {

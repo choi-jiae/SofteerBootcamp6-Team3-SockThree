@@ -1,26 +1,28 @@
-import CourseDetailTabBar from "@/shared/components/course/CourseDetailTabBar";
-import CourseDetailHeader from "@/shared/components/course/CourseDetailHeader";
+import CourseDetailRoutingTabBar from "@/shared/components/course/detail/CourseDetailRoutingTabBar";
+import CourseDetailHeader from "@/shared/components/course/detail/CourseDetailHeader";
 import { Outlet } from "react-router";
 
 interface CourseDetailWrapperProps {
   sidebarContent?: React.ReactNode;
   isDashboard?: boolean;
+  isEnrolled?: boolean;
 }
 
 const CourseDetailWrapper = ({
   sidebarContent,
   isDashboard = false,
+  isEnrolled,
 }: CourseDetailWrapperProps) => {
   if (isDashboard) {
     return (
       <>
         <div className="flex w-full flex-row items-start justify-between gap-[1rem] pt-[1.5rem]">
           <section className="mb-[1rem] flex w-full flex-col items-start justify-start gap-[1rem]">
-            <CourseDetailHeader courseInfo={courseInfo} />
+            <CourseDetailHeader />
           </section>
           {sidebarContent && <div>{sidebarContent}</div>}
         </div>
-        <CourseDetailTabBar isEnrolled={true} />
+        <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
         <div className="mt-[1rem] w-full">
           <Outlet />
         </div>
@@ -32,8 +34,8 @@ const CourseDetailWrapper = ({
     <>
       <div className="flex w-full flex-row gap-[1rem] py-6">
         <section className="flex flex-1 flex-col gap-[1rem]">
-          <CourseDetailHeader courseInfo={courseInfo} />
-          <CourseDetailTabBar isEnrolled={true} />
+          <CourseDetailHeader />
+          <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
           <div className="flex-1">
             <Outlet />
           </div>
@@ -49,15 +51,3 @@ const CourseDetailWrapper = ({
 };
 
 export default CourseDetailWrapper;
-
-const courseInfo = {
-  id: 1,
-  title: "프론트엔드 개발자 양성과정",
-  description: "이 과정은 프론트엔드 개발의 기초부터 심화까지 다룹니다.",
-  heartCount: 129,
-  tags: ["프론트엔드", "웹 개발", "JavaScript"],
-  teacherName: "홍길동",
-  nowStudents: 30,
-  maxStudents: 30,
-  courseImg: "",
-};
