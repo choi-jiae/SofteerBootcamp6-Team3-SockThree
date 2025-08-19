@@ -14,10 +14,10 @@ public interface ReviewService {
     ReviewResponse createReview(Long userId, ReviewCreateRequest request);
 
     /** 리뷰 수정 */
-    ReviewResponse updateReview(Long userId, Long reviewId, ReviewUpdateRequest request);
+    ReviewResponse updateReview(Long userId, Long lectureId, ReviewUpdateRequest request);
 
     /** 리뷰 삭제 */
-    void deleteReview(Long userId, Long reviewId);
+    void deleteReview(Long userId, Long lectureId);
 
     /** 특정 강의의 리뷰 목록 조회 (수강률 포함) */
     Page<ReviewWithProgressResponse> getReviewsByLecture(Long lectureId, Pageable pageable);

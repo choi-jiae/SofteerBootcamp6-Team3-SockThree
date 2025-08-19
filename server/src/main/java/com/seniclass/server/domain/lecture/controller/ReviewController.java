@@ -40,22 +40,22 @@ public class ReviewController {
     }
 
     @Operation(summary = "리뷰 수정 (수강생)", description = "수강생이 본인의 리뷰를 수정합니다. STUDENT 권한 필요.")
-    @PutMapping("/{reviewId}")
+    @PutMapping("/lectures/{lectureId}")
     @RequireAuth(roles = {UserRole.STUDENT})
     public ReviewResponse updateReview(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
-            @Parameter(description = "수정할 리뷰 ID") @PathVariable Long reviewId,
+            @Parameter(description = "수정할 리뷰가 속한 강의 ID") @PathVariable Long lectureId,
             @Parameter(description = "리뷰 수정 요청") @Valid @RequestBody ReviewUpdateRequest request) {
-        return reviewService.updateReview(userId, reviewId, request);
+        return reviewService.updateReview(userId, lectureId, request);
     }
 
     @Operation(summary = "리뷰 삭제 (수강생)", description = "수강생이 본인의 리뷰를 삭제합니다. STUDENT 권한 필요.")
-    @DeleteMapping("/{reviewId}")
+    @DeleteMapping("/lectures/{lectureId}")
     @RequireAuth(roles = {UserRole.STUDENT})
     public ResponseEntity<Void> deleteReview(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
-            @Parameter(description = "삭제할 리뷰 ID") @PathVariable Long reviewId) {
-        reviewService.deleteReview(userId, reviewId);
+            @Parameter(description = "삭제할 리뷰가 속한 강의 ID") @PathVariable Long lectureId) {
+        reviewService.deleteReview(userId, lectureId);
         return ResponseEntity.ok().build();
     }
 

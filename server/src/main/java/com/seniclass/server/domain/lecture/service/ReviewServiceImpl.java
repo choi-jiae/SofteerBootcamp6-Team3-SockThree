@@ -71,18 +71,13 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public ReviewResponse updateReview(Long userId, Long reviewId, ReviewUpdateRequest request) {
-        log.info("학생 {}가 리뷰 {}를 수정합니다", userId, reviewId);
+    public ReviewResponse updateReview(Long userId, Long lectureId, ReviewUpdateRequest request) {
+        log.info("학생 {}가 강의 {}의 리뷰를 수정합니다", userId, lectureId);
 
         Review review =
                 reviewRepository
-                        .findById(reviewId)
+                        .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
-
-        // 본인의 리뷰인지 확인
-        if (!review.getStudent().getId().equals(userId)) {
-            throw new CommonException(ReviewErrorCode.REVIEW_ACCESS_DENIED);
-        }
 
         review.updateReview(request.content(), request.rating());
         Review updatedReview = reviewRepository.save(review);
@@ -93,21 +88,16 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public void deleteReview(Long userId, Long reviewId) {
-        log.info("학생 {}가 리뷰 {}를 삭제합니다", userId, reviewId);
+    public void deleteReview(Long userId, Long lectureId) {
+        log.info("학생 {}가 강의 {}의 리뷰를 삭제합니다", userId, lectureId);
 
         Review review =
                 reviewRepository
-                        .findById(reviewId)
+                        .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
-        // 본인의 리뷰인지 확인
-        if (!review.getStudent().getId().equals(userId)) {
-            throw new CommonException(ReviewErrorCode.REVIEW_ACCESS_DENIED);
-        }
-
         reviewRepository.delete(review);
-        log.info("리뷰 삭제 완료: reviewId = {}", reviewId);
+        log.info("리뷰 삭제 완료: reviewId = {}", review.getId());
     }
 
     @Override
