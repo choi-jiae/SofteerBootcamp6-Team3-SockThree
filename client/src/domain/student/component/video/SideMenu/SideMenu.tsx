@@ -6,6 +6,12 @@ import ProgressBar from "@/shared/components/ProgressBar";
 import SideMenuItem from "@/domain/student/component/video/SideMenu/SideMenuItem";
 
 import { formatDate } from "@/shared/utils/dateUtils";
+import type {
+  ChapterResponse,
+  VideoResponse,
+} from "@/domain/instructor/page/course/VideoUploadPage";
+import { useLectureCurriculum } from "@/shared/api/lectures";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
 
 export interface VideoData {
   id: number;
@@ -42,14 +48,17 @@ const SideMenu = ({
   endDate,
   completedVideos = 0,
   totalVideos = 0,
-  videoLists,
   activeVideoId,
   isProgress = true,
   onSelectVideo,
 }: SideMenuProps) => {
   const [isOpen, setIsOpen] = useState(true);
+  const { courseId } = useNumberParams(["courseId"]);
+  const lectureId = courseId || 0;
+  const { chapters } = useCurriculumData(lectureId);
+  console.log("chapters", chapters);
 
-  const handelMenuClick = () => {
+  const handelMenu = () => {
     setIsOpen(!isOpen);
   };
 
@@ -61,7 +70,7 @@ const SideMenu = ({
     >
       {/* 헤더 */}
       <div className="flex items-start gap-3 p-5">
-        <button onClick={handelMenuClick} className="cursor-pointer p-2">
+        <button onClick={handelMenu} className="cursor-pointer p-2">
           {isOpen ? (
             <ArrowRightIcon className="w-[.8125rem] text-gray-600" />
           ) : (
@@ -94,13 +103,37 @@ const SideMenu = ({
 
       {/* 챕터/비디오 목록 */}
       <SideMenuItem
-        videoLists={videoLists}
+        videoLists={chapters}
         activeVideoId={activeVideoId}
         onSelectVideo={onSelectVideo}
         isMenuOpen={isOpen}
       />
     </aside>
   );
+};
+
+const toChapterVM = (chapter: ChapterResponse) => ({
+  contentsId: chapter.chapterId,
+  contentsTitle: chapter.chapterName,
+  videos: chapter.videos.map((video: VideoResponse) => ({
+    id: video.videoId,
+    videoTitle: video.videoName,
+    duration: video.videoDuration,
+    updatedDate: new Date(video.videoUpdateDate),
+  })),
+});
+
+const useCurriculumData = (lectureId: number) => {
+  const { data: curriculumData, isLoading } = useLectureCurriculum(lectureId);
+  console.log("curriculumData", curriculumData);
+  return {
+    lectureId: curriculumData?.lectureId || 0,
+    lectureVideoCount: curriculumData?.lectureVideoCount || 0,
+    chapters: (curriculumData?.chapters.map((chapter: ChapterResponse) =>
+      toChapterVM(chapter)
+    ) || []) as VideoListData[],
+    isLoading,
+  };
 };
 
 export default SideMenu;
