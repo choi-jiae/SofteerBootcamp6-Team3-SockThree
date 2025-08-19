@@ -4,7 +4,14 @@ import { formatDate } from "@/shared/utils/dateUtils";
 
 import { tv } from "tailwind-variants";
 
-import type { VideoData } from "@/domain/student/types/video";
+export interface VideoData {
+  id: number;
+  videoTitle: string;
+  duration: number;
+  updatedDate: Date;
+  watchedTime?: number;
+  isCompleted?: boolean;
+}
 
 interface VideoListItemProps {
   index: number;
