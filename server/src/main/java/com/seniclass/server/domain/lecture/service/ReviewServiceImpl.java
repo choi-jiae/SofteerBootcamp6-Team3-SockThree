@@ -4,11 +4,14 @@ import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.domain.Review;
 import com.seniclass.server.domain.lecture.dto.request.ReviewCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
+import com.seniclass.server.domain.lecture.dto.response.LectureRatingResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
+import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.ReviewErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
@@ -31,6 +34,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final LectureRepository lectureRepository;
     private final StudentRepository studentRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
+    private final VideoRepository videoRepository;
 
     @Transactional
     @Override
@@ -67,18 +71,13 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public ReviewResponse updateReview(Long userId, Long reviewId, ReviewUpdateRequest request) {
-        log.info("학생 {}가 리뷰 {}를 수정합니다", userId, reviewId);
+    public ReviewResponse updateReview(Long userId, Long lectureId, ReviewUpdateRequest request) {
+        log.info("학생 {}가 강의 {}의 리뷰를 수정합니다", userId, lectureId);
 
         Review review =
                 reviewRepository
-                        .findById(reviewId)
+                        .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
-
-        // 본인의 리뷰인지 확인
-        if (!review.getStudent().getId().equals(userId)) {
-            throw new CommonException(ReviewErrorCode.REVIEW_ACCESS_DENIED);
-        }
 
         review.updateReview(request.content(), request.rating());
         Review updatedReview = reviewRepository.save(review);
@@ -89,25 +88,20 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public void deleteReview(Long userId, Long reviewId) {
-        log.info("학생 {}가 리뷰 {}를 삭제합니다", userId, reviewId);
+    public void deleteReview(Long userId, Long lectureId) {
+        log.info("학생 {}가 강의 {}의 리뷰를 삭제합니다", userId, lectureId);
 
         Review review =
                 reviewRepository
-                        .findById(reviewId)
+                        .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
-        // 본인의 리뷰인지 확인
-        if (!review.getStudent().getId().equals(userId)) {
-            throw new CommonException(ReviewErrorCode.REVIEW_ACCESS_DENIED);
-        }
-
         reviewRepository.delete(review);
-        log.info("리뷰 삭제 완료: reviewId = {}", reviewId);
+        log.info("리뷰 삭제 완료: reviewId = {}", review.getId());
     }
 
     @Override
-    public Page<ReviewResponse> getReviewsByLecture(Long lectureId, Pageable pageable) {
+    public Page<ReviewWithProgressResponse> getReviewsByLecture(Long lectureId, Pageable pageable) {
         // 강의 존재 여부 확인
         if (!lectureRepository.existsById(lectureId)) {
             throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
@@ -115,7 +109,12 @@ public class ReviewServiceImpl implements ReviewService {
 
         Page<Review> reviews =
                 reviewRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, pageable);
-        return reviews.map(ReviewResponse::from);
+        return reviews.map(
+                review -> {
+                    Double progressRate =
+                            calculateVideoProgressRate(lectureId, review.getStudent().getId());
+                    return ReviewWithProgressResponse.from(review, progressRate);
+                });
     }
 
     @Override
@@ -136,5 +135,30 @@ public class ReviewServiceImpl implements ReviewService {
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
         return ReviewResponse.from(review);
+    }
+
+    @Override
+    public LectureRatingResponse getLectureRating(Long lectureId) {
+        // 강의 존재 여부 확인
+        if (!lectureRepository.existsById(lectureId)) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        // 평균 평점 조회
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lectureId);
+
+        return LectureRatingResponse.of(lectureId, averageRating);
+    }
+
+    private Double calculateVideoProgressRate(Long lectureId, Long studentId) {
+        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        if (totalDuration == 0L) {
+            return 0.0;
+        }
+
+        Long watchedDuration =
+                videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, studentId);
+
+        return (double) watchedDuration / totalDuration * 100;
     }
 }

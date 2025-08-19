@@ -17,7 +17,9 @@ const RootLayout = () => {
       <AuthProvider userType={userType}>
         <Outlet />
       </AuthProvider>
-      <ReactQueryDevtools initialIsOpen={true} />
+      {process.env.NODE_ENV === "development" && (
+        <ReactQueryDevtools initialIsOpen={true} />
+      )}
     </QueryClientProvider>
   );
 };
