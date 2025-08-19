@@ -51,6 +51,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
       <Fee fee={sideBarInfo?.fee} />
       <ApplyButton
         isEnrolled={isEnrolled}
+        startDate={lectureInfo?.startDate}
         endDate={lectureInfo?.endDate}
         onClick={handleApply}
       />
