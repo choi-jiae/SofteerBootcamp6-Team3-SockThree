@@ -68,9 +68,6 @@ export const useCheckEnrollment = (lectureId: number | undefined) => {
   return useQuery({
     queryKey: ["enrollment", lectureId],
     enabled: !!lectureId,
-    select: (data) => {
-      return data.isEnrolled;
-    },
     queryFn: async () => {
       if (!lectureId) {
         throw new Error("Lecture ID is required to check enrollment");
