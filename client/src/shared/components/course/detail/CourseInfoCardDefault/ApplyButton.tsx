@@ -6,14 +6,20 @@ type ButtonStatus = "attending" | "recruiting" | "closed";
 
 interface ApplyButtonProps {
   isEnrolled?: boolean;
-  endDate?: string | Date; // ISO string 또는 Date
+  startDate?: string | Date;
+  endDate?: string | Date;
   onClick: () => void;
 }
 
-const ApplyButton = ({ isEnrolled, endDate, onClick }: ApplyButtonProps) => {
+const ApplyButton = ({
+  isEnrolled,
+  startDate,
+  endDate,
+  onClick,
+}: ApplyButtonProps) => {
   const { status, disabled, label } = React.useMemo(
-    () => getLectureButtonState({ isEnrolled, endDate }),
-    [isEnrolled, endDate]
+    () => getLectureButtonState({ isEnrolled, startDate, endDate }),
+    [isEnrolled, startDate, endDate]
   );
   return (
     <Button
@@ -34,15 +40,17 @@ export default ApplyButton;
 
 const getLectureButtonState = ({
   isEnrolled = false,
+  startDate,
   endDate,
 }: {
   isEnrolled?: boolean;
+  startDate?: string | Date;
   endDate?: string | Date;
 }): { status: ButtonStatus; disabled: boolean; label: string } => {
-  const afterToday = isAfterDay(endDate); // endDate > today ?
+  const afterToday = isAfterDay(startDate); // endDate > today ?
 
   if (isEnrolled) {
-    const ended = !afterToday; // 오늘 이후가 아니면 종료
+    const ended = !afterToday;
     if (ended) {
       return {
         status: "closed",
@@ -52,7 +60,7 @@ const getLectureButtonState = ({
     }
     return {
       status: "attending",
-      disabled: false,
+      disabled: true,
       label: `강좌 종료 D-${calculateDDay(endDate)}일`,
     };
   }
