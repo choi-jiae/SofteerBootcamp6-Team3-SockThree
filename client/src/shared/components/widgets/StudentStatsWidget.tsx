@@ -212,6 +212,7 @@ const AgeStatsWidget = ({
 );
 
 // 커스텀 ActiveDot 컴포넌트
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CustomActiveDot = (props: any) => {
   const { cx, cy, payload } = props;
   return (
