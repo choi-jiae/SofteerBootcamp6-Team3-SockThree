@@ -1,5 +1,5 @@
 import VideoPlayer from "@/shared/components/video/VideoPlayer";
-import VideoSidebar from "@/shared/components/video/VideoSideMenu";
+import VideoSidebar from "@/shared/components/video/SideMenu";
 import { useState } from "react";
 const VideoPlayPage = () => {
   const [activeVideoId, setActiveVideoId] = useState<number>();
