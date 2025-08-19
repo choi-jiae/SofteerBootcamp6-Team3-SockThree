@@ -1,6 +1,6 @@
 import CourseCardContainer from "@/domain/instructor/component/course/CourseCardContainer";
 import Button from "@/shared/components/Button";
-import CourseTab from "@/shared/components/course/CourseTab";
+import FilterTabBar from "@/shared/components/FilterTabBar";
 import { fakerKO as faker } from "@faker-js/faker";
 import { useNavigate } from "react-router";
 
@@ -69,7 +69,7 @@ const HomePage = () => {
             신규 강좌 등록하기
           </Button>
         </div>
-        <CourseTab tabItems={tabItems} />
+        <FilterTabBar tabItems={tabItems} />
       </div>
     </div>
   );

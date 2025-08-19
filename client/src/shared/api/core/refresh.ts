@@ -8,7 +8,7 @@ const refreshAccessToken = async () => {
   if (refreshingPromise) return;
 
   refreshingPromise = (async () => {
-    const res = await fetch("refresh_url", {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -34,7 +34,11 @@ export const withAutoRefresh = async <T>(fn: () => Promise<T>) => {
     return await fn();
   } catch (err) {
     const e = err as ApiError;
-    if (e instanceof ApiError && e.status === 401) {
+    if (
+      e instanceof ApiError &&
+      e.status === 401 &&
+      e.errorClassName === "ACCESS_TOKEN_EXPIRED"
+    ) {
       try {
         await refreshAccessToken();
         return fn();

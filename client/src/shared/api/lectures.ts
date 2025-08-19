@@ -1,24 +1,29 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { components } from "@/shared/types/openapi";
 import { useQuery } from "@tanstack/react-query";
+import type { Components } from "@/shared/types/openapi-type";
 
 /* endpoint 정의 */
 const lectureApi = createApi("/lectures");
 
 /* Lecture 관련 타입 정의 */
-export type LectureResponse = components["schemas"]["LectureResponse"];
+export type LectureResponse = Components["schemas"]["LectureResponse"];
 export type TeacherWidgetResponse =
-  components["schemas"]["TeacherWidgetResponse"];
+  Components["schemas"]["TeacherWidgetResponse"];
 export type LectureStatisticsResponse =
-  components["schemas"]["LectureStatisticsResponse"];
+  Components["schemas"]["LectureStatisticsResponse"];
 export type ReviewWidgetResponse =
-  components["schemas"]["ReviewWidgetResponse"];
-export type QnaWidgetResponse = components["schemas"]["QnaWidgetResponse"];
+  Components["schemas"]["ReviewWidgetResponse"];
+export type QnaWidgetResponse = Components["schemas"]["QnaWidgetResponse"];
 export type AssignmentWidgetResponse =
-  components["schemas"]["AssignmentWidgetResponse"];
+  Components["schemas"]["AssignmentWidgetResponse"];
 
 export type LectureBannerResponse =
-  components["schemas"]["LectureBannerResponse"];
+  Components["schemas"]["LectureBannerResponse"];
+
+export type LectureInfoWidgetResponse =
+  Components["schemas"]["LectureInfoWidgetResponse"];
+
+export type QnaItem = Components["schemas"]["QnaItem"];
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
@@ -28,6 +33,12 @@ const getLecture = (lectureId: number) =>
 // 강좌 배너 정보
 const getLectureBanner = (lectureId: number) =>
   lectureApi.get<LectureBannerResponse>(`/${lectureId}/banner`);
+
+// 강좌 사이드바 정보
+const getLectureInfoSideBar = (lectureId: number) =>
+  lectureApi.get<LectureInfoWidgetResponse>(
+    `/${lectureId}/side-widget/lecture-info`
+  );
 
 /* Widget  */
 // 강사 정보 위젯 데이터 조회 (수강생, 강사)
@@ -68,6 +79,15 @@ export const useLectureBanner = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "banner"],
     queryFn: () => getLectureBanner(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+// 강좌 사이드바 정보 조회
+export const useLectureInfoSideBar = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "side-widget", "lecture-info"],
+    queryFn: () => getLectureInfoSideBar(lectureId),
     enabled: !!lectureId,
   });
 };
