@@ -1,8 +1,6 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { useQuery } from "@tanstack/react-query";
 import type { Components } from "@/shared/types/openapi-type";
-import { useAuth } from "@/shared/hook/useAuth";
-import { getVideoProgressByLectureId } from "@/domain/student/api/videos";
 
 /* endpoint 정의 */
 const lectureApi = createApi("/lectures");
@@ -30,6 +28,8 @@ export type QnaItem = Components["schemas"]["QnaItem"];
 
 export type LectureCurriculumResponse =
   Components["schemas"]["LectureCurriculumResponse"];
+
+export type VideoStreamResponse = Components["schemas"]["VideoStreamResponse"];
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
@@ -71,6 +71,21 @@ const getAssignmentWidget = (lectureId: number) =>
 const getLectureCurriculum = (lectureId: number) =>
   lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
 
+// 동영상 스트리밍 요청
+const streamVideo = (lectureId: number, chapterId: number, videoId: number) =>
+  lectureApi.post<VideoStreamResponse, void>(
+    `/${lectureId}/chapters/${chapterId}/video/${videoId}/stream`
+  );
+
+// 동영상 스트리밍 쿠키 리프레시 요청
+const refreshVideoSignedCookie = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number
+) =>
+  lectureApi.post<void, void>(
+    `/${lectureId}/chapters/${chapterId}/video/${videoId}/refresh`
+  );
 // ========================
 //  * lectures API 훅 정의 *
 // ========================
@@ -156,33 +171,33 @@ export const useLectureCurriculum = (lectureId: number) => {
   });
 };
 
-// 강좌 커리큘럼과 비디오 진행 상황을 함께 조회
-// 수강생의 경우 비디오 진행 상황도 함께 조회
-// 강사일 경우 비디오 진행 상황은 조회하지 않음
-export const useLectureWithVideoProgress = (lectureId: number, pageable: Pageable) => {
-  const lectureCurriculumQuery = useQuery({
-    queryKey: ["lecture", lectureId, "curriculum"],
-    queryFn: () => getLectureCurriculum(lectureId),
-    enabled: !!lectureId,
+// 동영상 스트리밍 요청
+export const useStreamVideo = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number
+) => {
+return useQuery({
+  queryKey: ["streamVideo", lectureId, chapterId, videoId],
+  queryFn: () => streamVideo(lectureId, chapterId, videoId),
+  enabled: !!lectureId && !!chapterId && !!videoId,
+})
+};
+
+// 동영상 스트리밍 쿠키 리프레시 요청
+export const useRefreshVideoSignedCookie = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number,
+  refreshTime: number = 60000, // 기본값 60초
+  enabled: boolean
+) => {
+  return useQuery({
+    queryKey: ["refreshVideoSignedCookie", lectureId, chapterId, videoId],
+    queryFn: () => refreshVideoSignedCookie(lectureId, chapterId, videoId),
+    enabled: !!lectureId && !!chapterId && !!videoId && enabled,
+    refetchInterval: refreshTime,
+    refetchIntervalInBackground: true,
+    staleTime: 0
   });
-
-  const { userType } = useAuth();
-
-  if (userType === "student") {
-    const videoProgressQuery = useQuery({
-      queryKey: ["videoProgress", lectureId],
-      queryFn: () => getVideoProgressByLectureId(lectureId, pageable),
-    });
-
-    return {
-      lectureCurriculumQuery,
-      videoProgressQuery,
-      isLoading: lectureCurriculumQuery.isLoading || videoProgressQuery.isLoading,
-    };
-  } else {
-    return {
-      lectureCurriculumQuery,
-      isLoading: lectureCurriculumQuery.isLoading,
-    };
-  }
 };
