@@ -26,7 +26,7 @@ export type LectureInfoWidgetResponse =
 export type QnaItem = Components["schemas"]["QnaItem"];
 
 export type LectureCurriculumResponse =
-  components["schemas"]["LectureCurriculumResponse"];
+  Components["schemas"]["LectureCurriculumResponse"];
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
