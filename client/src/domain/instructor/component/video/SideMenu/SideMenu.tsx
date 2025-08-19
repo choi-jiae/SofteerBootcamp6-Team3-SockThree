@@ -45,7 +45,7 @@ const SideMenu = ({
   const { chapters } = useCurriculumData(lectureId);
   const [isOpen, setIsOpen] = useState(true);
 
-  const handelMenuClick = () => {
+  const handelMenu = () => {
     setIsOpen(!isOpen);
   };
 
@@ -57,7 +57,7 @@ const SideMenu = ({
     >
       {/* 헤더 */}
       <div className="flex items-start gap-3 p-5">
-        <button onClick={handelMenuClick} className="cursor-pointer p-2">
+        <button onClick={handelMenu} className="cursor-pointer p-2">
           {isOpen ? (
             <ArrowRightIcon className="w-[.8125rem] text-gray-600" />
           ) : (
