@@ -11,6 +11,7 @@ interface VideoListItemProps {
   duration: number;
   uploadDate: Date;
   releaseDate: Date;
+  streamable: boolean;
   isUploading: boolean;
   uploadProgress?: number;
 }
@@ -21,6 +22,7 @@ const VideoListItem = ({
   duration,
   uploadDate,
   releaseDate,
+  streamable,
   isUploading,
   uploadProgress,
 }: VideoListItemProps) => {
@@ -34,7 +36,7 @@ const VideoListItem = ({
         {/* 재생 버튼 */}
         <button
           className={`flex h-[3.3125rem] w-[3.3125rem] items-center justify-center rounded-full border border-gray-400 bg-white p-[.875rem] transition-colors duration-200 ${isUploading ? "opacity-50" : "cursor-pointer hover:bg-gray-100"} `}
-          disabled={isUploading}
+          disabled={isUploading || !streamable}
         >
           <TriangleRightIcon className="w-[1rem] text-gray-400" />
         </button>

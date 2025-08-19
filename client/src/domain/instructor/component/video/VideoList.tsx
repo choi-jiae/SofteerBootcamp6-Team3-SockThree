@@ -12,6 +12,7 @@ interface VideoData {
   duration: number;
   uploadDate: Date;
   releaseDate: Date;
+  streamable: boolean;
   isUploading: boolean;
   uploadProgress?: number;
 }
@@ -82,6 +83,7 @@ const VideoList = ({
                 duration={video.duration}
                 uploadDate={video.uploadDate}
                 releaseDate={video.releaseDate}
+                streamable={video.streamable}
                 isUploading={video.isUploading}
                 uploadProgress={video.uploadProgress}
               />

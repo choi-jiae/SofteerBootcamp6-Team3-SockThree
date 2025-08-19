@@ -94,6 +94,7 @@ const toVideoListVM = (chapter: ChapterResponse) => ({
     duration: video.videoDuration,
     uploadDate: new Date(video.videoUpdateDate),
     releaseDate: new Date(video.videoPublicationDate),
+    streamable: video.streamable,
     isUploading: false, // init state
     uploadProgress: 0, // init state
   })),
