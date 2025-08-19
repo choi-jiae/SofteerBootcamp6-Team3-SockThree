@@ -26,6 +26,11 @@ const ReviewList = () => {
   return (
     <>
       <div className="grid grid-cols-2 gap-[1rem]">
+        {reviews.length === 0 && (
+          <div className="col-span-2 mt-[50px] text-center text-gray-500">
+            아직 리뷰가 없습니다.
+          </div>
+        )}
         {reviews &&
           reviews?.map((review) => <ReviewItem key={review.id} {...review} />)}
       </div>
