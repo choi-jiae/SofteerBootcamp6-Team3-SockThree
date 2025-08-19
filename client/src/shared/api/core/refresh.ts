@@ -8,7 +8,7 @@ const refreshAccessToken = async () => {
   if (refreshingPromise) return;
 
   refreshingPromise = (async () => {
-    const res = await fetch("refresh_url", {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh}`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
