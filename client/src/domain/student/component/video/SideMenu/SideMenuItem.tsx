@@ -7,8 +7,8 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
+  watchedTime: number;
+  isCompleted: boolean;
 }
 
 export interface VideoListData {
@@ -21,15 +21,13 @@ export interface VideoListData {
 
 interface SideMenuItemProps {
   videoLists: VideoListData[];
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
+
   isMenuOpen: boolean;
 }
 
 const SideMenuItem = ({
   videoLists,
-  activeVideoId,
-  onSelectVideo,
+
   isMenuOpen,
 }: SideMenuItemProps) => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
@@ -68,8 +66,7 @@ const SideMenuItem = ({
               {open && list.videos && (
                 <SideMenuVideoList
                   videos={list.videos}
-                  activeVideoId={activeVideoId}
-                  onSelectVideo={onSelectVideo}
+                  chapterId={list.contentsId}
                   isMenuOpen={isMenuOpen}
                 />
               )}

@@ -1,4 +1,6 @@
+import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
+import { useNavigate } from "react-router";
 
 export interface VideoData {
   id: number;
@@ -10,32 +12,35 @@ export interface VideoData {
 }
 
 interface SideMenuVideoListItemProps {
+  chapterId?: number;
   video: VideoData;
-  isActive: boolean;
-  onSelectVideo: (videoId: number) => void;
   isMenuOpen: boolean;
 }
 const SideMenuVideoListItem = ({
+  chapterId,
   video,
-  isActive,
-  onSelectVideo,
   isMenuOpen,
 }: SideMenuVideoListItemProps) => {
-  const isCompleted = video.watchedTime
-    ? video.watchedTime >= video.duration
-    : false;
+  const { courseId, videoId } = useNumberParams(["courseId", "videoId"]);
+  const navigate = useNavigate();
+  const isActiveVideo = videoId === video.id;
+
+  const handleSelectVideo = (id: number) => {
+    navigate(`/course/${courseId}/curriculum/chapter/${chapterId}/video/${id}`);
+  };
+
   return (
     <li key={video.id}>
       {isMenuOpen && (
         <button
-          onClick={() => onSelectVideo(video.id)}
-          className={`typo-label-1 flex w-full items-center gap-3 bg-white p-5 text-left text-black ${
-            isActive ? "bg-main-50 text-main-500" : "hover:bg-gray-50"
+          onClick={() => handleSelectVideo(video.id)}
+          className={`typo-label-1 flex w-full cursor-pointer items-center gap-3 bg-white p-5 text-left text-black ${
+            isActiveVideo ? "bg-main-50 text-main-500" : "hover:bg-gray-50"
           }`}
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              isCompleted ? "bg-main-500" : "bg-gray-300"
+              video.isCompleted ? "bg-main-500" : "bg-gray-300"
             }`}
           />
           <span className="flex-1 truncate">{video.videoTitle}</span>
