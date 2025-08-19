@@ -9,7 +9,7 @@ const HomePage = () => {
   const instructorName = "하하하";
   const createCourseData = () => {
     return {
-      courseId: faker.number.int({ min: 1, max: 100 }),
+      courseId: 4,
       imageUrl:
         "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
       teacherName: faker.person.fullName(),
@@ -55,7 +55,7 @@ const HomePage = () => {
   ];
 
   const handleNewCourseClick = () => {
-    navigate("/instructor/course/create");
+    navigate("/course/create");
   };
 
   return (
