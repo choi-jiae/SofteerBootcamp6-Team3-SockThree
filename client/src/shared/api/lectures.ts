@@ -1,11 +1,14 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { useQuery } from "@tanstack/react-query";
 import type { Components } from "@/shared/types/openapi-type";
+import { useAuth } from "@/shared/hook/useAuth";
+import { getVideoProgressByLectureId } from "@/domain/student/api/videos";
 
 /* endpoint 정의 */
 const lectureApi = createApi("/lectures");
 
 /* Lecture 관련 타입 정의 */
+export type Pageable = Components["schemas"]["Pageable"];
 export type LectureResponse = Components["schemas"]["LectureResponse"];
 export type TeacherWidgetResponse =
   Components["schemas"]["TeacherWidgetResponse"];
@@ -151,4 +154,35 @@ export const useLectureCurriculum = (lectureId: number) => {
     queryFn: () => getLectureCurriculum(lectureId),
     enabled: !!lectureId,
   });
+};
+
+// 강좌 커리큘럼과 비디오 진행 상황을 함께 조회
+// 수강생의 경우 비디오 진행 상황도 함께 조회
+// 강사일 경우 비디오 진행 상황은 조회하지 않음
+export const useLectureWithVideoProgress = (lectureId: number, pageable: Pageable) => {
+  const lectureCurriculumQuery = useQuery({
+    queryKey: ["lecture", lectureId, "curriculum"],
+    queryFn: () => getLectureCurriculum(lectureId),
+    enabled: !!lectureId,
+  });
+
+  const { userType } = useAuth();
+
+  if (userType === "student") {
+    const videoProgressQuery = useQuery({
+      queryKey: ["videoProgress", lectureId],
+      queryFn: () => getVideoProgressByLectureId(lectureId, pageable),
+    });
+
+    return {
+      lectureCurriculumQuery,
+      videoProgressQuery,
+      isLoading: lectureCurriculumQuery.isLoading || videoProgressQuery.isLoading,
+    };
+  } else {
+    return {
+      lectureCurriculumQuery,
+      isLoading: lectureCurriculumQuery.isLoading,
+    };
+  }
 };
