@@ -40,3 +40,8 @@ logging:
   level:
     org.springframework.security: DEBUG
     com.seniclass.server: DEBUG
+
+aws:
+  cloudfront:
+    key-pair-id: test-key-pair-id
+    private-key-path: test-private-key.pem
