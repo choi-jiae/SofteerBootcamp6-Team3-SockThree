@@ -6,7 +6,7 @@ import CourseInfoCardDefault from "@/shared/components/course/detail/CourseInfoC
 //"/course/:courseId/*" 이내의 페이지
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import CourseDetailVideoListPage from "@/domain/student/page/course/CourseDetailVideoListPage";
-import VideoPlayPage from "@/shared/page/video/VideoPlayPage";
+import VideoPlayPage from "@/domain/student/page/course/VideoPlayPage";
 import { useCheckEnrollment } from "@/domain/student/api/enrollments";
 
 const CourseDetailPage = () => {
