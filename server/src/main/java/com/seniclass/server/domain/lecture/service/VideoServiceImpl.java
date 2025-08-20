@@ -189,13 +189,9 @@ public class VideoServiceImpl implements VideoService {
         CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
 
         // 5) Set-Cookie 헤더 세팅 (중요 속성 포함)
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Policy", cookies.policyHeaderValue()));
-        response.addHeader(
-                "Set-Cookie",
-                toSetCookie("CloudFront-Key-Pair-Id", cookies.keyPairIdHeaderValue()));
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.policyHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.keyPairIdHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.signatureHeaderValue()));
 
         // 6. 썸네일 URL 생성
         String thumbnailUrl = null;
@@ -229,13 +225,9 @@ public class VideoServiceImpl implements VideoService {
         CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
 
         // Set-Cookie 3개를 각각 추가 (덮어쓰기 방지: addHeader)
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Policy", cookies.policyHeaderValue()));
-        response.addHeader(
-                "Set-Cookie",
-                toSetCookie("CloudFront-Key-Pair-Id", cookies.keyPairIdHeaderValue()));
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.policyHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.keyPairIdHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.signatureHeaderValue()));
     }
 
     /** 임시 S3 키 생성 (Video 엔티티 생성용) */
@@ -333,11 +325,9 @@ public class VideoServiceImpl implements VideoService {
         }
     }
 
-    private String toSetCookie(String name, String value) {
+    private String toSetCookie(String nameAndValue) {
         int maxAge = 120; // 만료와 동일하게
-        return name
-                + "="
-                + value
+        return nameAndValue
                 + "; Domain=.senicle.com; Path=/; Max-Age="
                 + maxAge
                 + "; HttpOnly; Secure; SameSite=None";
