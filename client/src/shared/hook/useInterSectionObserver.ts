@@ -14,6 +14,7 @@ export const useInterSectionObserver = ({
   onIntersect,
   threshold = 0.5,
   enabled = false,
+  rootMargin = "0px 0px 0px 0px",
 }: UseInterSectionObserverProps) => {
   useEffect(() => {
     if (!enabled && !ref) return;
@@ -27,6 +28,7 @@ export const useInterSectionObserver = ({
       },
       {
         threshold,
+        rootMargin,
       }
     );
 
@@ -42,5 +44,5 @@ export const useInterSectionObserver = ({
     return () => {
       observer.unobserve(currentRef);
     };
-  }, [ref, onIntersect, threshold]);
+  }, [onIntersect, enabled]);
 };

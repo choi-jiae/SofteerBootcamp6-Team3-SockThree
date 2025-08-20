@@ -30,7 +30,7 @@ const HeartPage = () => {
     onIntersect: () => {
       fetchNextPage();
     },
-    threshold: 0.5,
+    threshold: 0.3,
     enabled: hasNextPage && !isFetchingNextPage,
   });
 
@@ -89,7 +89,9 @@ const HeartPage = () => {
         renderCard={renderCourseCards}
         emptyMessage="찜한 강좌가 없습니다."
       />
-      {hasNextPage && <div ref={loadMoreDiv} className="flex" />}
+      {!isFetchingNextPage && hasNextPage && (
+        <div ref={loadMoreDiv} className="h-9 bg-amber-500" />
+      )}
     </div>
   );
 };
