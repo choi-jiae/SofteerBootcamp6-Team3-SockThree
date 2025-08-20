@@ -1,15 +1,32 @@
 import React from "react";
+import { useCreateQuestion } from "@/domain/student/api/qna.ts";
 
 const QuestionForm = () => {
+  const { mutate: onSubmit } = useCreateQuestion();
+
   const [title, setTitle] = React.useState("");
   const [content, setContent] = React.useState("");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
-    //@TODO: API 호출
-    setTitle("");
-    setContent("");
+    const body = {
+      questionTitle: title,
+      questionContent: content,
+    };
+
+    return onSubmit(
+      {
+        lectureId: 1,
+        ...body,
+      },
+      {
+        onSuccess: () => {
+          setTitle("");
+          setContent("");
+        },
+      }
+    );
   };
 
   return (
