@@ -117,7 +117,11 @@ public class VideoServiceImpl implements VideoService {
 
     @Override
     public void finalizeVideoUpload(
-            Long lectureId, Long chapterId, Long videoId, String streamingPath) {
+            Long lectureId,
+            Long chapterId,
+            Long videoId,
+            String streamingPath,
+            String thumbnailKey) {
         Video video =
                 videoRepository
                         .findById(videoId)
@@ -130,10 +134,14 @@ public class VideoServiceImpl implements VideoService {
                             "lectures/%d/chapters/%d/video/%d/hls", lectureId, chapterId, videoId);
         }
 
-        video.finalizeVideoUpload(streamingPath);
+        video.finalizeVideoUpload(streamingPath, thumbnailKey);
         videoRepository.save(video);
 
-        log.info("Video upload finalized: videoId={}, streamingPath={}", videoId, streamingPath);
+        log.info(
+                "Video upload finalized: videoId={}, streamingPath={}, thumbnailKey={}",
+                videoId,
+                streamingPath,
+                thumbnailKey);
     }
 
     @Override
@@ -189,7 +197,13 @@ public class VideoServiceImpl implements VideoService {
         response.addHeader(
                 "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
 
-        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8");
+        // 6. 썸네일 URL 생성
+        String thumbnailUrl = null;
+        if (video.getThumbnailKey() != null) {
+            thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());
+        }
+
+        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8", thumbnailUrl);
     }
 
     @Override

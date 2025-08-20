@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.service;
 
 import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
+import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.category.domain.SubCategory;
 import com.seniclass.server.domain.category.repository.SubCategoryRepository;
 import com.seniclass.server.domain.lecture.domain.*;
@@ -51,6 +52,7 @@ public class LectureServiceImpl implements LectureService {
     private final TeacherRepository teacherRepository;
     private final WidgetSettingService widgetSettingService;
     private final FileStorageService fileStorageService;
+    private final S3Service s3Service;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final VideoProgressRepository videoProgressRepository;
     private final AssignmentRepository assignmentRepository;
@@ -337,26 +339,37 @@ public class LectureServiceImpl implements LectureService {
                                             videoDtos =
                                                     chapterVideos.stream()
                                                             .map(
-                                                                    video ->
-                                                                            LectureCurriculumResponse
-                                                                                    .VideoCurriculumResponse
-                                                                                    .from(
-                                                                                            video
-                                                                                                    .getId(),
-                                                                                            video
-                                                                                                    .getName(),
-                                                                                            video
-                                                                                                    .getDuration(),
-                                                                                            video.getCreatedDt()
-                                                                                                    .toLocalDate(),
-                                                                                            video.getPublicationDateTime()
-                                                                                                    .toLocalDate(),
-                                                                                            video
-                                                                                                    .getStreamable(),
-                                                                                            video.getPublicationDateTime()
-                                                                                                    .isBefore(
-                                                                                                            LocalDateTime
-                                                                                                                    .now())))
+                                                                    video -> {
+                                                                        String thumbnailUrl = null;
+                                                                        if (video.getThumbnailKey()
+                                                                                != null) {
+                                                                            thumbnailUrl =
+                                                                                    s3Service
+                                                                                            .generatePresignedUrl(
+                                                                                                    video
+                                                                                                            .getThumbnailKey());
+                                                                        }
+                                                                        return LectureCurriculumResponse
+                                                                                .VideoCurriculumResponse
+                                                                                .from(
+                                                                                        video
+                                                                                                .getId(),
+                                                                                        video
+                                                                                                .getName(),
+                                                                                        video
+                                                                                                .getDuration(),
+                                                                                        video.getCreatedDt()
+                                                                                                .toLocalDate(),
+                                                                                        video.getPublicationDateTime()
+                                                                                                .toLocalDate(),
+                                                                                        video
+                                                                                                .getStreamable(),
+                                                                                        video.getPublicationDateTime()
+                                                                                                .isBefore(
+                                                                                                        LocalDateTime
+                                                                                                                .now()),
+                                                                                        thumbnailUrl);
+                                                                    })
                                                             .toList();
 
                                     return LectureCurriculumResponse.ChapterCurriculumResponse.from(

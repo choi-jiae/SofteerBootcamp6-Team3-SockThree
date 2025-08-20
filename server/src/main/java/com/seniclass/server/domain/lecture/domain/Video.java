@@ -13,6 +13,9 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@Table(
+        name = "video",
+        indexes = {@Index(name = "idx_video_chapter_id", columnList = "chapter_id")})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Video extends BaseTimeEntity {
@@ -36,6 +39,8 @@ public class Video extends BaseTimeEntity {
 
     private String streamingPath;
 
+    private String thumbnailKey;
+
     @Column(nullable = false)
     private LocalDateTime publicationDateTime;
 
@@ -54,6 +59,7 @@ public class Video extends BaseTimeEntity {
             Long duration,
             String uploadPath,
             String streamingPath,
+            String thumbnailKey,
             LocalDateTime publicationDateTime,
             boolean streamable,
             Chapter chapter) {
@@ -62,6 +68,7 @@ public class Video extends BaseTimeEntity {
         this.duration = duration;
         this.uploadPath = uploadPath;
         this.streamingPath = streamingPath;
+        this.thumbnailKey = thumbnailKey;
         this.publicationDateTime = publicationDateTime;
         this.streamable = streamable;
         this.chapter = chapter;
@@ -79,14 +86,16 @@ public class Video extends BaseTimeEntity {
                 .description(description)
                 .duration(duration)
                 .uploadPath(uploadPath)
+                .thumbnailKey(null)
                 .publicationDateTime(publicationDateTime)
                 .streamable(false)
                 .chapter(chapter)
                 .build();
     }
 
-    public void finalizeVideoUpload(String streamingPath) {
+    public void finalizeVideoUpload(String streamingPath, String thumbnailKey) {
         this.streamingPath = PATH.CDN_STREAMING_PATH.getPath() + streamingPath;
+        this.thumbnailKey = thumbnailKey;
         streamable = true;
     }
 
