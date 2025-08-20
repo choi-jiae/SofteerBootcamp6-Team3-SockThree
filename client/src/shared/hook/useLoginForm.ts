@@ -6,6 +6,7 @@ import { token } from "@/shared/api/core/token";
 interface FormErrors {
   email?: string;
   password?: string;
+  [key: string]: string | undefined;
 }
 
 interface LoginFormData {
@@ -33,7 +34,7 @@ export const useLoginForm = () => {
 
   const validatePassword = (password: string): string | undefined => {
     if (!password) return "비밀번호를 입력해주세요.";
-    if (password.length < 8) return "비밀번호는 8자 이상 입력해주세요.";
+    if (password.length < 1) return "비밀번호는 1자 이상 입력해주세요.";
     return undefined;
   };
 
@@ -50,7 +51,7 @@ export const useLoginForm = () => {
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-
+    setErrors({ formError: undefined });
     if (touched[field]) {
       const error = validateField(field, value);
       setErrors((prev) => ({
@@ -97,7 +98,7 @@ export const useLoginForm = () => {
       navigate("/");
     } catch (error) {
       console.error("로그인 실패:", error);
-      setErrors({ email: "이메일 또는 비밀번호가 올바르지 않습니다." });
+      setErrors({ failed: "이메일 또는 비밀번호가 올바르지 않습니다." });
     } finally {
       setIsLoading(false);
     }
@@ -111,6 +112,7 @@ export const useLoginForm = () => {
     errors,
     isLoading,
     isFormValid,
+    formError: errors.failed,
     handleInputChange,
     handleInputBlur,
     handleSubmit,

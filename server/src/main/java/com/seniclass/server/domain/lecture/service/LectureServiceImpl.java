@@ -31,6 +31,10 @@ import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -105,7 +109,12 @@ public class LectureServiceImpl implements LectureService {
         widgetSettingService.createDefaultWidgetSettings(savedLecture);
 
         String presignedImageURL = fileStorageService.getFileUrl(imageKey);
-        return LectureResponse.from(savedLecture, presignedImageURL);
+
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(savedLecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
+        return LectureResponse.of(savedLecture, presignedImageURL, uploadTimeResponseList);
     }
 
     @Override
@@ -114,7 +123,11 @@ public class LectureServiceImpl implements LectureService {
         Lecture lecture = getLectureEntity(lectureId);
         String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
 
-        return LectureResponse.from(lecture, presignedImageURL);
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(lecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
+        return LectureResponse.of(lecture, presignedImageURL, uploadTimeResponseList);
     }
 
     @Override
@@ -150,8 +163,12 @@ public class LectureServiceImpl implements LectureService {
                 request.description(),
                 imageKey);
 
+        List<UploadTime> uploadTimeList = uploadTimeService.getAllUploadTimesEntity(lecture);
+        List<UploadTimeResponse> uploadTimeResponseList =
+                uploadTimeList.stream().map(UploadTimeResponse::from).toList();
+
         String presignedImageURL = fileStorageService.getFileUrl(imageKey);
-        return LectureResponse.from(lecture, presignedImageURL);
+        return LectureResponse.of(lecture, presignedImageURL, uploadTimeResponseList);
     }
 
     public void deleteLecture(Long lectureId) {
@@ -256,6 +273,30 @@ public class LectureServiceImpl implements LectureService {
     }
 
     @Override
+    public LectureAverageInfoResponse getLectureAverageInfo(Long subCategoryId) {
+        SubCategory subCategory =
+                subCategoryRepository
+                        .findById(subCategoryId)
+                        .orElseThrow(
+                                () -> new CommonException(LectureErrorCode.SUB_CATEGORY_NOT_FOUND));
+
+        // 동일한 서브 카테고리를 갖는 강좌가 등록되어 있는지 확인
+        Long lectureCount = lectureRepository.countBySubCategoryId(subCategoryId);
+        if (lectureCount == 0) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        // 평균 수강료, 평균 최대 인원 수 조회
+        Integer averageFee =
+                (lectureRepository.averageFeeBySubCategoryId(subCategoryId).intValue() / 100) * 100;
+
+        Integer averageMaxStudent =
+                lectureRepository.averageMaxStudentBySubCategoryId(subCategoryId).intValue();
+
+        return LectureAverageInfoResponse.of(
+                subCategoryId, subCategory.getName(), averageMaxStudent, averageFee);
+    }
+
     @Transactional(readOnly = true)
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);
@@ -286,6 +327,7 @@ public class LectureServiceImpl implements LectureService {
                                                 video.getName(),
                                                 video.getDuration(),
                                                 video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
                                                 video.getStreamable(),
                                                 video.getPublicationDateTime()
                                                         .isBefore(LocalDateTime.now())))
@@ -304,6 +346,46 @@ public class LectureServiceImpl implements LectureService {
 
         return LectureCurriculumResponse.from(
                 lectureId, videoRepository.countByChapterLectureId(lectureId), chapterResponses);
+    }
+
+    public Page<LectureBannerResponse> getNearlyFullLectures(Pageable pageable) {
+        Pageable unsorted =
+                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.unsorted());
+        Page<Lecture> lectures = lectureRepository.findAllByCurrentDateAndMaxStudent(unsorted);
+
+        return lectures.map(
+                lecture -> {
+                    Long lectureId = lecture.getId();
+
+                    // 1. 이미지 presigned URL
+                    String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
+
+                    // 2. 강의 찜 개수
+                    Integer bookMarkCount = lectureBookmarkRepository.countByLectureId(lectureId);
+
+                    // 3. 최대 수강 인원, 현재 수강 인원
+                    Integer maxStudentCount = lecture.getMaxStudent();
+                    Integer enrolledStudentCount =
+                            lectureEnrollmentRepository.countByLectureId(lectureId);
+
+                    // 4. 강의 기간(개월 단위)
+                    LocalDate startDate = lecture.getStartDate();
+                    LocalDate endDate = lecture.getEndDate();
+                    Integer lectureDuration = (int) startDate.until(endDate).toTotalMonths() + 1;
+
+                    // 변환
+                    return LectureBannerResponse.of(
+                            lectureId,
+                            presignedImageURL,
+                            lecture.getName(),
+                            lecture.getCohort(),
+                            bookMarkCount,
+                            maxStudentCount,
+                            enrolledStudentCount,
+                            lecture.getSubCategory().getMainCategory(),
+                            lecture.getSubCategory(),
+                            lectureDuration);
+                });
     }
 
     private Lecture getLectureEntity(Long lectureId) {

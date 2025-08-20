@@ -1,6 +1,6 @@
 import CourseTabContent from "@/shared/components/course/CourseTabContent";
 import Button from "@/shared/components/Button";
-import CourseTab from "@/shared/components/course/CourseTab";
+import FilterTabBar from "@/shared/components/FilterTabBar";
 import { fakerKO as faker } from "@faker-js/faker";
 import { useNavigate } from "react-router";
 
@@ -9,7 +9,7 @@ const HomePage = () => {
   const instructorName = "하하하";
   const createCourseData = () => {
     return {
-      courseId: faker.number.int({ min: 1, max: 100 }),
+      courseId: 4,
       imageUrl:
         "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
       teacherName: faker.person.fullName(),
@@ -55,7 +55,7 @@ const HomePage = () => {
   ];
 
   const handleNewCourseClick = () => {
-    navigate("/instructor/course/create");
+    navigate("/course/create");
   };
 
   return (
@@ -69,7 +69,7 @@ const HomePage = () => {
             신규 강좌 등록하기
           </Button>
         </div>
-        <CourseTab tabItems={tabItems} />
+        <FilterTabBar tabItems={tabItems} />
       </div>
     </div>
   );

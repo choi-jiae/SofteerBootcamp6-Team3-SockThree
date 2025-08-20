@@ -3,6 +3,8 @@ package com.seniclass.server.domain.lecture.service;
 import com.seniclass.server.domain.lecture.dto.request.LectureCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.LectureUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface LectureService {
@@ -22,5 +24,9 @@ public interface LectureService {
 
     public LectureBannerResponse getLectureBanner(Long lectureId);
 
+    public LectureAverageInfoResponse getLectureAverageInfo(Long subCategoryId);
+
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId);
+
+    public Page<LectureBannerResponse> getNearlyFullLectures(Pageable pageable);
 }

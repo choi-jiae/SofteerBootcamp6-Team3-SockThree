@@ -1,4 +1,3 @@
-// src/shared/api/client/http.ts
 import { token } from "@/shared/api/core/token";
 import { ApiError } from "@/shared/api/core/error";
 import { withAutoRefresh } from "@/shared/api/core/refresh";

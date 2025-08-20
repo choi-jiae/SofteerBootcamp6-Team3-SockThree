@@ -36,12 +36,6 @@ export default tseslint.config([
           unnamedComponents: "arrow-function",
         },
       ],
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: ["../*", "./*", "*.ts", "**/*.ts", "*.tsx", "**/*.tsx"],
-        },
-      ],
       "react/jsx-curly-brace-presence": [
         "error",
         { props: "never", children: "never" },

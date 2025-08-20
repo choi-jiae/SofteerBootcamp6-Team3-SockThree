@@ -1,10 +1,10 @@
 // Date 객체 format과 관련한 함수
 export const formatDate = (
-  dateInput: Date | string | number,
+  dateInput: Date | string | number | undefined | null,
   delimiter: "-" | ".",
   fullYear = false
 ) => {
-  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const date = dateInput ? new Date(dateInput) : new Date();
 
   if (isNaN(date.getTime())) {
     throw new Error("Invalid date");
@@ -17,24 +17,41 @@ export const formatDate = (
   return [year, month, day].join(delimiter);
 };
 
-/**
- * 입력된 날짜가 마감일 이후인지 확인하는 함수
- * @param endDate - 마감일
- * @param date - 비교할 날짜 (기본값: 현재 날짜)
- * @returns {boolean} - date가 endDate 이후면 true, 아니면 false
- */
-export const isAfterEndDate = (
-  endDate: Date | string | number,
-  date?: Date | string | number
-): boolean => {
-  const endDateObj = endDate instanceof Date ? endDate : new Date(endDate);
+// dday 계산 함수
+export const calculateDDay = (
+  targetDate: Date | string | number | undefined
+) => {
+  const today = new Date();
+  const target = targetDate ? new Date(targetDate) : new Date();
 
-  let dateObj;
-  if (date === undefined) {
-    dateObj = new Date();
-  } else {
-    dateObj = date instanceof Date ? date : new Date(date);
+  if (isNaN(target.getTime())) {
+    throw new Error("Invalid target date");
   }
 
-  return dateObj.getTime() > endDateObj.getTime();
+  const diffTime = target.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  return diffDays;
+};
+
+// before 계산 함수
+export const isBeforeDay = (
+  targetDate: Date | string | number | undefined,
+  cmp?: Date | string | number
+): boolean => {
+  const target = targetDate ? new Date(targetDate) : new Date();
+  const compareTo = cmp ? new Date(cmp) : new Date();
+
+  return target.getTime() < compareTo.getTime();
+};
+
+// after 계산 함수
+export const isAfterDay = (
+  targetDate: Date | string | number | undefined,
+  cmp?: Date | string | number
+): boolean => {
+  const target = targetDate ? new Date(targetDate) : new Date();
+  const compareTo = cmp ? new Date(cmp) : new Date();
+
+  return target.getTime() > compareTo.getTime();
 };

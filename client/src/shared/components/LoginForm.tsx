@@ -6,6 +6,7 @@ import LoginInput from "@/shared/components/LoginInput";
 const LoginForm = () => {
   const {
     formData,
+    formError,
     errors,
     isLoading,
     isFormValid,
@@ -26,7 +27,6 @@ const LoginForm = () => {
         onChange={(value) => handleInputChange("email", value)}
         onBlur={() => handleInputBlur("email")}
       />
-
       <LoginInput
         type="password"
         id="password"
@@ -37,16 +37,7 @@ const LoginForm = () => {
         onChange={(value) => handleInputChange("password", value)}
         onBlur={() => handleInputBlur("password")}
       />
-
-      <div className="flex items-center justify-end">
-        <a
-          href="#"
-          className="typo-label-4 text-main-600 transition-colors hover:text-main-700 hover:underline"
-        >
-          비밀번호를 잊으셨나요?
-        </a>
-      </div>
-
+      <p className="typo-label-4 h-[16px] text-red-500">{formError ?? " "}</p>
       <Button
         type="submit"
         variant="outline"
