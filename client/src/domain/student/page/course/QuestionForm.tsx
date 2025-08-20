@@ -1,8 +1,10 @@
 import React from "react";
 import { useCreateQuestion } from "@/domain/student/api/qna.ts";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
 const QuestionForm = () => {
   const { mutate: onSubmit } = useCreateQuestion();
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
 
   const [title, setTitle] = React.useState("");
   const [content, setContent] = React.useState("");
@@ -17,7 +19,7 @@ const QuestionForm = () => {
 
     return onSubmit(
       {
-        lectureId: 1,
+        lectureId: lectureId ?? 0,
         ...body,
       },
       {
