@@ -148,7 +148,7 @@ public class WidgetServiceImpl implements WidgetService {
                                 qna ->
                                         new QnaWidgetResponse.QnaItem(
                                                 qna.getId(),
-                                                qna.getQuestion(),
+                                                qna.getQuestionTitle(),
                                                 qna.getAnswer(),
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
@@ -171,7 +171,7 @@ public class WidgetServiceImpl implements WidgetService {
                                 qna ->
                                         new QnaWidgetResponse.QnaItem(
                                                 qna.getId(),
-                                                qna.getQuestion(),
+                                                qna.getQuestionTitle(),
                                                 qna.getAnswer(),
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
