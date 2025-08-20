@@ -8,4 +8,9 @@ public record VideoStreamResponse(
                         description = "m3u8 링크",
                         example =
                                 "cdn.seniclass.com/lectures/{lecture_id}/chapters/{chapter_id}/video/{video_id}/hls/master.m3u8")
-                String streamUrl) {}
+                String streamUrl,
+        @Schema(
+                        requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+                        description = "썸네일 이미지 URL",
+                        example = "https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg")
+                String thumbnailUrl) {}

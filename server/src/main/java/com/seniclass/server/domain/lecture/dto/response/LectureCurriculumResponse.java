@@ -77,7 +77,13 @@ public record LectureCurriculumResponse(
                             requiredMode = Schema.RequiredMode.NOT_REQUIRED,
                             description = "강의가 공개되었는지 여부 ( 강좌 공개일자가 지나서 스트리밍이 가능한지 여부 )",
                             example = "false")
-                    Boolean isVideoOpened) {
+                    Boolean isVideoOpened,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+                            description = "썸네일 이미지 URL",
+                            example = "https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg")
+                    String thumbnailUrl) {
+
         public static VideoCurriculumResponse from(
                 Long videoId,
                 String videoName,
@@ -85,7 +91,8 @@ public record LectureCurriculumResponse(
                 LocalDate videoUpdateDate,
                 LocalDate videoPublicationDate,
                 Boolean streamable,
-                Boolean isVideoOpened) {
+                Boolean isVideoOpened,
+                String thumbnailUrl) {
             return new VideoCurriculumResponse(
                     videoId,
                     videoName,
@@ -93,7 +100,8 @@ public record LectureCurriculumResponse(
                     videoUpdateDate,
                     videoPublicationDate,
                     streamable,
-                    isVideoOpened);
+                    isVideoOpened,
+                    thumbnailUrl);
         }
     }
 

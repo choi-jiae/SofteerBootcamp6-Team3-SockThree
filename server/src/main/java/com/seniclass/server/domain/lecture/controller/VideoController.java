@@ -51,9 +51,12 @@ public class VideoController {
             @Parameter(description = "챕터 ID", example = "1") @PathVariable Long chapterId,
             @Parameter(description = "동영상 ID", example = "1") @PathVariable Long videoId,
             @Parameter(description = "HLS 스트리밍 경로") @RequestParam(required = false)
-                    String streamingPath) {
+                    String streamingPath,
+            @Parameter(description = "썸네일 S3 키") @RequestParam(required = true)
+                    String thumbnailKey) {
 
-        videoService.finalizeVideoUpload(lectureId, chapterId, videoId, streamingPath);
+        videoService.finalizeVideoUpload(
+                lectureId, chapterId, videoId, streamingPath, thumbnailKey);
         return ResponseEntity.noContent().build();
     }
 
