@@ -291,7 +291,7 @@ public class VideoServiceImpl implements VideoService {
                         + chapterId
                         + "/video/"
                         + videoId
-                        + "/*";
+                        + "/hls/*";
         Instant expiresAt = Instant.now().plus(120, ChronoUnit.SECONDS); // TTL 120초
 
         // 2) Private Key 파일 경로 & CloudFront 공개키 ID(콘솔에 보이는 Public Key Id)
