@@ -6,10 +6,15 @@ import com.seniclass.server.domain.student.dto.request.StudentUpdateRequest;
 import com.seniclass.server.domain.student.dto.response.StudentInfoResponse;
 import com.seniclass.server.domain.student.service.StudentService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Encoding;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Student", description = "학생 관리 API")
 @RestController
@@ -28,10 +33,26 @@ public class StudentController {
         return studentService.getCurrentStudentInfo();
     }
 
-    @Operation(summary = "내 정보 수정 (수강생)", description = "현재 로그인한 학생의 정보를 수정합니다.")
-    @PutMapping("/my-info")
+    @Operation(
+            summary = "내 정보 수정 (수강생)",
+            description = "현재 로그인한 학생의 정보를 수정합니다.",
+            requestBody =
+                    @RequestBody(
+                            content =
+                                    @Content(
+                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                                            encoding = {
+                                                @Encoding(
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
+                                                @Encoding(name = "file", contentType = "image/*")
+                                            })))
+    @PutMapping(value = "/my-info", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public StudentInfoResponse updateMyInfo(@Valid @RequestBody StudentUpdateRequest request) {
-        return studentService.updateCurrentStudentInfo(request);
+    public StudentInfoResponse updateMyInfo(
+            @Valid @RequestPart StudentUpdateRequest request,
+            @RequestPart(required = false) MultipartFile file) {
+        return studentService.updateCurrentStudentInfo(request, file);
     }
 }
