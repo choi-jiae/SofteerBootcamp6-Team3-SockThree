@@ -287,10 +287,9 @@ public class VideoServiceImpl implements VideoService {
         String resourcePattern =
                 "https://cdn.senicle.com/lectures/"
                         + lectureId
-                        + "/"
-                        + "chapters"
+                        + "/chapters/"
                         + chapterId
-                        + "videos"
+                        + "/video/"
                         + videoId
                         + "/*";
         Instant expiresAt = Instant.now().plus(120, ChronoUnit.SECONDS); // TTL 120초
@@ -309,6 +308,8 @@ public class VideoServiceImpl implements VideoService {
                             .keyPairId(keyPairId)
                             .expirationDate(expiresAt)
                             .build();
+
+            log.debug("Stream Requested URL : {}", resourcePattern);
 
             // 4) 쿠키 3종 생성
             return cfUtil.getCookiesForCustomPolicy(req);
