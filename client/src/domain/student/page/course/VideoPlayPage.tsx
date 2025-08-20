@@ -1,5 +1,5 @@
-import VideoPlayer from "@/shared/components/video/VideoPlayer";
-import VideoSidebar from "@/shared/components/video/VideoSideMenu";
+import VideoPlayer from "@/domain/student/component/video/VideoPlayer";
+import VideoSidebar from "@/domain/student/component/video/SideMenu/SideMenu";
 import { useState } from "react";
 const VideoPlayPage = () => {
   const [activeVideoId, setActiveVideoId] = useState<number>();
@@ -65,7 +65,7 @@ const VideoPlayPage = () => {
           {videoDescription}
         </p>
 
-        <VideoPlayer videoUrl="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+        <VideoPlayer/>
       </div>
       <VideoSidebar
         courseTitle="골프 함께 시작해요"

@@ -7,8 +7,23 @@ import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 
-import type { VideoListData } from "@/domain/student/types/video";
 
+export interface VideoData {
+  id: number;
+  videoTitle: string;
+  duration: number;
+  updatedDate: Date;
+  watchedTime?: number;
+  isCompleted?: boolean;
+}
+
+export interface VideoListData {
+  contentsId?: number;
+  contentsTitle?: string;
+  videos?: VideoData[];
+  completedVideos?: number;
+  totalVideos?: number;
+}
 interface VideoListProps {
   content: VideoListData;
   startIndex: number;

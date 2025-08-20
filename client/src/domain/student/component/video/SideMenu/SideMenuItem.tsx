@@ -1,21 +1,35 @@
 import { useState } from "react";
-import type { VideoListData } from "@/domain/student/types/video";
-import VideoSideMenuChapterHeader from "@/shared/components/video/VideoSideMenuChapterHeader";
-import VideoSideMenuVideoList from "@/shared/components/video/VideoSideMenuVideoList";
+import SideMenuChapterHeader from "@/domain/student/component/video/SideMenu/SideMenuChapterHeader";
+import SideMenuVideoList from "@/domain/student/component/video/SideMenu/SideMenuVideoList";
 
-interface VideoSideMenuItemProps {
+export interface VideoData {
+  id: number;
+  videoTitle: string;
+  duration: number;
+  updatedDate: Date;
+  watchedTime: number;
+  isCompleted: boolean;
+}
+
+export interface VideoListData {
+  contentsId?: number;
+  contentsTitle?: string;
+  videos?: VideoData[];
+  completedVideos?: number;
+  totalVideos?: number;
+}
+
+interface SideMenuItemProps {
   videoLists: VideoListData[];
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
+
   isMenuOpen: boolean;
 }
 
-const VideoSideMenuItem = ({
+const SideMenuItem = ({
   videoLists,
-  activeVideoId,
-  onSelectVideo,
+
   isMenuOpen,
-}: VideoSideMenuItemProps) => {
+}: SideMenuItemProps) => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
     videoLists.reduce(
       (acc, list) => {
@@ -40,7 +54,7 @@ const VideoSideMenuItem = ({
           return (
             <li key={id}>
               {/* 챕터 헤더 */}
-              <VideoSideMenuChapterHeader
+              <SideMenuChapterHeader
                 id={id}
                 title={list.contentsTitle}
                 isOpen={open}
@@ -50,10 +64,9 @@ const VideoSideMenuItem = ({
 
               {/* 비디오 목록 */}
               {open && list.videos && (
-                <VideoSideMenuVideoList
+                <SideMenuVideoList
                   videos={list.videos}
-                  activeVideoId={activeVideoId}
-                  onSelectVideo={onSelectVideo}
+                  chapterId={list.contentsId}
                   isMenuOpen={isMenuOpen}
                 />
               )}
@@ -65,4 +78,4 @@ const VideoSideMenuItem = ({
   );
 };
 
-export default VideoSideMenuItem;
+export default SideMenuItem;

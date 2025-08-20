@@ -6,11 +6,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 const videosApi = createApi("/videos");
 
 /* Video 관련 타입 정의 */
-type VideoProgressRequest = Components["schemas"]["VideoProgressRequest"];
-type Pageable = Components["schemas"]["Pageable"];
-type PageVideoProgressResponse =
+export type VideoProgressRequest = Components["schemas"]["VideoProgressRequest"];
+export type Pageable = Components["schemas"]["Pageable"];
+export type PageVideoProgressResponse =
   Components["schemas"]["PageVideoProgressResponse"];
-type VideoProgressResponse = Components["schemas"]["VideoProgressResponse"];
+export type VideoProgressResponse = Components["schemas"]["VideoProgressResponse"];
 
 // 내 비디오 진행 상황 목록 조회
 const getVideoProgress = (pageable: Pageable) =>
@@ -25,7 +25,7 @@ const getVideoProgressByVideoId = (videoId: number) =>
   videosApi.get<VideoProgressResponse>(`/progress/${videoId}/progress/my`);
 
 // 강의별 내 비디오 진행 상황 조회
-const getVideoProgressByLectureId = (lectureId: number, pageable: Pageable) =>
+export const getVideoProgressByLectureId = (lectureId: number, pageable: Pageable) =>
   videosApi.get<PageVideoProgressResponse>(`/progress/lectures/${lectureId}`, {
     pageable,
   });

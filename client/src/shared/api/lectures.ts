@@ -6,6 +6,7 @@ import type { Components } from "@/shared/types/openapi-type";
 const lectureApi = createApi("/lectures");
 
 /* Lecture 관련 타입 정의 */
+export type Pageable = Components["schemas"]["Pageable"];
 export type LectureResponse = Components["schemas"]["LectureResponse"];
 export type TeacherWidgetResponse =
   Components["schemas"]["TeacherWidgetResponse"];
@@ -24,6 +25,11 @@ export type LectureInfoWidgetResponse =
   Components["schemas"]["LectureInfoWidgetResponse"];
 
 export type QnaItem = Components["schemas"]["QnaItem"];
+
+export type LectureCurriculumResponse =
+  Components["schemas"]["LectureCurriculumResponse"];
+
+export type VideoStreamResponse = Components["schemas"]["VideoStreamResponse"];
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
@@ -61,6 +67,25 @@ const getQnaWidget = (lectureId: number) =>
 const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
 
+// 강좌의 커리큘럼
+const getLectureCurriculum = (lectureId: number) =>
+  lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
+
+// 동영상 스트리밍 요청
+const streamVideo = (lectureId: number, chapterId: number, videoId: number) =>
+  lectureApi.post<VideoStreamResponse, void>(
+    `/${lectureId}/chapters/${chapterId}/video/${videoId}/stream`
+  );
+
+// 동영상 스트리밍 쿠키 리프레시 요청
+const refreshVideoSignedCookie = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number
+) =>
+  lectureApi.post<void, void>(
+    `/${lectureId}/chapters/${chapterId}/video/${videoId}/refresh`
+  );
 // ========================
 //  * lectures API 훅 정의 *
 // ========================
@@ -134,5 +159,45 @@ export const useAssignmentWidget = (lectureId: number) => {
     queryKey: ["lecture", lectureId, "widget", "assignment"],
     queryFn: () => getAssignmentWidget(lectureId),
     enabled: !!lectureId,
+  });
+};
+
+// 강좌 커리큘럼 조회
+export const useLectureCurriculum = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "curriculum"],
+    queryFn: () => getLectureCurriculum(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+// 동영상 스트리밍 요청
+export const useStreamVideo = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number
+) => {
+return useQuery({
+  queryKey: ["streamVideo", lectureId, chapterId, videoId],
+  queryFn: () => streamVideo(lectureId, chapterId, videoId),
+  enabled: !!lectureId && !!chapterId && !!videoId,
+})
+};
+
+// 동영상 스트리밍 쿠키 리프레시 요청
+export const useRefreshVideoSignedCookie = (
+  lectureId: number,
+  chapterId: number,
+  videoId: number,
+  refreshTime: number = 60000, // 기본값 60초
+  enabled: boolean
+) => {
+  return useQuery({
+    queryKey: ["refreshVideoSignedCookie", lectureId, chapterId, videoId],
+    queryFn: () => refreshVideoSignedCookie(lectureId, chapterId, videoId),
+    enabled: !!lectureId && !!chapterId && !!videoId && enabled,
+    refetchInterval: refreshTime,
+    refetchIntervalInBackground: true,
+    staleTime: 0
   });
 };
