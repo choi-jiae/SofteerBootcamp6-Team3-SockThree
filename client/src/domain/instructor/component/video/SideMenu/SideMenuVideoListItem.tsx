@@ -19,7 +19,6 @@ const SideMenuVideoListItem = ({
   onSelectVideo,
   isMenuOpen,
 }: SideMenuVideoListItemProps) => {
-
   return (
     <li key={video.id}>
       {isMenuOpen && (
@@ -29,9 +28,7 @@ const SideMenuVideoListItem = ({
             isActive ? "bg-main-50 text-main-500" : "hover:bg-gray-50"
           }`}
         >
-          <span
-            className="h-2 w-2 rounded-full"
-          />
+          <span className="h-2 w-2 rounded-full" />
           <span className="flex-1 truncate">{video.videoTitle}</span>
           <span className="typo-label-4 text-gray-500">
             {formatSecondsToMMSS(video.duration)}

@@ -1,7 +1,6 @@
 import TriangleRightIcon from "@/assets/icons/default/triangle-right.svg?react";
 import ClockIcon from "@/assets/icons/default/clock.svg?react";
 import DeleteIcon from "@/assets/icons/default/delete.svg?react";
-import ProgressBar from "@/shared/components/ProgressBar";
 
 import { formatDate } from "@/shared/utils/dateUtils";
 import ProgressBar from "@/shared/components/ProgressBar";
