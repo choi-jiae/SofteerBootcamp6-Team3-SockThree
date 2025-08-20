@@ -6,9 +6,10 @@ import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import PersonIcon from "@/assets/icons/default/person.svg?react";
 import type { LectureBannerResponse } from "@/shared/api/lectures";
 import CircleButton from "@/shared/components/CircleButton";
-import { useState } from "react";
+
 import {
   useAddBookmark,
+  useCheckBookmark,
   useRemoveBookmark,
 } from "@/domain/student/api/bookmarks";
 
@@ -43,36 +44,19 @@ const BannerTopContainer = ({
   subCategoryName,
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
-  const [favorite, setFavorite] = useState(false);
-  const removeBookmark = useRemoveBookmark();
+
+  const checkBookmark = useCheckBookmark(lectureId ?? 0);
+  const removeBookmark = useRemoveBookmark(lectureId ?? 0);
   const addBookmark = useAddBookmark(lectureId ?? 0);
+
   const handleFavorite = (lectureId: number) => {
-    const newFavorite = !favorite;
-    setFavorite(newFavorite);
-    if (!newFavorite) {
-      removeBookmark.mutate(
-        {
-          lectureId,
-        },
-        {
-          onError: (error) => {
-            console.error("북마크 제거 실패:", error);
-            setFavorite(true);
-          },
-        }
-      );
+
+    if (checkBookmark.data?.isBookmarked) {
+      removeBookmark.mutate();
     } else {
-      addBookmark.mutate(
-        {
-          lectureId,
-        },
-        {
-          onError: (error) => {
-            console.error("북마크 추가 실패:", error);
-            setFavorite(false);
-          },
-        }
-      );
+      addBookmark.mutate({
+        lectureId,
+      });
     }
   };
 
@@ -83,7 +67,7 @@ const BannerTopContainer = ({
           variant="ghost"
           onClick={() => handleFavorite(lectureId ?? 0)}
           icon={
-            favorite ? (
+            checkBookmark.data?.isBookmarked ? (
               <HeartIcon className="w-[1.75rem] text-main-500" />
             ) : (
               <HeartIcon className="w-[1.75rem] text-white/50" />

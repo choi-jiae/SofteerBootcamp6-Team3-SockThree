@@ -7,7 +7,7 @@ import {
   useQueryClient,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import { getLecture } from "@/shared/api/lectures";
+import { getLecture, type LectureBannerResponse } from "@/shared/api/lectures";
 
 /* Endpoint 정의 */
 const bookmarksApi = createApi("/bookmarks");
@@ -36,9 +36,6 @@ const checkBookmark = (lectureId: number) =>
   bookmarksApi.get<{ [key: string]: boolean }>(`/check/${lectureId}`);
 
 // 북마크 삭제
-const removeBookmarkByBookmarkId = (bookmarkId: number) =>
-  bookmarksApi.del<void>(`/${bookmarkId}`);
-
 const removeBookmarkByLectureId = (lectureId: number) =>
   bookmarksApi.del<void>(`/lecture/${lectureId}`);
 
@@ -95,12 +92,69 @@ export const useAddBookmark = (lectureId: number) => {
 
   return useMutation({
     mutationFn: addBookmark,
+    onMutate: async () => {
+      await queryClient.cancelQueries({
+        queryKey: ["bookmark-check", lectureId],
+      });
+      await queryClient.cancelQueries({
+        queryKey: ["lecture", lectureId, "banner"],
+      });
+
+      const previousCheckData = queryClient.getQueryData<{
+        [key: string]: boolean;
+      }>(["bookmark-check", lectureId]);
+
+      const previousBannerData =
+        queryClient.getQueryData<LectureBookmarkResponse>([
+          "lecture",
+          lectureId,
+          "banner",
+        ]);
+
+      // 북마크 여부 확인 데이터 업데이트
+      queryClient.setQueryData<{ [key: string]: boolean }>(
+        ["bookmark-check", lectureId],
+        (oldData) => {
+          if (!oldData) return oldData;
+          return { ...oldData, isBookmarked: true };
+        }
+      );
+
+      // 강의 배너 데이터 업데이트
+      queryClient.setQueryData<LectureBannerResponse>(
+        ["lecture", lectureId, "banner"],
+        (oldData) => {
+          if (!oldData) return oldData;
+          return { ...oldData, bookMarkCount: oldData.bookMarkCount + 1 };
+        }
+      );
+
+      return {
+        previousCheckData,
+        previousBannerData,
+      };
+    },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      await queryClient.invalidateQueries({ queryKey: ["bookmark-check"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["bookmark-check", lectureId],
+      });
       await queryClient.invalidateQueries({
         queryKey: ["lecture", lectureId, "banner"],
       });
+    },
+    onError: (_, _variables, context) => {
+      if (context) {
+        const { previousCheckData, previousBannerData } = context;
+
+        queryClient.setQueryData<{ [key: string]: boolean }>(
+          ["bookmark-check", lectureId],
+          previousCheckData
+        );
+        queryClient.setQueryData<LectureBookmarkResponse>(
+          ["lecture", lectureId, "banner"],
+          previousBannerData
+        );
+      }
     },
   });
 };
@@ -115,37 +169,95 @@ export const useCheckBookmark = (lectureId: number) => {
 };
 
 // 북마크 삭제
-/**
- * 사용법
- * useRemoveBookmark()({ bookmarkId: 1 });
- * useRemoveBookmark()({ lectureId: 1 });
- * bookmarkId 또는 lectureId 중 하나는 필수입니다. 명시적으로 작성해주세요
- */
-export const useRemoveBookmark = () => {
+export const useRemoveBookmark = (lectureId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      bookmarkId,
-      lectureId,
-    }: {
-      bookmarkId?: number;
-      lectureId?: number;
-    }) => {
-      if (bookmarkId) {
-        return removeBookmarkByBookmarkId(bookmarkId);
-      } else if (lectureId) {
-        return removeBookmarkByLectureId(lectureId);
-      } else {
-        throw new Error("bookmarkId 또는 lectureId 중 하나는 필수입니다.");
-      }
+    mutationFn: () => removeBookmarkByLectureId(lectureId),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["bookmarks"] });
+      await queryClient.cancelQueries({
+        queryKey: ["bookmark-check", lectureId],
+      });
+      await queryClient.cancelQueries({
+        queryKey: ["lecture", lectureId, "banner"],
+      });
+
+      const previousBookmarksData = queryClient.getQueryData(["bookmarks"]);
+
+      const previousCheckData = queryClient.getQueryData<{
+        [key: string]: boolean;
+      }>(["bookmark-check", lectureId]);
+
+      const previousBannerData =
+        queryClient.getQueryData<LectureBannerResponse>([
+          "lecture",
+          lectureId,
+          "banner",
+        ]);
+
+      // 무한 스크롤 데이터 구조
+      queryClient.setQueryData(["bookmarks"], (oldData: any) => {
+        if (!oldData?.pages) return oldData;
+
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page: any) => ({
+            ...page,
+            content:
+              page.content?.filter(
+                (bookmark: any) => bookmark.lectureId !== lectureId
+              ) || [],
+            totalElements: Math.max(0, (page.totalElements || 1) - 1),
+          })),
+        };
+      });
+
+      queryClient.setQueryData<{ [key: string]: boolean }>(
+        ["bookmark-check", lectureId],
+        (oldData) => {
+          if (!oldData) return oldData;
+          return { ...oldData, isBookmarked: false };
+        }
+      );
+
+      queryClient.setQueryData<LectureBannerResponse>(
+        ["lecture", lectureId, "banner"],
+        (oldData) => {
+          if (!oldData) return oldData;
+          return { ...oldData, bookMarkCount: oldData.bookMarkCount - 1 };
+        }
+      );
+
+      return {
+        previousBookmarksData,
+        previousCheckData,
+        previousBannerData,
+      };
     },
-    onSuccess: async (_data, variables) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      if (variables.lectureId) {
-        await queryClient.invalidateQueries({
-          queryKey: ["lecture", variables.lectureId, "banner"],
-        });
+      await queryClient.invalidateQueries({
+        queryKey: ["bookmark-check", lectureId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["lecture", lectureId, "banner"],
+      });
+    },
+    onError: (_, _variables, context) => {
+      if (context) {
+        const { previousBookmarksData, previousCheckData, previousBannerData } =
+          context;
+
+        queryClient.setQueryData(["bookmarks"], previousBookmarksData);
+        queryClient.setQueryData<{ [key: string]: boolean }>(
+          ["bookmark-check", lectureId],
+          previousCheckData
+        );
+        queryClient.setQueryData<LectureBannerResponse>(
+          ["lecture", lectureId, "banner"],
+          previousBannerData
+        );
       }
     },
   });
