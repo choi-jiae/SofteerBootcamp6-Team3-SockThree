@@ -90,7 +90,7 @@ export const useInfiniteBookmarks = (size = 6) => {
 };
 
 // 북마크 추가
-export const useAddBookmark = () => {
+export const useAddBookmark = (lectureId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -98,6 +98,9 @@ export const useAddBookmark = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
       await queryClient.invalidateQueries({ queryKey: ["bookmark-check"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["lecture", lectureId, "banner"],
+      });
     },
   });
 };
@@ -137,8 +140,13 @@ export const useRemoveBookmark = () => {
         throw new Error("bookmarkId 또는 lectureId 중 하나는 필수입니다.");
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+      if (variables.lectureId) {
+        await queryClient.invalidateQueries({
+          queryKey: ["lecture", variables.lectureId, "banner"],
+        });
+      }
     },
   });
 };

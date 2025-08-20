@@ -5,6 +5,12 @@ import RoundTooltip from "@/shared/components/RoundTooltip";
 import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import PersonIcon from "@/assets/icons/default/person.svg?react";
 import type { LectureBannerResponse } from "@/shared/api/lectures";
+import CircleButton from "@/shared/components/CircleButton";
+import { useState } from "react";
+import {
+  useAddBookmark,
+  useRemoveBookmark,
+} from "@/domain/student/api/bookmarks";
 
 interface CourseInfoCardProps {
   bannerInfo?: LectureBannerResponse;
@@ -31,15 +37,59 @@ const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
 };
 
 const BannerTopContainer = ({
+  lectureId,
   bookMarkCount,
   mainCategoryName,
   subCategoryName,
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
+  const [favorite, setFavorite] = useState(false);
+  const removeBookmark = useRemoveBookmark();
+  const addBookmark = useAddBookmark(lectureId ?? 0);
+  const handleFavorite = (lectureId: number) => {
+    const newFavorite = !favorite;
+    setFavorite(newFavorite);
+    if (!newFavorite) {
+      removeBookmark.mutate(
+        {
+          lectureId,
+        },
+        {
+          onError: (error) => {
+            console.error("북마크 제거 실패:", error);
+            setFavorite(true);
+          },
+        }
+      );
+    } else {
+      addBookmark.mutate(
+        {
+          lectureId,
+        },
+        {
+          onError: (error) => {
+            console.error("북마크 추가 실패:", error);
+            setFavorite(false);
+          },
+        }
+      );
+    }
+  };
+
   return (
     <div className="flex w-full justify-between">
       <div className="flex flex-row items-center gap-[0.6rem]">
-        <HeartIcon className="w-[1.75rem] text-main-500" />
+        <CircleButton
+          variant="ghost"
+          onClick={() => handleFavorite(lectureId ?? 0)}
+          icon={
+            favorite ? (
+              <HeartIcon className="w-[1.75rem] text-main-500" />
+            ) : (
+              <HeartIcon className="w-[1.75rem] text-white/50" />
+            )
+          }
+        />
         <span className="typo-label-1 text-main-500">{bookMarkCount}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">

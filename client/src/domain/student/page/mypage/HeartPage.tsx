@@ -5,7 +5,7 @@ import type { CourseWithDetail } from "@/shared/types/courseCard";
 import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 import { useInfiniteBookmarks } from "@/domain/student/api/bookmarks";
 import type { LectureResponse } from "@/shared/api/lectures";
-import { isAfterEndDate } from "@/shared/utils/dateUtils";
+import { isAfterDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 
@@ -104,7 +104,7 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
     teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
     title: lecture.name,
     days: ["수", "목"], // @TODO: api 수정 시 서버 값으로 변경
-    isEnded: isAfterEndDate(lecture.startDate),
+    isEnded: isAfterDay(lecture.startDate),
     isHearted: true,
     rating: 4.5, // @TODO: api 수정 시 서버 값으로 변경
     reviews: 120, // @TODO: api 수정 시 서버 값으로 변경
