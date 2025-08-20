@@ -1107,26 +1107,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/lectures/nearly-full": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * [Page] 마감 임박 강좌 (학생)
-         * @description 마감 임박한 강좌들을 조회합니다.
-         */
-        get: operations["getNearlyFullLectures"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/lectures/average-info": {
         parameters: {
             query?: never;
@@ -3326,24 +3306,6 @@ export interface components {
              */
             lectureDuration: number;
         };
-        PageLectureBannerResponse: {
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            /** Format: int32 */
-            size?: number;
-            content?: components["schemas"]["LectureBannerResponse"][];
-            /** Format: int32 */
-            number?: number;
-            sort?: components["schemas"]["SortObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
-            pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
-            empty?: boolean;
-        };
         /** @description 강의 평균 정보 응답 */
         LectureAverageInfoResponse: {
             /**
@@ -5175,28 +5137,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LectureBannerResponse"];
-                };
-            };
-        };
-    };
-    getNearlyFullLectures: {
-        parameters: {
-            query: {
-                pageable: components["schemas"]["Pageable"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageLectureBannerResponse"];
                 };
             };
         };

@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Lecture Bookmark", description = "학생 강의 북마크 관리 API")
@@ -45,19 +46,20 @@ public class LectureBookmarkController {
 
     @Operation(summary = "강의 북마크 삭제 (수강생)", description = "북마크를 삭제합니다.")
     @DeleteMapping("/{bookmarkId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void removeBookmark(@Parameter(description = "북마크 ID") @PathVariable Long bookmarkId) {
+    public ResponseEntity<Void> removeBookmark(
+            @Parameter(description = "북마크 ID") @PathVariable Long bookmarkId) {
         lectureBookmarkService.removeBookmark(bookmarkId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강의로 북마크 삭제 (수강생)", description = "강의 ID로 북마크를 삭제합니다.")
     @DeleteMapping("/lecture/{lectureId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void removeBookmarkByLecture(
+    public ResponseEntity<Void> removeBookmarkByLecture(
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         lectureBookmarkService.removeBookmarkByLectureId(lectureId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강의 북마크 여부 확인 (수강생)", description = "특정 강의가 북마크되어 있는지 확인합니다.")

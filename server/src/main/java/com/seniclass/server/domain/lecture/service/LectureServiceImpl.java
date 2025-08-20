@@ -4,9 +4,7 @@ import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.category.domain.SubCategory;
 import com.seniclass.server.domain.category.repository.SubCategoryRepository;
-import com.seniclass.server.domain.lecture.domain.Assignment;
-import com.seniclass.server.domain.lecture.domain.Lecture;
-import com.seniclass.server.domain.lecture.domain.UploadTime;
+import com.seniclass.server.domain.lecture.domain.*;
 import com.seniclass.server.domain.lecture.dto.request.LectureCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.LectureUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.*;
@@ -29,8 +27,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -297,7 +301,7 @@ public class LectureServiceImpl implements LectureService {
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);
 
-        // 1. 유저가 수강중인 강의인지 혹은 강좌의 강사인지 확인
+        // 1) 권한 체크 (원래 로직 유지)
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
         if (currentUserRole == UserRole.STUDENT) {
             lectureEnrollmentRepository
@@ -313,35 +317,99 @@ public class LectureServiceImpl implements LectureService {
             }
         }
 
-        // 2. 강의의 모든 챕터와 비디오 정보 조회
-        List<LectureCurriculumResponse.VideoCurriculumResponse> videoResponses =
-                videoRepository.findAllByChapterLectureId(lectureId).stream()
-                        .map(
-                                video ->
-                                        LectureCurriculumResponse.VideoCurriculumResponse.from(
-                                                video.getId(),
-                                                video.getName(),
-                                                video.getDuration(),
-                                                video.getCreatedDt().toLocalDate(),
-                                                video.getPublicationDateTime().toLocalDate(),
-                                                video.getStreamable(),
-                                                video.getPublicationDateTime()
-                                                        .isBefore(LocalDateTime.now())))
-                        .toList();
+        // 2) 챕터/비디오 한 번에 로드
+        List<Chapter> chapters = chapterRepository.findAllByLectureId(lectureId);
 
+        List<Video> videos = videoRepository.findAllWithChapterByLectureId(lectureId);
+
+        // 3) chapterId -> List<Video> 로 그룹핑
+        Map<Long, List<Video>> videosByChapterId =
+                videos.stream().collect(Collectors.groupingBy(v -> v.getChapter().getId()));
+
+        // 4) 챕터별로 해당 비디오만 DTO 변환
         List<LectureCurriculumResponse.ChapterCurriculumResponse> chapterResponses =
-                chapterRepository.findAllByLectureId(lectureId).stream()
+                chapters.stream()
                         .map(
-                                chapter ->
-                                        LectureCurriculumResponse.ChapterCurriculumResponse.from(
-                                                chapter.getId(),
-                                                chapter.getName(),
-                                                videoRepository.countByChapterId(chapter.getId()),
-                                                videoResponses))
+                                ch -> {
+                                    List<Video> chapterVideos =
+                                            videosByChapterId.getOrDefault(ch.getId(), List.of());
+                                    List<LectureCurriculumResponse.VideoCurriculumResponse>
+                                            videoDtos =
+                                                    chapterVideos.stream()
+                                                            .map(
+                                                                    video ->
+                                                                            LectureCurriculumResponse
+                                                                                    .VideoCurriculumResponse
+                                                                                    .from(
+                                                                                            video
+                                                                                                    .getId(),
+                                                                                            video
+                                                                                                    .getName(),
+                                                                                            video
+                                                                                                    .getDuration(),
+                                                                                            video.getCreatedDt()
+                                                                                                    .toLocalDate(),
+                                                                                            video.getPublicationDateTime()
+                                                                                                    .toLocalDate(),
+                                                                                            video
+                                                                                                    .getStreamable(),
+                                                                                            video.getPublicationDateTime()
+                                                                                                    .isBefore(
+                                                                                                            LocalDateTime
+                                                                                                                    .now())))
+                                                            .toList();
+
+                                    return LectureCurriculumResponse.ChapterCurriculumResponse.from(
+                                            ch.getId(),
+                                            ch.getName(),
+                                            chapterVideos.size(), // count 쿼리 N+1 피하기
+                                            videoDtos);
+                                })
                         .toList();
 
-        return LectureCurriculumResponse.from(
-                lectureId, videoRepository.countByChapterLectureId(lectureId), chapterResponses);
+        long totalVideoCount = videos.size();
+
+        return LectureCurriculumResponse.from(lectureId, totalVideoCount, chapterResponses);
+    }
+
+    public Page<LectureBannerResponse> getNearlyFullLectures(Pageable pageable) {
+        Pageable unsorted =
+                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.unsorted());
+        Page<Lecture> lectures = lectureRepository.findAllByCurrentDateAndMaxStudent(unsorted);
+
+        return lectures.map(
+                lecture -> {
+                    Long lectureId = lecture.getId();
+
+                    // 1. 이미지 presigned URL
+                    String presignedImageURL = fileStorageService.getFileUrl(lecture.getImageKey());
+
+                    // 2. 강의 찜 개수
+                    Integer bookMarkCount = lectureBookmarkRepository.countByLectureId(lectureId);
+
+                    // 3. 최대 수강 인원, 현재 수강 인원
+                    Integer maxStudentCount = lecture.getMaxStudent();
+                    Integer enrolledStudentCount =
+                            lectureEnrollmentRepository.countByLectureId(lectureId);
+
+                    // 4. 강의 기간(개월 단위)
+                    LocalDate startDate = lecture.getStartDate();
+                    LocalDate endDate = lecture.getEndDate();
+                    Integer lectureDuration = (int) startDate.until(endDate).toTotalMonths() + 1;
+
+                    // 변환
+                    return LectureBannerResponse.of(
+                            lectureId,
+                            presignedImageURL,
+                            lecture.getName(),
+                            lecture.getCohort(),
+                            bookMarkCount,
+                            maxStudentCount,
+                            enrolledStudentCount,
+                            lecture.getSubCategory().getMainCategory(),
+                            lecture.getSubCategory(),
+                            lectureDuration);
+                });
     }
 
     private Lecture getLectureEntity(Long lectureId) {

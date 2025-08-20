@@ -1,8 +1,9 @@
 import Button from "@/shared/components/Button";
-import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import GradationChip from "@/shared/components/GradationChip";
 import type { ReviewWidgetResponse } from "@/shared/api/lectures";
 import { ratioToPercent } from "@/shared/utils/numberUtils";
+import StarRate from "@/shared/components/StarRate";
+import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 
 interface ReviewWidgetsProps extends ReviewWidgetResponse {
   size: "small" | "large";
@@ -210,7 +211,7 @@ const ReviewCard = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-[0.375rem]">
           <span className="typo-label-3 text-gray-900">{author}</span>
-          <StarRating value={rating} />
+          <StarRate value={rating} />
           <span className="typo-label-4 text-gray-500">
             {rating.toFixed(1)}
           </span>
@@ -230,40 +231,5 @@ const ReviewCard = ({
         {text}
       </p>
     </div>
-  );
-};
-
-const StarRating = ({ value }: { value: number }) => {
-  // 안전 범위 보정
-  const v = Math.max(0, Math.min(5, value ?? 0));
-
-  return (
-    <span
-      className="inline-flex items-center gap-[2px]"
-      aria-label={`별점 ${v}점 (5점 만점)`}
-    >
-      {Array.from({ length: 5 }).map((_, i) => {
-        // 현재 칸의 채움 비율(0~100)
-        const fill = Math.max(0, Math.min(100, (v - i) * 100));
-        // 1칸을 넘어가면 100, 음수면 0으로 자동 보정
-        const pct = fill >= 100 ? 100 : fill <= 0 ? 0 : fill;
-
-        return (
-          <span
-            key={i}
-            className="relative inline-block h-[0.875rem] w-[0.875rem]"
-            aria-hidden="true"
-          >
-            <StarIcon className="absolute inset-0 h-[0.875rem] w-[0.875rem] text-amber-400 opacity-30" />
-            <span
-              className="absolute inset-0 overflow-hidden"
-              style={{ width: `${pct}` }}
-            >
-              <StarIcon className="h-[0.875rem] w-[0.875rem] text-amber-400" />
-            </span>
-          </span>
-        );
-      })}
-    </span>
   );
 };

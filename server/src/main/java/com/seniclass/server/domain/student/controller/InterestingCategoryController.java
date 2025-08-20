@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Interest Category", description = "학생 관심 카테고리 관리 API")
@@ -40,19 +41,17 @@ public class InterestingCategoryController {
 
     @Operation(summary = "관심 카테고리 삭제 (수강생)", description = "관심 카테고리를 삭제합니다.")
     @DeleteMapping("/{interestingCategoryId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void removeInterestingCategory(
+    public ResponseEntity<Void> removeInterestingCategory(
             @Parameter(description = "관심 카테고리 ID") @PathVariable Long interestingCategoryId) {
         interestingCategoryService.removeInterestingCategory(interestingCategoryId);
+        return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "서브 카테고리로 관심 카테고리 삭제 (수강생)", description = "서브 카테고리 ID로 관심 카테고리를 삭제합니다.")
-    @DeleteMapping("/subcategory/{subCategoryId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void removeInterestingCategoryBySubCategory(
+    public ResponseEntity<Void> removeInterestingCategoryBySubCategory(
             @Parameter(description = "서브 카테고리 ID") @PathVariable Long subCategoryId) {
         interestingCategoryService.removeInterestingCategoryBySubCategoryId(subCategoryId);
+        return ResponseEntity.noContent().build();
     }
 }

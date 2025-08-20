@@ -54,14 +54,14 @@ public class VideoController {
                     String streamingPath) {
 
         videoService.finalizeVideoUpload(lectureId, chapterId, videoId, streamingPath);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(
-            summary = "동영상 스트리밍 요청 (학생)",
-            description = "학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
+            summary = "동영상 스트리밍 요청 (강사, 학생)",
+            description = "동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
     @PostMapping("/{videoId}/stream")
-    @RequireAuth(roles = {UserRole.STUDENT})
+    @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     public VideoStreamResponse streamVideo(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "강의 ID", example = "1") @PathVariable Long lectureId,
@@ -88,6 +88,6 @@ public class VideoController {
 
         videoService.refreshVideoSignedCookie(lectureId, chapterId, videoId, request, response);
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

@@ -49,7 +49,7 @@ services:
     networks:
       - app-network
     volumes:
-      - /opt/senicle/secrets/private.pem:/run/secrets/private.pem:ro
+      - /opt/senicle/secrets/private.pem:/run/secrets/cf_private_key.pem:ro
 
   redis:
     image: redis:7.2-alpine

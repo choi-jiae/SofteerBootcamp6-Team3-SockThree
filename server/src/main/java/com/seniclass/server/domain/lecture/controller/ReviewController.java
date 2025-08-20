@@ -56,7 +56,7 @@ public class ReviewController {
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "삭제할 리뷰가 속한 강의 ID") @PathVariable Long lectureId) {
         reviewService.deleteReview(userId, lectureId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "리뷰 단일 조회 (강사, 수강생)", description = "리뷰 ID로 특정 리뷰의 상세 정보를 조회합니다.")

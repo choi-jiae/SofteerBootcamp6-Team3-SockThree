@@ -6,7 +6,7 @@ import useModal from "@/shared/hook/useModal";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useLectureCurriculum } from "@/shared/api/lectures";
-
+        
 const VideoUploadPage = () => {
   const { modalRef, openModal, closeModal } = useModal();
   const params = useParams();
@@ -69,6 +69,7 @@ const VideoUploadPage = () => {
     </>
   );
 };
+
 export interface ChapterResponse {
   chapterId: number;
   chapterName: string;

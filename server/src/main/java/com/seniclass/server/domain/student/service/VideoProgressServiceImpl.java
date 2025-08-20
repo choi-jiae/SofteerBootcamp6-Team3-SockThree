@@ -13,6 +13,8 @@ import com.seniclass.server.domain.student.exception.errorcode.VideoProgressErro
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.domain.student.repository.VideoProgressRepository;
 import com.seniclass.server.global.exception.CommonException;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -112,15 +114,13 @@ public class VideoProgressServiceImpl implements VideoProgressService {
 
     /** 현재 학생의 특정 강의 비디오 진행 상황 조회 */
     @Override
-    public Page<VideoProgressResponse> getCurrentStudentProgressByLecture(
-            Long lectureId, Pageable pageable) {
+    public List<VideoProgressResponse> getCurrentStudentProgressByLecture(Long lectureId) {
         Long studentId = AuthContext.getCurrentUserId();
 
-        Page<VideoProgress> progresses =
-                videoProgressRepository.findByStudentIdAndLectureIdOrderByUpdatedDtDesc(
-                        studentId, lectureId, pageable);
+        List<VideoProgress> progresses =
+                videoProgressRepository.findByStudentIdAndLectureId(studentId, lectureId);
 
-        return progresses.map(VideoProgressResponse::from);
+        return progresses.stream().map(VideoProgressResponse::from).collect(Collectors.toList());
     }
 
     /** 특정 비디오의 진행 상황 조회 */

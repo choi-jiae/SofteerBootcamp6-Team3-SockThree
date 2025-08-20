@@ -1,5 +1,6 @@
 package com.seniclass.server.domain.lecture.service;
 
+import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Chapter;
 import com.seniclass.server.domain.lecture.domain.Lecture;
@@ -12,10 +13,13 @@ import com.seniclass.server.domain.lecture.exception.errorcode.ChapterErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.ChapterRepository;
+import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
+import com.seniclass.server.domain.user.domain.User;
 import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
+import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.global.exception.CommonException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,6 +53,8 @@ public class VideoServiceImpl implements VideoService {
     private final UploadTimeService uploadTimeService;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final CloudFrontUtilities cfUtil = CloudFrontUtilities.create();
+    private final UserRepository userRepository;
+    private final LectureRepository lectureRepository;
 
     @Value("${aws.cloudfront.key-pair-id}")
     private String cloudFrontKeyPairId;
@@ -138,13 +144,27 @@ public class VideoServiceImpl implements VideoService {
             Long videoId,
             HttpServletResponse response) {
 
-        // 1. 유저가 해당 강의를 수강 중인지 확인
-        lectureEnrollmentRepository
-                .findByStudentIdAndLectureId(userId, lectureId)
-                .orElseThrow(
-                        () ->
-                                new CommonException(
-                                        LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(() -> new CommonException(UserErrorCode.USER_NOT_FOUND));
+
+        // 요청자 확인 및 권한 검증
+        if (user.getRole() == UserRole.TEACHER) {
+            Lecture lecture =
+                    lectureRepository
+                            .findById(lectureId)
+                            .orElseThrow(
+                                    () -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+        } else {
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(userId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        }
 
         // 2. Video 엔티티 조회
         Video video =
@@ -267,10 +287,9 @@ public class VideoServiceImpl implements VideoService {
         String resourcePattern =
                 "https://cdn.senicle.com/lectures/"
                         + lectureId
-                        + "/"
-                        + "chapters"
+                        + "/chapters/"
                         + chapterId
-                        + "videos"
+                        + "/video/"
                         + videoId
                         + "/*";
         Instant expiresAt = Instant.now().plus(120, ChronoUnit.SECONDS); // TTL 120초
@@ -290,6 +309,8 @@ public class VideoServiceImpl implements VideoService {
                             .expirationDate(expiresAt)
                             .build();
 
+            log.debug("Stream Requested URL : {}", resourcePattern);
+
             // 4) 쿠키 3종 생성
             return cfUtil.getCookiesForCustomPolicy(req);
         } catch (Exception e) {
@@ -305,7 +326,7 @@ public class VideoServiceImpl implements VideoService {
                 + value
                 + "; Domain=.senicle.com; Path=/; Max-Age="
                 + maxAge
-                + "; HttpOnly; Secure; SameSite=Lax";
+                + "; HttpOnly; Secure; SameSite=None";
     }
 
     private Map<String, String> readCookies(HttpServletRequest req) {
