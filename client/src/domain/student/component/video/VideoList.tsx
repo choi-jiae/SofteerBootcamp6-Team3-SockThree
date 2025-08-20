@@ -7,7 +7,6 @@ import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 
-
 export interface VideoData {
   id: number;
   videoTitle: string;

@@ -65,7 +65,7 @@ const VideoPlayPage = () => {
           {videoDescription}
         </p>
 
-        <VideoPlayer/>
+        <VideoPlayer />
       </div>
       <VideoSidebar
         courseTitle="골프 함께 시작해요"

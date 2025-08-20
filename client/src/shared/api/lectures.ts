@@ -177,11 +177,11 @@ export const useStreamVideo = (
   chapterId: number,
   videoId: number
 ) => {
-return useQuery({
-  queryKey: ["streamVideo", lectureId, chapterId, videoId],
-  queryFn: () => streamVideo(lectureId, chapterId, videoId),
-  enabled: !!lectureId && !!chapterId && !!videoId,
-})
+  return useQuery({
+    queryKey: ["streamVideo", lectureId, chapterId, videoId],
+    queryFn: () => streamVideo(lectureId, chapterId, videoId),
+    enabled: !!lectureId && !!chapterId && !!videoId,
+  });
 };
 
 // 동영상 스트리밍 쿠키 리프레시 요청
@@ -198,6 +198,6 @@ export const useRefreshVideoSignedCookie = (
     enabled: !!lectureId && !!chapterId && !!videoId && enabled,
     refetchInterval: refreshTime,
     refetchIntervalInBackground: true,
-    staleTime: 0
+    staleTime: 0,
   });
 };
