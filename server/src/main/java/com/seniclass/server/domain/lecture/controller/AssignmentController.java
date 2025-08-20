@@ -58,6 +58,6 @@ public class AssignmentController {
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "삭제할 과제 ID") @PathVariable Long assignmentId) {
         assignmentService.deleteAssignment(userId, assignmentId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

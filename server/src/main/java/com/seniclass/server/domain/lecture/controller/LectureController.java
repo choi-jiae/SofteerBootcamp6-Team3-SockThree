@@ -125,7 +125,7 @@ public class LectureController {
     public ResponseEntity<Void> deleteLecture(
             @Parameter(description = "삭제할 강의 ID") @PathVariable Long lectureId) {
         lectureService.deleteLecture(lectureId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강좌 상세 화면의 강좌 정보 사이드바 위젯 (학생)", description = "강좌의 강좌 정보 위젯 데이터를 받습니다.")
