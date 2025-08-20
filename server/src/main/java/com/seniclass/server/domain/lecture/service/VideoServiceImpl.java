@@ -325,7 +325,7 @@ public class VideoServiceImpl implements VideoService {
                 + value
                 + "; Domain=.senicle.com; Path=/; Max-Age="
                 + maxAge
-                + "; HttpOnly; Secure; SameSite=Lax";
+                + "; HttpOnly; Secure; SameSite=None";
     }
 
     private Map<String, String> readCookies(HttpServletRequest req) {
