@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotNull;
 public record LectureQnaRequest(
         @Schema(description = "강의 ID", example = "1") @NotNull(message = "강의 ID는 필수입니다")
                 Long lectureId,
+        @Schema(description = "질문 제목", example = "자바의 다형성 질문") @NotBlank(message = "질문 제목은 필수입니다")
+                String questionTitle,
         @Schema(description = "질문 내용", example = "자바의 다형성에 대해 자세히 설명해주세요.")
                 @NotBlank(message = "질문 내용은 필수입니다")
-                String question) {}
+                String questionContent) {}

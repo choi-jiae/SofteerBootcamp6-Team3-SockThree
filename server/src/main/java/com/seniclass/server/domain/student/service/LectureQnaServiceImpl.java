@@ -47,7 +47,9 @@ public class LectureQnaServiceImpl implements LectureQnaService {
                         .findById(request.lectureId())
                         .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
 
-        LectureQna qna = LectureQna.createLectureQna(student, lecture, request.question());
+        LectureQna qna =
+                LectureQna.createLectureQna(
+                        student, lecture, request.questionTitle(), request.questionContent());
         LectureQna saved = lectureQnaRepository.save(qna);
 
         log.info(
@@ -80,7 +82,7 @@ public class LectureQnaServiceImpl implements LectureQnaService {
         }
 
         // 질문 내용 업데이트
-        qna.updateQuestion(request.question());
+        qna.updateQuestion(request.questionTitle(), request.questionContent());
 
         log.info("Lecture question updated: qnaId={}, student={}", qnaId, studentId);
         return LectureQnaResponse.from(qna);
