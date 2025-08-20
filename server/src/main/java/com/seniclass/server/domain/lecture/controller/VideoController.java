@@ -54,7 +54,7 @@ public class VideoController {
                     String streamingPath) {
 
         videoService.finalizeVideoUpload(lectureId, chapterId, videoId, streamingPath);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(
@@ -88,6 +88,6 @@ public class VideoController {
 
         videoService.refreshVideoSignedCookie(lectureId, chapterId, videoId, request, response);
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
