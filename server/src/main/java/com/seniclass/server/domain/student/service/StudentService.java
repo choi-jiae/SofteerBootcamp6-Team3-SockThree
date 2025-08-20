@@ -5,6 +5,7 @@ import com.seniclass.server.domain.student.dto.response.StudentInfoResponse;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface StudentService {
     // 기본 CRUD
@@ -15,7 +16,7 @@ public interface StudentService {
     // 학생 본인 관련
     StudentInfoResponse getCurrentStudentInfo();
 
-    StudentInfoResponse updateCurrentStudentInfo(StudentUpdateRequest request);
+    StudentInfoResponse updateCurrentStudentInfo(StudentUpdateRequest request, MultipartFile file);
 
     // 관리 기능
     Page<StudentInfoResponse> getAllStudents(Pageable pageable);

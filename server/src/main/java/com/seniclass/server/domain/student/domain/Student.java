@@ -61,7 +61,7 @@ public class Student extends User {
                 .build();
     }
 
-    public void updateInfo(StudentUpdateRequest request) {
+    public void updateInfo(StudentUpdateRequest request, String imageKey) {
         if (request.name() != null) {
             this.name = request.name();
         }
@@ -70,6 +70,9 @@ public class Student extends User {
         }
         if (request.gender() != null) {
             this.gender = request.gender();
+        }
+        if (imageKey != null) {
+            this.imageKey = imageKey;
         }
     }
 }
