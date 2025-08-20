@@ -41,6 +41,7 @@ const HeartPage = () => {
   const renderCourseCards = (course: CourseWithDetail) => (
     <CourseDetailGridItem
       key={course.courseId}
+      courseId={course.courseId}
       imageUrl={course.imageUrl}
       teacherName={course.teacherName}
       title={course.title}

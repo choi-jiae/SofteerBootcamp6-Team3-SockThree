@@ -4,8 +4,13 @@ import { useState } from "react";
 import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import CircleButton from "@/shared/components/CircleButton";
 import YellowStartIcon from "@/assets/icons/default/yellow-star.svg?react";
+import {
+  useAddBookmark,
+  useRemoveBookmark,
+} from "@/domain/student/api/bookmarks";
 
 interface CourseDetailGridItemProps {
+  courseId: number;
   imageUrl?: string;
   teacherName?: string;
   title?: string;
@@ -20,6 +25,7 @@ interface CourseDetailGridItemProps {
 }
 
 const CourseDetailGridItem = ({
+  courseId,
   imageUrl = "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
   teacherName = "홍길동",
   title = "프론트엔드 개발자 양성 과정",
@@ -33,10 +39,24 @@ const CourseDetailGridItem = ({
   onClick = () => {},
 }: CourseDetailGridItemProps) => {
   const [favorite, setFavorite] = useState(isHearted);
+  const removeBookmark = useRemoveBookmark();
 
-  const toggleFavorite = () => {
-    setFavorite((prev) => !prev);
-    // 여기에 즐겨찾기 상태 변경 로직 추가 (예: API 호출)
+  const handleDeleteFavorite = (lectureId: number) => {
+    const newFavorite = !favorite;
+    setFavorite(newFavorite);
+    if (!newFavorite)  {
+      removeBookmark.mutate(
+        {
+          lectureId: lectureId,
+        },
+        {
+          onError: (error) => {
+            console.error("북마크 제거 실패:", error);
+            setFavorite(true);
+          },
+        }
+      );
+    }
   };
 
   return (
@@ -71,7 +91,7 @@ const CourseDetailGridItem = ({
           <div className="absolute top-[1.4375rem] right-[1.4375rem] z-10">
             <CircleButton
               variant="ghost"
-              onClick={toggleFavorite}
+              onClick={() => handleDeleteFavorite(courseId)}
               icon={
                 favorite ? (
                   <HeartIcon className="w-[2.375rem] text-main-500" /> // 채워진 하트 아이콘
