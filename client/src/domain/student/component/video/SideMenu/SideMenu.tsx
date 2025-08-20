@@ -46,11 +46,7 @@ interface SideMenuProps {
   onSelectVideo?: (videoId: number) => void;
 }
 
-const SideMenu = ({
-  activeVideoId,
-  isProgress = true,
-  onSelectVideo,
-}: SideMenuProps) => {
+const SideMenu = ({ isProgress = true }: SideMenuProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const { courseId } = useNumberParams(["courseId"]);
   const lectureId = courseId || 0;
@@ -106,12 +102,7 @@ const SideMenu = ({
       </div>
 
       {/* 챕터/비디오 목록 */}
-      <SideMenuItem
-        videoLists={chapters}
-
-
-        isMenuOpen={isOpen}
-      />
+      <SideMenuItem videoLists={chapters} isMenuOpen={isOpen} />
     </aside>
   );
 };

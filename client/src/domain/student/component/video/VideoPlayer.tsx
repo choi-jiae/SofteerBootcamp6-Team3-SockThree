@@ -14,16 +14,16 @@ const VideoPlayer = () => {
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
 
-  if (!lectureId || !chapterId || !videoId) {
-    return <div>Invalid video data</div>;
-  }
-
-  const streamVideo = useStreamVideo(lectureId, chapterId, videoId);
+  const streamVideo = useStreamVideo(
+    lectureId ?? 0,
+    chapterId ?? 0,
+    videoId ?? 0
+  );
 
   useRefreshVideoSignedCookie(
-    lectureId,
-    chapterId,
-    videoId,
+    lectureId ?? 0,
+    chapterId ?? 0,
+    videoId ?? 0,
     60000,
     false
     // streamVideo.isSuccess
