@@ -4,10 +4,7 @@ import { useState } from "react";
 import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import CircleButton from "@/shared/components/CircleButton";
 import YellowStartIcon from "@/assets/icons/default/yellow-star.svg?react";
-import {
-  useAddBookmark,
-  useRemoveBookmark,
-} from "@/domain/student/api/bookmarks";
+import { useRemoveBookmark } from "@/domain/student/api/bookmarks";
 
 interface CourseDetailGridItemProps {
   courseId: number;
@@ -44,7 +41,7 @@ const CourseDetailGridItem = ({
   const handleDeleteFavorite = (lectureId: number) => {
     const newFavorite = !favorite;
     setFavorite(newFavorite);
-    if (!newFavorite)  {
+    if (!newFavorite) {
       removeBookmark.mutate(
         {
           lectureId: lectureId,
