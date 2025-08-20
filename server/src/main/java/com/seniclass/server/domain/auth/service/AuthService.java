@@ -93,10 +93,7 @@ public class AuthService {
         setRefreshTokenCookie(response, newRefreshToken);
 
         log.info("Token refreshed for user: {}", user.getEmail());
-        return new TokenResponse(
-                newAccessToken,
-                "Bearer",
-                jwtTokenProvider.getAccessTokenValidityInMilliseconds() / 1000);
+        return new TokenResponse(newAccessToken, user.getRole());
     }
 
     @Transactional
