@@ -21,14 +21,15 @@ public record LectureQnaResponse(
                 String lectureName,
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
-                        description = "질문 내용",
-                        example = "자바의 다형성에 대해 자세히 설명해주세요.")
-                String question,
+                        description = "질문 제목",
+                        example = "자바의 다형성 질문")
+                String questionTitle,
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
-                        description = "답변 내용",
-                        example = "다형성은 하나의 객체가...")
-                String answer,
+                        description = "질문 내용",
+                        example = "자바의 다형성에 대해 자세히 설명해주세요.")
+                String questionContent,
+        @Schema(description = "답변 내용", example = "다형성은 하나의 객체가...") String answer,
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "답변 여부",
@@ -38,12 +39,9 @@ public record LectureQnaResponse(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "질문 생성일시",
                         example = "2023-12-01T10:00:00")
-                LocalDateTime questionCreatedAt,
-        @Schema(
-                        requiredMode = Schema.RequiredMode.REQUIRED,
-                        description = "마지막 수정일시",
-                        example = "2023-12-01T11:00:00")
-                LocalDateTime lastModifiedAt) {
+                LocalDateTime createdAt,
+        @Schema(description = "답변 생성일시", example = "2023-12-01T11:00:00")
+                LocalDateTime answeredAt) {
     public static LectureQnaResponse from(LectureQna qna) {
         return new LectureQnaResponse(
                 qna.getId(),
@@ -51,10 +49,11 @@ public record LectureQnaResponse(
                 qna.getStudent().getName(),
                 qna.getLecture().getId(),
                 qna.getLecture().getName(),
-                qna.getQuestion(),
+                qna.getQuestionTitle(),
+                qna.getQuestionContent(),
                 qna.getAnswer(),
                 qna.getAnswer() != null,
                 qna.getCreatedDt(),
-                qna.getUpdatedDt());
+                qna.getAnsweredAt());
     }
 }
