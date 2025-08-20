@@ -8,11 +8,14 @@ const refreshAccessToken = async () => {
   if (refreshingPromise) return;
 
   refreshingPromise = (async () => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    });
+    const res = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
 
     if (!res.ok) {
       throw new ApiError({
@@ -21,6 +24,7 @@ const refreshAccessToken = async () => {
       });
     }
     const data: { accessToken: string } = await res.json();
+    token.clear();
     token.set(data.accessToken);
     return data.accessToken;
   })().finally(() => {
