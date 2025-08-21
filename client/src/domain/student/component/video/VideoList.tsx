@@ -7,6 +7,8 @@ import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 
+
+
 export interface VideoData {
   id: number;
   videoTitle: string;
@@ -31,7 +33,9 @@ interface VideoListProps {
 const VideoList = ({ content, startIndex }: VideoListProps) => {
   const [isListOpen, setIsListOpen] = useState(true);
 
+
   const navigate = useNavigate();
+
 
   const {
     contentsId = 1,
@@ -97,5 +101,6 @@ const VideoList = ({ content, startIndex }: VideoListProps) => {
     </div>
   );
 };
+
 
 export default VideoList;
