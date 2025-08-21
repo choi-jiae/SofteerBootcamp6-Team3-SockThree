@@ -28,7 +28,7 @@ const CourseCardGrid = <T,>({
   }
 
   return (
-    <div className={"grid grid-cols-3 gap-[2.125rem]"}>
+    <div className="grid grid-cols-3 gap-[2.125rem]">
       {data.map((item) => {
         return renderCard(item);
       })}
