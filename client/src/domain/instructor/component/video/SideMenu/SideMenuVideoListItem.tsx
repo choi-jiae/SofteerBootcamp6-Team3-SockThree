@@ -33,7 +33,7 @@ const SideMenuVideoListItem = ({
       {isMenuOpen && (
         <button
           onClick={() => handleSelectVideo(video.id)}
-          className={`typo-label-1 flex w-full cursor-pointer items-center gap-3 bg-white p-5 text-left text-black disabled:opacity-30 disabled:cursor-default ${
+          className={`typo-label-1 flex w-full cursor-pointer items-center gap-3 bg-white p-5 text-left text-black disabled:cursor-default disabled:opacity-30 ${
             isActiveVideo ? "bg-main-50 text-main-500" : "hover:bg-gray-50"
           } `}
           disabled={!video.streamable}
