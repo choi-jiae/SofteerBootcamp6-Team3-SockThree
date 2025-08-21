@@ -65,10 +65,13 @@ public class Assignment extends BaseTimeEntity {
     }
 
     public void updateAssignment(
-            String name, String instruction, String fileLink, LocalDateTime dueDateTime) {
+            String name, String instruction, String fileLink, LocalDateTime dueDateTime, String fileKey) {
         this.name = name;
         this.instruction = instruction;
         this.fileKey = fileLink;
         this.dueDateTime = dueDateTime;
+        if (fileKey != null) {
+            this.fileKey = fileKey;
+        }
     }
 }
