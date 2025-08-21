@@ -10,15 +10,15 @@ export interface HoverExpandCourseCardProps {
 }
 
 export interface CardData {
-  id: number;
-  title: string;
-  mainCategoryName: string;
-  subCategoryName: string;
-  teacherName: string;
-  teacherImg: string;
-  nowStudents: number;
-  maxStudents: number;
-  courseImg: string;
+  id?: number;
+  title?: string;
+  mainCategoryName?: string;
+  subCategoryName?: string;
+  teacherName?: string;
+  teacherImg?: string;
+  nowStudents?: number;
+  maxStudents?: number;
+  courseImg?: string;
 }
 
 const HoverExpandCourseCard = ({
@@ -49,7 +49,7 @@ const expandedCardContainer = (
         backgroundBlendMode: "multiply",
         backgroundColor: "rgba(0, 0, 0, 0.5)",
       }}
-      onClick={() => handleCard(cardData.id)}
+      onClick={() => handleCard(cardData.id!)}
     >
       <div className="flex h-full w-full flex-col justify-between text-white">
         {cardTopContainer(cardData)}
@@ -93,7 +93,7 @@ const cardTopContainer = (cardData: CardData) => {
       <div className="flex items-center gap-[1.06rem]">
         {[cardData.mainCategoryName, cardData.subCategoryName]?.map(
           (tag, index) => (
-            <Chips key={index} type="field" title={tag} interactive={false} />
+            <Chips key={index} type="field" title={tag!} interactive={false} />
           )
         )}
       </div>
@@ -109,7 +109,7 @@ const cardBottomContainer = (cardData: CardData) => {
       </div>
       <div className="W-[32.0625rem] flex flex-col items-center gap-y-[.25rem]">
         <RoundTooltip
-          text={`${cardData.maxStudents - cardData.nowStudents}명 남았어요`}
+          text={`${cardData.maxStudents! - cardData.nowStudents!}명 남았어요`}
         />
         <div className="flex flex-row gap-[.9375rem]">
           <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />

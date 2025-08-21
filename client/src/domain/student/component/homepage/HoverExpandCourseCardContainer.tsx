@@ -21,11 +21,11 @@ const HoverExpandCourseCardView = () => {
           title: lecture.name,
           mainCategoryName: lecture.mainCategoryName,
           subCategoryName: lecture.subCategoryName,
-          teacherName: teacherData?.name || "강사 정보 없음",
-          teacherImg: teacherData?.profileImageUrl || "/default-teacher.png",
-          nowStudents: lecture.enrolledStudentCount || 0,
-          maxStudents: lecture.maxStudentCount || 0,
-          courseImg: lecture.presignedImageURL || "/default-course.png",
+          teacherName: teacherData?.name,
+          teacherImg: teacherData?.profileImageUrl,
+          nowStudents: lecture.enrolledStudentCount,
+          maxStudents: lecture.maxStudentCount,
+          courseImg: lecture.presignedImageURL,
         };
       }
     );
