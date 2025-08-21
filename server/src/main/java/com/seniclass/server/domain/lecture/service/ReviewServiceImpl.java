@@ -7,6 +7,7 @@ import com.seniclass.server.domain.lecture.dto.request.ReviewUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.LectureRatingResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewResponse;
 import com.seniclass.server.domain.lecture.dto.response.ReviewWithProgressResponse;
+import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.ReviewErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
@@ -19,6 +20,7 @@ import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final StudentRepository studentRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final VideoRepository videoRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     @Override
@@ -65,6 +68,9 @@ public class ReviewServiceImpl implements ReviewService {
         Review review = Review.createReview(request.content(), request.rating(), lecture, student);
         Review savedReview = reviewRepository.save(review);
 
+        // 리뷰 생성 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.review(request.lectureId()));
+
         log.info("리뷰 작성 완료: reviewId = {}", savedReview.getId());
         return ReviewResponse.from(savedReview);
     }
@@ -79,8 +85,12 @@ public class ReviewServiceImpl implements ReviewService {
                         .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
+        Double oldRating = review.getRating();
         review.updateReview(request.content(), request.rating());
         Review updatedReview = reviewRepository.save(review);
+
+        // 리뷰 수정 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.review(lectureId));
 
         log.info("리뷰 수정 완료: reviewId = {}", updatedReview.getId());
         return ReviewResponse.from(updatedReview);
@@ -96,8 +106,13 @@ public class ReviewServiceImpl implements ReviewService {
                         .findByStudentIdAndLectureId(userId, lectureId)
                         .orElseThrow(() -> new CommonException(ReviewErrorCode.REVIEW_NOT_FOUND));
 
+        Long reviewId = review.getId();
         reviewRepository.delete(review);
-        log.info("리뷰 삭제 완료: reviewId = {}", review.getId());
+
+        // 리뷰 삭제 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.review(lectureId));
+
+        log.info("리뷰 삭제 완료: reviewId = {}", reviewId);
     }
 
     @Override

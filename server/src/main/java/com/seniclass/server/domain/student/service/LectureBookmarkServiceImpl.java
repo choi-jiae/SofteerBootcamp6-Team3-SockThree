@@ -2,6 +2,7 @@ package com.seniclass.server.domain.student.service;
 
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.lecture.domain.Lecture;
+import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.student.domain.LectureBookmark;
@@ -15,6 +16,7 @@ import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
     private final LectureBookmarkRepository lectureBookmarkRepository;
     private final StudentRepository studentRepository;
     private final LectureRepository lectureRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     /** 현재 로그인한 학생의 북마크한 강의 목록 조회 */
     @Override
@@ -66,6 +69,9 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
         LectureBookmark bookmark = LectureBookmark.createLectureBookmark(student, lecture);
         LectureBookmark saved = lectureBookmarkRepository.save(bookmark);
 
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.bookmarkAdd(request.lectureId()));
+
         log.info("Lecture bookmark added: student={}, lecture={}", studentId, request.lectureId());
         return toResponse(saved);
     }
@@ -87,6 +93,11 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
         }
 
         lectureBookmarkRepository.delete(bookmark);
+
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(
+                LectureStatsUpdateEvent.bookmarkRemove(bookmark.getLecture().getId()));
+
         log.info("Lecture bookmark removed: id={}, student={}", bookmarkId, studentId);
     }
 
@@ -106,6 +117,10 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
                                                         .LECTURE_BOOKMARK_NOT_FOUND));
 
         lectureBookmarkRepository.delete(bookmark);
+
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.bookmarkRemove(lectureId));
+
         log.info(
                 "Lecture bookmark removed by lecture: lecture={}, student={}",
                 lectureId,
