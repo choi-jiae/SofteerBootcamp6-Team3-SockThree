@@ -94,6 +94,7 @@ const toChapterVM = (chapter: ChapterResponse) => ({
     videoTitle: video.videoName,
     duration: video.videoDuration,
     updatedDate: new Date(video.videoUpdateDate),
+    streamable: video.streamable,
   })),
 });
 

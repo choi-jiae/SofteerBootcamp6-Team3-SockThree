@@ -6,9 +6,9 @@ import { formatDate } from "@/shared/utils/dateUtils";
 import ProgressBar from "@/shared/components/ProgressBar";
 
 import { useNavigate } from "react-router";
+import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
 
 interface VideoListItemProps {
-  index: number; // 비디오 순서
   videoId: number; // 비디오 고유 ID (서버)
   chapterId: number; // 비디오가 속한 챕터 ID
   title: string;
@@ -21,7 +21,6 @@ interface VideoListItemProps {
 }
 
 const VideoListItem = ({
-  index,
   videoId,
   chapterId,
   title,
@@ -46,7 +45,7 @@ const VideoListItem = ({
   return (
     <div className="flex w-[72.4375rem] items-center justify-between rounded-[.9375rem] border border-gray-400 px-[1.125rem] py-[.9375rem]">
       {/* 왼쪽: 재생버튼 + 제목 + 시간 */}
-      <div className="flex w-[26.875rem] items-center gap-[1.5625rem]">
+      <div className="flex w-[28.125rem] items-center gap-[1.5625rem]">
         {/* 재생 버튼 */}
         <button
           className={`flex h-[3.3125rem] w-[3.3125rem] items-center justify-center rounded-full border border-gray-400 bg-white p-[.875rem] transition-colors duration-200 ${isUploading ? "opacity-50" : "cursor-pointer hover:bg-gray-100"} `}
@@ -58,12 +57,12 @@ const VideoListItem = ({
 
         {/* 순서 + 제목 + 시간 */}
         <span className="typo-title-6 w-[15.625rem] cursor-default truncate whitespace-nowrap">
-          {index}. {title}
+          {title}
         </span>
         <div className="flex flex-row items-center gap-[.625rem]">
           <ClockIcon className="w-[1.1356rem] text-gray-400" />
           <span className="typo-label-1 flex cursor-default items-center">
-            {duration}분
+            {formatSecondsToMMSS(duration, false)}
           </span>
         </div>
       </div>
@@ -79,9 +78,12 @@ const VideoListItem = ({
             />
           </>
         )}
+        {!isUploading && !streamable && (
+          <span className="typo-label-1 text-gray-500">비디오 처리 중...</span>
+        )}
 
         {/* 업로드 완료 시: 업로드 날짜 + 공개 일정 + 삭제 버튼 */}
-        {!isUploading && (
+        {!isUploading && streamable && (
           <>
             <span className="typo-label-1 cursor-default text-gray-700">
               업로드 : {formattedUploadDate}

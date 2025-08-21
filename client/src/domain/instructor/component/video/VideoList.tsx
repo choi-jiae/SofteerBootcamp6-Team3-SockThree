@@ -75,12 +75,11 @@ const VideoList = ({
         {/* VideoListItem 목록 (isListOpen일 때만 표시) */}
         {isListOpen && (
           <div className="flex flex-col gap-[.75rem] pt-[1.125rem] pb-[.75rem]">
-            {videos.map((video, idx) => (
+            {videos.map((video) => (
               <VideoListItem
                 key={video.id}
                 videoId={video.id}
                 chapterId={chapterId}
-                index={idx + 1}
                 title={video.videoTitle}
                 duration={video.duration}
                 uploadDate={video.uploadDate}
