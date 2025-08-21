@@ -1,5 +1,7 @@
 package com.seniclass.server.domain.lecture.service;
 
+import com.seniclass.server.domain.auth.enums.UserRole;
+import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Assignment;
 import com.seniclass.server.domain.lecture.domain.Lecture;
@@ -10,9 +12,12 @@ import com.seniclass.server.domain.lecture.dto.response.AssignmentSimpleResponse
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
+import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
+import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import com.seniclass.server.global.exception.CommonException;
 import com.seniclass.server.global.service.FileStorageService;
+import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,6 +35,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final LectureRepository lectureRepository;
     private final FileStorageService fileStorageService;
     private final S3Service s3Service;
+    private final LectureEnrollmentRepository lectureEnrollmentRepository;
 
     @Override
     public AssignmentSimpleResponse createAssignment(
@@ -103,6 +109,43 @@ public class AssignmentServiceImpl implements AssignmentService {
         validateTeacherOwnership(userId, assignment.getLecture());
 
         assignmentRepository.deleteById(assignmentId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AssignmentResponse> getAssignmentsByLectureId(Long lectureId) {
+
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        Long userId = AuthContext.getCurrentUserId();
+        UserRole userRole = AuthContext.getCurrentUserRole();
+
+        // 권한 검증
+        if (userRole == UserRole.TEACHER) {
+            if (!lecture.getTeacher().getId().equals(userId)) {
+                throw new CommonException(UserErrorCode.USER_NOT_AUTHORIZED);
+            }
+        } else {
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(userId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        }
+
+        return assignmentRepository.findAllByLectureIdOrderByCreatedDtDesc(lectureId).stream()
+                .map(
+                        assignment -> {
+                            String downloadPresignedUrl =
+                                    s3Service.generatePresignedUrl(assignment.getFileKey());
+                            return AssignmentResponse.from(assignment, downloadPresignedUrl);
+                        })
+                .toList();
     }
 
     private Assignment getAssignmentEntity(Long assignmentId) {

@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.repository;
 
 import com.seniclass.server.domain.lecture.domain.Assignment;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -33,4 +34,7 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
     /** 특정 강의의 과제 수 조회 */
     long countByLectureId(Long lectureId);
+
+    /** 특정 강의의 모든 과제 최신순으로 조회 */
+    List<Assignment> findAllByLectureIdOrderByCreatedDtDesc(Long lectureId);
 }
