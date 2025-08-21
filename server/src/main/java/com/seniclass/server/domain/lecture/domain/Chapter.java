@@ -11,6 +11,9 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@Table(
+        name = "chapter",
+        indexes = {@Index(name = "idx_chapter_lecture_id", columnList = "lecture_id")})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Chapter extends BaseTimeEntity {
