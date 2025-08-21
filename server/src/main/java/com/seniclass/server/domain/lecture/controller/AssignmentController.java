@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.media.Encoding;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -100,5 +101,15 @@ public class AssignmentController {
             @Parameter(description = "삭제할 과제 ID") @PathVariable Long assignmentId) {
         assignmentService.deleteAssignment(userId, assignmentId);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "강의별 과제 목록 조회 (강사, 수강생)",
+            description = "특정 강의에 속한 모든 과제 목록을 최신순으로 조회합니다. STUDENT, TEACHER 권한 필요.")
+    @GetMapping("/lectures/{lectureId}/assignments")
+    @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
+    public List<AssignmentResponse> getAssignmentsByLectureId(
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
+        return assignmentService.getAssignmentsByLectureId(lectureId);
     }
 }
