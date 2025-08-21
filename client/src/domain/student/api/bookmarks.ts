@@ -21,6 +21,12 @@ export type PageLectureBookmarkResponse =
   components["schemas"]["PageLectureBookmarkResponse"];
 export type Pageable = components["schemas"]["Pageable"];
 
+// 무한 스크롤 전체 응답 데이터
+export interface InfiniteBookmarkResponse {
+  pages: PageLectureBookmarkResponse[];
+  pageParams: number[];
+}
+
 /* Lecture Bookmark */
 
 // 내 북마크 목록 조회
@@ -197,21 +203,25 @@ export const useRemoveBookmark = (lectureId: number) => {
         ]);
 
       // 무한 스크롤 데이터 구조
-      queryClient.setQueryData(["bookmarks"], (oldData: any) => {
-        if (!oldData?.pages) return oldData;
+      queryClient.setQueryData(
+        ["bookmarks"],
+        (oldData: InfiniteBookmarkResponse) => {
+          if (!oldData?.pages) return oldData;
 
-        return {
-          ...oldData,
-          pages: oldData.pages.map((page: any) => ({
-            ...page,
-            content:
-              page.content?.filter(
-                (bookmark: any) => bookmark.lectureId !== lectureId
-              ) || [],
-            totalElements: Math.max(0, (page.totalElements || 1) - 1),
-          })),
-        };
-      });
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page: PageLectureBookmarkResponse) => ({
+              ...page,
+              content:
+                page.content?.filter(
+                  (bookmark: LectureBookmarkResponse) =>
+                    bookmark.lectureId !== lectureId
+                ) || [],
+              totalElements: Math.max(0, (page.totalElements || 1) - 1),
+            })),
+          };
+        }
+      );
 
       queryClient.setQueryData<{ [key: string]: boolean }>(
         ["bookmark-check", lectureId],
