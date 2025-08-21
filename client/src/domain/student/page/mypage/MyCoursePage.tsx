@@ -1,58 +1,50 @@
 import CourseProgressGridItem from "@/domain/student/component/mypage/CourseProgressGridItem";
 import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 import InfoChip from "@/shared/components/InfoChip";
-import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
 import type { CourseWithProgress } from "@/shared/types/courseCard";
+import {
+  useEnrollmentCount,
+  useInfiniteEnrollments,
+} from "@/domain/student/api/enrollments";
+import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
+import type { LectureResponse } from "@/shared/api/lectures";
+import { isAfterDay } from "@/shared/utils/dateUtils";
+import { useRef } from "react";
+
 
 const MyCoursePage = () => {
   const navigate = useNavigate();
   const studentName = "홍길동";
-  const currentCourseLength: number = 30;
+  const { data: enrollmentCountData } = useEnrollmentCount();
+  const enrollmentCount = enrollmentCountData?.enrollmentCount;
+  const loadMoreDiv = useRef<HTMLDivElement>(null);
+
+  // 실제 API 데이터 사용
+  const {
+    courseDetailData,
+    isLoading,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useMyCoursePageData();
 
   const infoChipText =
-    currentCourseLength === 0
-      ? `${studentName}님은 아직 수강 중인 강의가 없어요`
-      : `${studentName}님은 ${currentCourseLength}개의 강좌를 수강중이시네요!`;
+    enrollmentCount === 0
+      ? `${studentName}님은 아직 수강한 강의가 없어요`
+      : `${studentName}님은 ${enrollmentCount}개의 강좌를 수강하셨네요!`;
 
-  const createCourseData = () => {
-    return {
-      courseId: faker.number.int({ min: 1, max: 100 }),
-      imageUrl:
-        "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
-      teacherName: faker.person.fullName(),
-      title: faker.helpers.arrayElement([
-        "프론트엔드 개발자 양성 과정",
-        "백엔드 개발자 양성 과정",
-        "데이터베이스 관리 과정",
-        "웹 디자인 기초 과정",
-        "모바일 앱 개발 과정",
-      ]),
-      days: faker.helpers.arrayElements(["월", "화", "수", "목", "금"]),
-      startTime: faker.helpers.arrayElement([
-        "09:00",
-        "10:00",
-        "11:00",
-        "13:00",
-        "14:00",
-      ]),
-      endTime: faker.helpers.arrayElement([
-        "11:00",
-        "12:00",
-        "13:00",
-        "15:00",
-        "16:00",
-      ]),
-      currentVideo: faker.number.int({ min: 1, max: 10 }),
-      maxVideo: faker.number.int({ min: 10, max: 20 }),
-      isEnded: false,
-    };
-  };
-
-  const course = faker.helpers.multiple(createCourseData, {
-    count: currentCourseLength,
+  useInterSectionObserver({
+    ref: loadMoreDiv,
+    onIntersect: () => {
+      fetchNextPage();
+    },
+    threshold: 0.3,
+    enabled: hasNextPage && !isFetchingNextPage,
   });
+
   const handleCardClick = (id: number) => {
     navigate(`/student/course/${id}/dashboard`);
   };
@@ -71,24 +63,129 @@ const MyCoursePage = () => {
     />
   );
 
+  if (isLoading) {
+    return <div>로딩 중...</div>;
+  }
+
+  if (isError) {
+    return <div>오류가 발생했습니다.</div>;
+  }
+
   return (
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
       <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent to-100% pt-[4.625rem] pb-[1.875rem]">
         <div className="flex w-full flex-row items-center gap-[2.25rem]">
-          <span className="typo-title-0">현재 수강 중인 강좌</span>
+          <span className="typo-title-0">내 강좌 리스트</span>
           <InfoChip text={infoChipText} />
         </div>
         <span className="typo-title-6 text-gray-600">
-          총 {currentCourseLength}건
+          총 {enrollmentCount}건
         </span>
       </div>
       <CourseCardGrid
-        data={course}
+        data={courseDetailData}
         renderCard={renderCourseCards}
         emptyMessage="현재 수강 중인 강좌가 없습니다."
       />
+      {!isFetchingNextPage && hasNextPage && (
+        <div ref={loadMoreDiv} className="h-4 w-full"/>
+    
+
+      )}
     </div>
   );
+};
+
+const toCourseDetailVM = (lecture: LectureResponse): CourseWithProgress => {
+  return {
+    courseId: lecture.id,
+    imageUrl: lecture.imageURL,
+    teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
+    title: lecture.name,
+    days: lecture.uploadTimeList.map((time) => time.dayOfWeek),
+    isEnded: isAfterDay(lecture.startDate),
+  };
+};
+
+
+const useMyCoursePageData = () => {
+  const {
+    enrollmentsQuery,
+    lectureQueries,
+    lectureCurriculumQueries,
+    videoProgressQueries,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteEnrollments(6);
+
+  const lectureData = lectureQueries.map((result) => result.data);
+
+  // videoProgressQueries와 lectureCurriculumQueries 데이터를 조합해서 각 강의별 진행률 계산
+  const courseProgressData = lectureData
+    .map((lecture, index) => {
+      if (!lecture) return null;
+
+      const curriculumData = lectureCurriculumQueries[index]?.data; 
+      const videoProgressData = videoProgressQueries[index]?.data;
+
+
+      const totalVideos = curriculumData?.lectureVideoCount || 0;
+
+      // 완료된 비디오 개수 계산
+      let completedVideos = 0;
+
+      if (curriculumData?.chapters && videoProgressData) {
+
+        curriculumData.chapters.forEach((chapter) => {
+          chapter.videos?.forEach((video) => {
+            const progress = videoProgressData.find(
+              (progressItem) => progressItem.videoId === video.videoId
+            );
+
+            if (progress) {
+              const watchedTime = progress.playedTime || 0;
+              const isCompleted = watchedTime >= video.videoDuration;
+              if (isCompleted) {
+                completedVideos++;
+              }
+            }
+          });
+        });
+      }
+
+      return {
+        lectureId: lecture.id,
+        lecture,
+        currentVideo: completedVideos,
+        maxVideo: totalVideos
+      };
+    })
+    .filter(Boolean); // null 값 제거
+
+  // CourseWithProgress 타입에 맞게 변환
+  const courseDetailData: CourseWithProgress[] = courseProgressData
+    .map((progressData) => {
+      if (!progressData?.lecture) return null;
+
+      const courseDetail = toCourseDetailVM(progressData.lecture);
+
+      return {
+        ...courseDetail,
+        currentVideo: progressData.currentVideo,
+        maxVideo: progressData.maxVideo,
+      };
+    })
+    .filter(Boolean) as CourseWithProgress[];
+
+  return {
+    courseDetailData,
+    isLoading: enrollmentsQuery.isLoading,
+    isError: enrollmentsQuery.isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  };
 };
 
 export default MyCoursePage;

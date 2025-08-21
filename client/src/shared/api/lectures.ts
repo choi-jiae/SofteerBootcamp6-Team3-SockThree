@@ -68,7 +68,7 @@ const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
 
 // 강좌의 커리큘럼
-const getLectureCurriculum = (lectureId: number) =>
+export const getLectureCurriculum = (lectureId: number) =>
   lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
 
 // 동영상 스트리밍 요청

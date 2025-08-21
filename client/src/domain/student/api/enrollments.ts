@@ -1,7 +1,15 @@
 import { createApi } from "@/shared/api/core/createApi";
 import type { Components } from "@/shared/types/openapi-type";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  useInfiniteQuery,
+  useQueries,
+} from "@tanstack/react-query";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
+import { getLecture, getLectureCurriculum } from "@/shared/api/lectures";
+import { getCurrentStudentProgressByLecture } from "@/domain/student/api/videos";
 
 /* endpoint 정의 */
 const enrollmentsApi = createApi("/enrollments");
@@ -15,9 +23,14 @@ type PageLectureEnrollmentResponse =
 type LectureEnrollmentResponse =
   Components["schemas"]["LectureEnrollmentResponse"];
 
+export interface InfiniteEnrollmentResponse {
+  pages: PageLectureEnrollmentResponse[];
+  pageParams: number[];
+}
+
 // 내 수강 강의 목록 조회
 const getEnrollments = (pageable: Pageable) =>
-  enrollmentsApi.get<PageLectureEnrollmentResponse>("", { pageable });
+  enrollmentsApi.get<PageLectureEnrollmentResponse>("", pageable);
 
 // 강의 수강 등록
 const createEnrollments = (data: LectureEnrollmentRequest) =>
@@ -32,7 +45,7 @@ const deleteEnrollments = (lectureId: number) =>
 
 // 내 수강 강의 수 조회
 const getEnrollmentCount = () =>
-  enrollmentsApi.get<{[key: string]: number}>("/count");
+  enrollmentsApi.get<{ [key: string]: number }>("/count");
 
 // 강의 수강 여부 확인
 const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
@@ -85,4 +98,66 @@ export const useCheckEnrollment = (lectureId: number | undefined) => {
       return await checkEnrollment({ lectureId });
     },
   });
+};
+
+// 무한 스크롤용 수강 강의 조회
+export const useInfiniteEnrollments = (size = 6) => {
+  const enrollmentsQuery = useInfiniteQuery({
+    queryKey: ["enrollments"],
+    queryFn: ({ pageParam }) =>
+      getEnrollments({
+        page: pageParam,
+        size,
+      }),
+    getNextPageParam: (nextPage) => {
+      if (!nextPage.last && nextPage.number !== undefined) {
+        return nextPage.number + 1;
+      }
+      return undefined;
+    },
+    initialPageParam: 0,
+  });
+
+  // 모든 페이지에서 lectureId 추출
+  const allLectureIds =
+    enrollmentsQuery.data?.pages.flatMap(
+      (page) => page.content?.map((bookmark) => bookmark.lectureId) || []
+    ) || [];
+
+  // 각 강의의 상세 정보 조회
+  const lectureQueries = useQueries({
+    queries: allLectureIds.map((lectureId) => ({
+      queryKey: ["lecture", lectureId],
+      queryFn: () => getLecture(lectureId),
+      enabled: !!lectureId,
+    })),
+  });
+
+  // 각 강의의 curriculum 조회
+  const lectureCurriculumQueries = useQueries({
+    queries: allLectureIds.map((lectureId) => ({
+      queryKey: ["lecture", lectureId, "curriculum"],
+      queryFn: () => getLectureCurriculum(lectureId),
+      enabled: !!lectureId,
+    })),
+  });
+
+  // 각 강의의 비디오 진행 상황 조회
+  const videoProgressQueries = useQueries({
+    queries: allLectureIds.map((lectureId) => ({
+      queryKey: ["videoProgress", lectureId],
+      queryFn: () => getCurrentStudentProgressByLecture(lectureId),
+      enabled: !!lectureId,
+    })),
+  });
+
+  return {
+    enrollmentsQuery,
+    lectureQueries,
+    lectureCurriculumQueries,
+    videoProgressQueries,
+    fetchNextPage: enrollmentsQuery.fetchNextPage,
+    hasNextPage: enrollmentsQuery.hasNextPage,
+    isFetchingNextPage: enrollmentsQuery.isFetchingNextPage,
+  };
 };
