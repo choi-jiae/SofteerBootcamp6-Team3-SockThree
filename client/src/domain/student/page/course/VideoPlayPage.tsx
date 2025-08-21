@@ -2,28 +2,38 @@ import VideoPlayer from "@/domain/student/component/video/VideoPlayer";
 import SideMenu from "@/domain/student/component/video/SideMenu/SideMenu";
 import { useLectureCurriculum } from "@/shared/api/lectures";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { useNavigate } from "react-router";
+import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
+
 
 const VideoPlayPage = () => {
-  // api 추가 시 변경
-  const videoDescription = "강의에 대한 설명입니다";
-
   const {
     courseId: lectureId,
     chapterId,
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
+  const navigate = useNavigate();
+
   const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
 
   const video = curriculumData?.chapters
     .find((chapter) => chapter.chapterId === chapterId)
     ?.videos.find((video) => video.videoId === videoId);
 
+    const handleBack = () => {
+      navigate(`/course/${lectureId}/curriculum`);
+    };
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
-        <h1 className="typo-title-1">{video?.videoName}</h1>
+        <div className="flex h-[2.8125rem] flex-row items-center justify-start gap-3">
+          <button className="cursor-pointer" onClick={handleBack}>
+            <ArrowLeft className="w-[1.875rem]" />
+          </button>
+          <h1 className="typo-title-1">{video?.videoName}</h1>
+        </div>
         <p className="typo-label-1 w-[62.5rem] text-gray-500">
-          {videoDescription}
+          {video?.videoDescription}
         </p>
 
         <VideoPlayer />

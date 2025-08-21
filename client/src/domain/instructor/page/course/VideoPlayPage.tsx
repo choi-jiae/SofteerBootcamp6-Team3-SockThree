@@ -1,31 +1,43 @@
 import VideoPlayer from "@/domain/instructor/component/video/VideoPlayer";
-import VideoSidebar from "@/domain/instructor/component/video/SideMenu/SideMenu";
-import { useState } from "react";
-const VideoPlayPage = () => {
-  const [activeVideoId, setActiveVideoId] = useState<number>();
-  const videoTitle = "OT 및 준비물";
-  const videoDescription =
-    "이 영상에서는 골프를 시작하기 위한 준비물과 OT 내용을 소개합니다.";
+import SideMenu from "@/domain/instructor/component/video/SideMenu/SideMenu";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { useLectureCurriculum } from "@/shared/api/lectures";
+import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
+import { useNavigate } from "react-router";
 
+
+const VideoPlayPage = () => {
+  const {
+    courseId: lectureId,
+    chapterId,
+    videoId,
+  } = useNumberParams(["courseId", "chapterId", "videoId"]);
+  const navigate = useNavigate();
+  const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
+
+  const video = curriculumData?.chapters
+    .find((chapter) => chapter.chapterId === chapterId)
+    ?.videos.find((video) => video.videoId === videoId);
+
+  const handleBack = () => {
+    navigate(`/course/${lectureId}/curriculum`);
+  };
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
-        <h1 className="typo-title-1">{videoTitle}</h1>
+        <div className="flex h-[2.8125rem] flex-row items-center justify-start gap-3">
+          <button className="cursor-pointer" onClick={handleBack}>
+            <ArrowLeft className="w-[1.875rem]" />
+          </button>
+          <h1 className="typo-title-1">{video?.videoName}</h1>
+        </div>
         <p className="typo-label-1 w-[62.5rem] text-gray-500">
-          {videoDescription}
+          {video?.videoDescription}
         </p>
 
         <VideoPlayer />
       </div>
-      <VideoSidebar
-        courseTitle="골프 함께 시작해요"
-        startDate={new Date("2023-10-01")}
-        endDate={new Date("2023-12-31")}
-        activeVideoId={activeVideoId}
-        onSelectVideo={(id) => {
-          setActiveVideoId(id);
-        }}
-      />
+      <SideMenu />
     </div>
   );
 };
