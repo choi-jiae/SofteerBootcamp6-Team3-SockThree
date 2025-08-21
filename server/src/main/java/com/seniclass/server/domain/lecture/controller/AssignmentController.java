@@ -5,6 +5,7 @@ import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.lecture.dto.request.AssignmentCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.AssignmentUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.AssignmentResponse;
+import com.seniclass.server.domain.lecture.dto.response.AssignmentSimpleResponse;
 import com.seniclass.server.domain.lecture.service.AssignmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -46,7 +47,7 @@ public class AssignmentController {
                                             })))
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
-    public AssignmentResponse createAssignment(
+    public AssignmentSimpleResponse createAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "과제 생성에 필요한 정보") @Valid @RequestPart
                     AssignmentCreateRequest request,
@@ -81,7 +82,7 @@ public class AssignmentController {
                                             })))
     @PutMapping(value = "/{assignmentId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
-    public AssignmentResponse updateAssignment(
+    public AssignmentSimpleResponse updateAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "수정할 과제 ID") @PathVariable Long assignmentId,
             @Parameter(description = "과제 수정에 필요한 정보") @Valid @RequestPart

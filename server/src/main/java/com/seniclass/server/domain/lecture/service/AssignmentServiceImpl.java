@@ -6,6 +6,7 @@ import com.seniclass.server.domain.lecture.domain.Lecture;
 import com.seniclass.server.domain.lecture.dto.request.AssignmentCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.AssignmentUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.AssignmentResponse;
+import com.seniclass.server.domain.lecture.dto.response.AssignmentSimpleResponse;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
@@ -31,7 +32,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final S3Service s3Service;
 
     @Override
-    public AssignmentResponse createAssignment(
+    public AssignmentSimpleResponse createAssignment(
             Long userId, AssignmentCreateRequest request, MultipartFile file) {
         Lecture lecture =
                 lectureRepository
@@ -54,7 +55,7 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         Assignment savedAssignment = assignmentRepository.save(assignment);
 
-        return AssignmentResponse.from(savedAssignment, null);
+        return AssignmentSimpleResponse.from(savedAssignment);
     }
 
     @Override
@@ -67,7 +68,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     }
 
     @Override
-    public AssignmentResponse updateAssignment(
+    public AssignmentSimpleResponse updateAssignment(
             Long userId, Long assignmentId, AssignmentUpdateRequest request, MultipartFile file) {
         // 1. 과제 엔티티 조회
         Assignment assignment = getAssignmentEntity(assignmentId);
@@ -93,7 +94,7 @@ public class AssignmentServiceImpl implements AssignmentService {
                 request.dueDateTime(),
                 fileKey);
 
-        return AssignmentResponse.from(assignment, null);
+        return AssignmentSimpleResponse.from(assignment);
     }
 
     @Override
