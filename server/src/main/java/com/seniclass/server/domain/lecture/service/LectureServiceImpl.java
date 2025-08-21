@@ -27,6 +27,8 @@ import com.seniclass.server.global.service.FileStorageService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -320,13 +322,19 @@ public class LectureServiceImpl implements LectureService {
         }
 
         // 2) 챕터/비디오 한 번에 로드
-        List<Chapter> chapters = chapterRepository.findAllByLectureId(lectureId);
+        List<Chapter> chapters = chapterRepository.findAllByLectureIdOrderByCreatedDtAsc(lectureId);
 
         List<Video> videos = videoRepository.findAllWithChapterByLectureId(lectureId);
 
         // 3) chapterId -> List<Video> 로 그룹핑
         Map<Long, List<Video>> videosByChapterId =
-                videos.stream().collect(Collectors.groupingBy(v -> v.getChapter().getId()));
+                videos.stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        v -> v.getChapter().getId(),
+                                        LinkedHashMap::new, // 키(챕터) 삽입 순서 보존
+                                        Collectors.toCollection(ArrayList::new) // 값(비디오)도 만난 순서 보존
+                                        ));
 
         // 4) 챕터별로 해당 비디오만 DTO 변환
         List<LectureCurriculumResponse.ChapterCurriculumResponse> chapterResponses =

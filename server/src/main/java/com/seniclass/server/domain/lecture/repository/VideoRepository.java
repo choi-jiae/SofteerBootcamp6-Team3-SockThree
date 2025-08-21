@@ -93,7 +93,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
            FROM Video v
            JOIN FETCH v.chapter c
            WHERE c.lecture.id = :lectureId
-           ORDER BY c.id, v.createdDt DESC, v.id DESC
+           ORDER BY c.createdDt, v.createdDt ASC
            """)
     List<Video> findAllWithChapterByLectureId(@Param("lectureId") Long lectureId);
 

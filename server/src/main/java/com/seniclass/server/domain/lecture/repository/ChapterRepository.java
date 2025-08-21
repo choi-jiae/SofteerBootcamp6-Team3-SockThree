@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ChapterRepository extends JpaRepository<Chapter, Long> {
 
-    List<Chapter> findAllByLectureId(Long lectureId);
+    List<Chapter> findAllByLectureIdOrderByCreatedDtAsc(Long lectureId);
 }
