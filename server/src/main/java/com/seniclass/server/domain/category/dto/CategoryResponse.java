@@ -14,7 +14,7 @@ public record CategoryResponse(
                             requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "서브 카테고리 ID",
                             example = "1")
-                    String id,
+                    Long id,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "서브 카테고리명",

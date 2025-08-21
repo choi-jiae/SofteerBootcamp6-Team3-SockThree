@@ -57,7 +57,7 @@ public class CategoryServiceImpl implements CategoryService {
                                                                             .getAverageMaxStudent()
                                                                     : 0;
                                                     return new CategoryResponse.SubCategoryResponse(
-                                                            String.valueOf(sc.getId()),
+                                                            sc.getId(),
                                                             sc.getName(),
                                                             averageFee,
                                                             averageMaxStudent);
