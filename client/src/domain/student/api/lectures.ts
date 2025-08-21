@@ -1,7 +1,11 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { getTeacherWidget } from "@/shared/api/lectures";
 import type { Components } from "@/shared/types/openapi-type";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import {
+  useQueries,
+  useQuery,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
@@ -70,6 +74,6 @@ export const useNearlyFullLectureCards = (size: number) => {
     teacherQueries,
     isLoading:
       !nearlyFullLecturesData ||
-      teacherQueries.some((query: any) => query?.isLoading),
+      teacherQueries.some((query: UseQueryResult) => query?.isLoading),
   };
 };
