@@ -56,9 +56,9 @@ ORDER BY l.startDate ASC
 """)
     Page<Lecture> findAllByCurrentDateAndMaxStudent(Pageable pageable);
 
-
-    @Query("SELECT l FROM Lecture l LEFT JOIN Review r ON r.lecture = l LEFT JOIN LectureBookmark b ON b.lecture = l " +
-           "GROUP BY l ORDER BY (COUNT(b) + AVG(r.rating)) DESC")
+    @Query(
+            "SELECT l FROM Lecture l LEFT JOIN Review r ON r.lecture = l LEFT JOIN LectureBookmark b ON b.lecture = l "
+                    + "GROUP BY l ORDER BY (COUNT(b) + AVG(r.rating)) DESC")
     Page<Lecture> findPopularLectures(Pageable pageable);
 
     List<Lecture> findAllBySubCategoryMainCategoryId(Long mainCategoryId);
