@@ -2,6 +2,7 @@ import Chips from "@/shared/components/Chips";
 import PersonIcon from "@/assets/icons/default/person.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 import RoundTooltip from "@/shared/components/RoundTooltip";
+import { useNavigate } from "react-router";
 
 export interface HoverExpandCourseCardProps {
   cardData: CardData;
@@ -24,13 +25,21 @@ const HoverExpandCourseCard = ({
   cardData,
   isActive,
 }: HoverExpandCourseCardProps) => {
+  const navigate = useNavigate();
+  const handleCard = (lectureId: number) => {
+    console.log("handleCard", lectureId);
+    navigate(`/course/${lectureId}`);
+  };
+
+
   const resultCard = isActive
-    ? expandedCardContainer(cardData)
+    ? expandedCardContainer(cardData, handleCard)
     : closedCardContainer(cardData);
   return resultCard;
 };
 
-const expandedCardContainer = (cardData: CardData) => {
+
+const expandedCardContainer = (cardData: CardData, handleCard:(lectureId:number)=>void) => {
   return (
     <div
       className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer overflow-hidden rounded-[1.875rem] bg-cover bg-center px-[1.4375rem] py-[1.5rem] transition-all duration-600"
@@ -39,6 +48,7 @@ const expandedCardContainer = (cardData: CardData) => {
         backgroundBlendMode: "multiply",
         backgroundColor: "rgba(0, 0, 0, 0.5)",
       }}
+      onClick={()=>handleCard(cardData.id)}
     >
       <div className="flex h-full w-full flex-col justify-between text-white">
         {cardTopContainer(cardData)}
@@ -51,7 +61,7 @@ const expandedCardContainer = (cardData: CardData) => {
 const closedCardContainer = (cardData: CardData) => {
   return (
     <div
-      className="py-[1.375rem] rounded-[3.125rem] relative h-[21.3125rem] w-[5rem] bg-cover bg-center opacity-60 transition-all duration-600"
+      className="relative h-[21.3125rem] w-[5rem] rounded-[3.125rem] bg-cover bg-center py-[1.375rem] opacity-60 transition-all duration-600"
       style={{
         backgroundImage: `url(${cardData.courseImg})`,
         backgroundBlendMode: "multiply",
