@@ -25,9 +25,9 @@ const VideoPlayer = () => {
     chapterId ?? 0,
     videoId ?? 0,
     60000,
-    false
-    // streamVideo.isSuccess
+    streamVideo.isSuccess
   );
+
   const validateHlsManifest = async (url: string): Promise<boolean> => {
     try {
       const response = await fetch(url, {
@@ -61,8 +61,14 @@ const VideoPlayer = () => {
     }
 
     // HLS.js를 사용하여 스트리밍 설정
+
     if (streamUrl && videoRef.current && Hls.isSupported()) {
-      const hls = new Hls({});
+      const hls = new Hls({
+        xhrSetup: (xhr) => {
+          xhr.withCredentials = true;
+        },
+      });
+
       hls.loadSource(streamUrl);
       hls.attachMedia(videoRef.current);
     }
