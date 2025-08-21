@@ -31,8 +31,8 @@ const deleteEnrollments = (lectureId: number) =>
   enrollmentsApi.del<void>(`/lecture/${lectureId}`);
 
 // 내 수강 강의 수 조회
-// const getEnrollmentCount = () =>
-//   enrollmentsApi.get<LectureEnrollmentResponse>("/count");
+const getEnrollmentCount = () =>
+  enrollmentsApi.get<{[key: string]: number}>("/count");
 
 // 강의 수강 여부 확인
 const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
@@ -62,6 +62,13 @@ export const useDeleteEnrollments = () => {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["enrollments"] });
     },
+  });
+};
+
+export const useEnrollmentCount = () => {
+  return useQuery({
+    queryKey: ["enrollment-count"],
+    queryFn: getEnrollmentCount,
   });
 };
 

@@ -1,12 +1,16 @@
+import { useEnrollmentCount } from "@/domain/student/api/enrollments";
 import MyPageCard from "@/domain/student/component/mypage/MyPageCard";
 
 import { fakerKO as faker } from "@faker-js/faker";
+
 import { useNavigate } from "react-router";
 
 const MyPage = () => {
+  const { data: enrollmentCountData } = useEnrollmentCount();
+
   const userName = "쓰리";
-  const currentCourseLength = 5;
-  const endCourseLength = 3;
+  const enrollmentCount = enrollmentCountData?.enrollmentCount;
+  // const endCourseLength = 3;
   const heartCourseLength = 2;
 
   const mockThumbnail = faker.image.urlPicsumPhotos({
@@ -19,12 +23,12 @@ const MyPage = () => {
   const navigate = useNavigate();
 
   const handleCurrentCourseClick = () => {
-    navigate("/mypage/current");
+    navigate("/mypage/my-course");
   };
 
-  const handleEndCourseClick = () => {
-    navigate("/mypage/end");
-  };
+  // const handleEndCourseClick = () => {
+  //   navigate("/mypage/end");
+  // };
 
   const handleHeartCourseClick = () => {
     navigate("/mypage/heart");
@@ -32,17 +36,17 @@ const MyPage = () => {
 
   const cardsData = [
     {
-      title: "수강 중인 강좌",
-      subTitle: `수강 중인 강좌 ${currentCourseLength}개`,
+      title: "내 강좌 리스트",
+      subTitle: `내 강좌 ${enrollmentCount}개`,
       thumbnail: mockThumbnail,
       onClick: handleCurrentCourseClick,
     },
-    {
-      title: "수강 완료 강좌",
-      subTitle: `수강 완료 강좌 ${endCourseLength}개`,
-      thumbnail: mockThumbnail,
-      onClick: handleEndCourseClick,
-    },
+    // {
+    //   title: "수강 완료 강좌",
+    //   subTitle: `수강 완료 강좌 ${endCourseLength}개`,
+    //   thumbnail: mockThumbnail,
+    //   onClick: handleEndCourseClick,
+    // },
     {
       courseLength: 5,
       title: "찜 목록이에요",

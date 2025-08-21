@@ -6,7 +6,7 @@ import { fakerKO as faker } from "@faker-js/faker";
 import { useNavigate } from "react-router";
 import type { CourseWithProgress } from "@/shared/types/courseCard";
 
-const CurrentCoursePage = () => {
+const MyCoursePage = () => {
   const navigate = useNavigate();
   const studentName = "홍길동";
   const currentCourseLength: number = 30;
@@ -91,4 +91,4 @@ const CurrentCoursePage = () => {
   );
 };
 
-export default CurrentCoursePage;
+export default MyCoursePage;
