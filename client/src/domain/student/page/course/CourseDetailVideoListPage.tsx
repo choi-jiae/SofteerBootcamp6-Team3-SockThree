@@ -10,41 +10,22 @@ import {
   type VideoProgressResponse,
 } from "@/domain/student/api/videos";
 
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-  releaseDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
-}
-
-export interface VideoListData {
-  contentsId?: number;
-  contentsTitle?: string;
-  videos?: VideoData[];
-  completedVideos?: number;
-  totalVideos?: number;
-}
+import type { VideoListData } from "@/domain/student/component/video/VideoList";
 
 const CourseDetailVideoListPage = () => {
   const { chapters } = useCombinedVideoData(1);
 
-  let globalVideoIndex = 0;
+
 
   return (
     <div className="flex w-full flex-col gap-[1.5rem]">
       {chapters.map((content) => {
-        const startIndex = globalVideoIndex + 1;
-        globalVideoIndex =
-          globalVideoIndex + (content.videos?.length || 0) || 0;
+
 
         return (
           <VideoList
             key={content.contentsId}
             content={content}
-            startIndex={startIndex}
           />
         );
       })}
@@ -60,6 +41,7 @@ const toChapterVM = (chapter: ChapterResponse) => ({
     videoTitle: video.videoName,
     duration: video.videoDuration,
     updatedDate: new Date(video.videoUpdateDate),
+    releasedDate: new Date(video.videoPublicationDate),
   })),
 });
 

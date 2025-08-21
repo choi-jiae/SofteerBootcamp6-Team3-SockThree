@@ -1,6 +1,6 @@
 import TriangleRightIcon from "@/assets/icons/default/triangle-right.svg?react";
 import ClockIcon from "@/assets/icons/default/clock.svg?react";
-import { formatDate } from "@/shared/utils/dateUtils";
+import { formatDate, isAfterDay } from "@/shared/utils/dateUtils";
 
 import { tv } from "tailwind-variants";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
@@ -10,20 +10,21 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
+  releasedDate: Date;
   watchedTime?: number;
   isCompleted?: boolean;
 }
 
 interface VideoListItemProps {
-  index: number;
   video: VideoData;
   onVideoClick: (videoId: number) => void;
 }
-const VideoListItem = ({ index, video, onVideoClick }: VideoListItemProps) => {
+const VideoListItem = ({ video, onVideoClick }: VideoListItemProps) => {
   const {
     videoTitle,
     duration,
     updatedDate,
+    releasedDate,
     watchedTime = 0,
     isCompleted = false,
   } = video;
@@ -40,6 +41,8 @@ const VideoListItem = ({ index, video, onVideoClick }: VideoListItemProps) => {
     isCompleted,
   });
 
+  if (isAfterDay(releasedDate)) return null;
+
   return (
     <div className={container()}>
       {/* 왼쪽: 재생버튼 + 제목 + 시간 */}
@@ -50,9 +53,7 @@ const VideoListItem = ({ index, video, onVideoClick }: VideoListItemProps) => {
         </button>
 
         {/* 순서 + 제목 + 시간 */}
-        <span className={titleCls()}>
-          {index}. {videoTitle}
-        </span>
+        <span className={titleCls()}>{videoTitle}</span>
         <div className="flex flex-row items-center gap-[.625rem]">
           <ClockIcon className="w-[1.1356rem] text-gray-400" />
           <span className="typo-label-1 flex cursor-default items-center">
