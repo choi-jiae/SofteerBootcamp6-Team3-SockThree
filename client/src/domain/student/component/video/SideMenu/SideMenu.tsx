@@ -140,14 +140,11 @@ const useCurriculumData = (lectureId: number) => {
 };
 
 const useVideoProgressData = (lectureId: number) => {
-  const { data: videoProgressData } = useVideoProgressByLectureId(
-    lectureId,
-    {}
-  );
+  const { data: videoProgressData } = useVideoProgressByLectureId(lectureId);
 
   return {
     progressMap:
-      videoProgressData?.content?.reduce(
+      videoProgressData?.reduce(
         (acc, progress) => {
           acc[progress.videoId] = toProgressVM(progress);
           return acc;
