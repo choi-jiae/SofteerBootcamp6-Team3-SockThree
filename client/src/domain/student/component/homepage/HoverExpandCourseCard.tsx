@@ -33,14 +33,16 @@ const HoverExpandCourseCard = ({
 const expandedCardContainer = (cardData: CardData) => {
   return (
     <div
-      className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer rounded-[1.875rem] bg-cover bg-center transition-all duration-600"
-      style={{ backgroundImage: `url(${cardData.courseImg})` }}
+      className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer overflow-hidden rounded-[1.875rem] bg-cover bg-center px-[1.4375rem] py-[1.5rem] transition-all duration-600"
+      style={{
+        backgroundImage: `url(${cardData.courseImg})`,
+        backgroundBlendMode: "multiply",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+      }}
     >
-      <div className="absolute inset-0 overflow-hidden rounded-[1.875rem] bg-gradient-to-t from-black to-transparent px-[1.4375rem] py-[1.5rem]">
-        <div className="flex h-full w-full flex-col justify-between text-white">
-          {cardTopContainer(cardData)}
-          {cardBottomContainer(cardData)}
-        </div>
+      <div className="flex h-full w-full flex-col justify-between text-white">
+        {cardTopContainer(cardData)}
+        {cardBottomContainer(cardData)}
       </div>
     </div>
   );
@@ -49,15 +51,17 @@ const expandedCardContainer = (cardData: CardData) => {
 const closedCardContainer = (cardData: CardData) => {
   return (
     <div
-      className="relative h-[21.3125rem] w-[5rem] rounded-[3.125rem] bg-cover bg-center opacity-60 transition-all duration-600"
-      style={{ backgroundImage: `url(${cardData.courseImg})` }}
+      className="py-[1.375rem] rounded-[3.125rem] relative h-[21.3125rem] w-[5rem] bg-cover bg-center opacity-60 transition-all duration-600"
+      style={{
+        backgroundImage: `url(${cardData.courseImg})`,
+        backgroundBlendMode: "multiply",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+      }}
     >
-      <div className="absolute inset-0 rounded-[3.125rem] bg-black/50 py-[1.375rem]">
-        <div className="flex h-full flex-col items-center justify-end gap-[1rem]">
-          <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />
-          <div className="typo-body-5 h-[1.5rem] text-white/70">
-            {cardData.nowStudents}/{cardData.maxStudents}
-          </div>
+      <div className="flex h-full flex-col items-center justify-end gap-[1rem]">
+        <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />
+        <div className="typo-body-5 h-[1.5rem] text-white/70">
+          {cardData.nowStudents}/{cardData.maxStudents}
         </div>
       </div>
     </div>

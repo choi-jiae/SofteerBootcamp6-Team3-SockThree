@@ -3,7 +3,6 @@ import HoverExpandCourseCardComponent from "@/domain/student/component/homepage/
 import RecommendedCourseListComponent from "@/domain/student/component/homepage/RecommendedCourseListContainer";
 
 import RotatedCheckIcon from "@/assets/icons/default/rotated-check.svg?react";
-import Button from "@/shared/components/Button";
 
 const HomePage = () => {
   return (
