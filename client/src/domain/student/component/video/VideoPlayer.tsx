@@ -27,7 +27,7 @@ const VideoPlayer = () => {
     60000,
     streamVideo.isSuccess
   );
-  
+
   const validateHlsManifest = async (url: string): Promise<boolean> => {
     try {
       const response = await fetch(url, {
