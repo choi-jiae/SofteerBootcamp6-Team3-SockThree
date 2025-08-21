@@ -20,9 +20,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Tag(name = "Assignment", description = "과제 관리 API")
 @RestController
-@RequestMapping("/assignments")
 @RequiredArgsConstructor
 public class AssignmentController {
 
@@ -45,7 +46,7 @@ public class AssignmentController {
                                                         name = "file",
                                                         contentType = "application/octet-stream")
                                             })))
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/assignments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentSimpleResponse createAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
@@ -56,7 +57,7 @@ public class AssignmentController {
     }
 
     @Operation(summary = "과제 단일 조회 (강사, 수강생)", description = "과제 ID로 특정 과제의 상세 정보를 조회합니다.")
-    @GetMapping("/{assignmentId}")
+    @GetMapping("/assignments/{assignmentId}")
     @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
     public AssignmentResponse getAssignment(
             @Parameter(description = "조회할 과제 ID") @PathVariable Long assignmentId) {
@@ -80,7 +81,7 @@ public class AssignmentController {
                                                         name = "file",
                                                         contentType = "application/octet-stream")
                                             })))
-    @PutMapping(value = "/{assignmentId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/assignments/{assignmentId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentSimpleResponse updateAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
@@ -93,7 +94,7 @@ public class AssignmentController {
     }
 
     @Operation(summary = "과제 삭제 (강사)", description = "강사가 본인의 과제를 삭제합니다. TEACHER 권한 필요.")
-    @DeleteMapping("/{assignmentId}")
+    @DeleteMapping("/assignments/{assignmentId}")
     @RequireAuth(roles = {UserRole.TEACHER})
     public ResponseEntity<Void> deleteAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
@@ -101,4 +102,15 @@ public class AssignmentController {
         assignmentService.deleteAssignment(userId, assignmentId);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(
+            summary = "강의별 과제 목록 조회 (강사, 수강생)",
+            description = "특정 강의에 속한 모든 과제 목록을 최신순으로 조회합니다. STUDENT, TEACHER 권한 필요.")
+    @GetMapping("/lectures/{lectureId}/assignments")
+    @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
+    public List<AssignmentResponse> getAssignmentsByLectureId(
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
+        return assignmentService.getAssignmentsByLectureId(lectureId);
+    }
+
 }
