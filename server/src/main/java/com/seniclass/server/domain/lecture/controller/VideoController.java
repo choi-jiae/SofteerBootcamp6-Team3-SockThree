@@ -76,10 +76,10 @@ public class VideoController {
     }
 
     @Operation(
-            summary = "동영상 스트리밍 쿠키 리프레시 요청 (학생)",
+            summary = "동영상 스트리밍 쿠키 리프레시 요청 (강사, 학생)",
             description = "동영상을 스트리밍하는 도중 쿠키를 리프레시하는 요청입니다. 타이머로 자동 호출되어야 합니다.")
     @PostMapping("/{videoId}/refresh")
-    @RequireAuth(roles = {UserRole.STUDENT})
+    @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> refreshVideoSignedCookie(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
