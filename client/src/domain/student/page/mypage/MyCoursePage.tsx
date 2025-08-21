@@ -13,7 +13,6 @@ import type { LectureResponse } from "@/shared/api/lectures";
 import { isAfterDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 
-
 const MyCoursePage = () => {
   const navigate = useNavigate();
   const studentName = "홍길동";
@@ -46,7 +45,7 @@ const MyCoursePage = () => {
   });
 
   const handleCardClick = (id: number) => {
-    navigate(`/student/course/${id}/dashboard`);
+    navigate(`/course/${id}`);
   };
 
   const renderCourseCards = (course: CourseWithProgress) => (
@@ -88,9 +87,7 @@ const MyCoursePage = () => {
         emptyMessage="현재 수강 중인 강좌가 없습니다."
       />
       {!isFetchingNextPage && hasNextPage && (
-        <div ref={loadMoreDiv} className="h-4 w-full"/>
-    
-
+        <div ref={loadMoreDiv} className="h-4 w-full" />
       )}
     </div>
   );
@@ -106,7 +103,6 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithProgress => {
     isEnded: isAfterDay(lecture.startDate),
   };
 };
-
 
 const useMyCoursePageData = () => {
   const {
@@ -126,9 +122,8 @@ const useMyCoursePageData = () => {
     .map((lecture, index) => {
       if (!lecture) return null;
 
-      const curriculumData = lectureCurriculumQueries[index]?.data; 
+      const curriculumData = lectureCurriculumQueries[index]?.data;
       const videoProgressData = videoProgressQueries[index]?.data;
-
 
       const totalVideos = curriculumData?.lectureVideoCount || 0;
 
@@ -136,7 +131,6 @@ const useMyCoursePageData = () => {
       let completedVideos = 0;
 
       if (curriculumData?.chapters && videoProgressData) {
-
         curriculumData.chapters.forEach((chapter) => {
           chapter.videos?.forEach((video) => {
             const progress = videoProgressData.find(
@@ -158,7 +152,7 @@ const useMyCoursePageData = () => {
         lectureId: lecture.id,
         lecture,
         currentVideo: completedVideos,
-        maxVideo: totalVideos
+        maxVideo: totalVideos,
       };
     })
     .filter(Boolean); // null 값 제거
