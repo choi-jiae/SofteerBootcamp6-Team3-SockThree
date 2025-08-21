@@ -36,7 +36,7 @@ export const FunnelForm = ({
   return (
     <div
       ref={containerRef}
-      className="scroll-snap-y h-screen snap-mandatory overflow-y-auto scroll-smooth pb-[300px]"
+      className="scroll-snap-y h-[calc(100vh-210px)] snap-mandatory overflow-y-auto scroll-smooth pb-[300px]"
     >
       {stepKeys.map((stepKey, i) => {
         if (i > curStep) return null;
