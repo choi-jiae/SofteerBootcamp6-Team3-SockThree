@@ -2,6 +2,7 @@ import UploadVideoModal from "@/domain/instructor/component/video/UploadVideoMod
 import VideoList from "@/domain/instructor/component/video/VideoList";
 import Button from "@/shared/components/Button";
 import useModal from "@/shared/hook/useModal";
+import { UploadProvider } from "@/shared/context/UploadContext";
 
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -43,7 +44,7 @@ const VideoUploadPage = () => {
   };
 
   return (
-    <>
+    <UploadProvider>
       {/* 모달 */}
       <UploadVideoModal
         ref={modalRef}
@@ -66,7 +67,7 @@ const VideoUploadPage = () => {
           />
         ))}
       </div>
-    </>
+    </UploadProvider>
   );
 };
 
@@ -91,6 +92,7 @@ const toVideoListVM = (chapter: ChapterResponse) => ({
   chapterTitle: chapter.chapterName,
   videos: chapter.videos.map((video: VideoResponse) => ({
     id: video.videoId,
+    localVideoId: undefined, // 서버에서 받은 비디오 데이터는 localVideoId가 없음
     videoTitle: video.videoName,
     duration: video.videoDuration,
     uploadDate: new Date(video.videoUpdateDate),

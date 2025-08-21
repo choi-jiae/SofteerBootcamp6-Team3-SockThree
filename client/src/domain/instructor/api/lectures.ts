@@ -192,6 +192,7 @@ export const useCreatePresignedUrl = () => {
     }) => createPresignedUrl(lectureId, chapterId, data),
     onSuccess: (response, { lectureId, chapterId }) => {
       qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
+      qc.invalidateQueries({ queryKey: ["lecture", lectureId, "curriculum"] });
     },
   });
 };

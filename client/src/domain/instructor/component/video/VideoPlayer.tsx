@@ -28,13 +28,54 @@ const VideoPlayer = () => {
     streamVideo.isSuccess
   );
 
-  useEffect(() => {
+  const validateHlsManifest = async (url: string): Promise<boolean> => {
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      if (!response.ok) return false;
+
+      const text = await response.text();
+
+      // HLS 매니페스트 기본 구조 확인
+      const isValidM3U8 =
+        text.includes("#EXTM3U") || text.includes("#EXT-X-VERSION");
+
+      return isValidM3U8;
+    } catch {
+      return false;
+    }
+  };
+
+  const initializeHls = async () => {
+    if (!videoRef.current) return;
+
     const streamUrl = streamVideo.data?.streamUrl;
+
+    // 스트리밍 URL이 없거나 유효하지 않으면 초기화 중단
+    if (!streamUrl || !(await validateHlsManifest(streamUrl))) {
+      console.error("Invalid HLS manifest URL");
+      return;
+    }
+
+    // HLS.js를 사용하여 스트리밍 설정
+
     if (streamUrl && videoRef.current && Hls.isSupported()) {
-      const hls = new Hls();
+      const hls = new Hls({
+        xhrSetup: (xhr) => {
+          xhr.withCredentials = true;
+        },
+      });
+
       hls.loadSource(streamUrl);
       hls.attachMedia(videoRef.current);
     }
+  };
+
+  useEffect(() => {
+    initializeHls();
   }, [streamVideo.data]);
 
   if (streamVideo.isPending) {

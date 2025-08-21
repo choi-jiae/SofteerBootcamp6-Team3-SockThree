@@ -1,13 +1,5 @@
 import SideMenuVideoListItem from "@/domain/student/component/video/SideMenu/SideMenuVideoListItem";
-
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  isCompleted: boolean;
-  updatedDate: Date;
-  watchedTime?: number;
-}
+import type { VideoData } from "@/domain/student/component/video/SideMenu/SideMenuVideoListItem";
 interface SideMenuVideoListProps {
   videos: VideoData[];
   chapterId?: number;

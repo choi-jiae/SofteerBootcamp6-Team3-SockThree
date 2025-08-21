@@ -8,6 +8,7 @@ import DeleteIcon from "@/assets/icons/default/delete.svg?react";
 
 interface VideoData {
   id: number;
+  localVideoId?: string; // 업로드 중인 비디오의 로컬 ID
   videoTitle: string;
   duration: number;
   uploadDate: Date;
@@ -75,12 +76,12 @@ const VideoList = ({
         {/* VideoListItem 목록 (isListOpen일 때만 표시) */}
         {isListOpen && (
           <div className="flex flex-col gap-[.75rem] pt-[1.125rem] pb-[.75rem]">
-            {videos.map((video, idx) => (
+            {videos.map((video) => (
               <VideoListItem
                 key={video.id}
                 videoId={video.id}
+                localVideoId={video.localVideoId}
                 chapterId={chapterId}
-                index={idx + 1}
                 title={video.videoTitle}
                 duration={video.duration}
                 uploadDate={video.uploadDate}

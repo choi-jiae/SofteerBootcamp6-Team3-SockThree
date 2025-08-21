@@ -27,13 +27,8 @@ const getVideoProgressByVideoId = (videoId: number) =>
   videosApi.get<VideoProgressResponse>(`/progress/${videoId}/progress/my`);
 
 // 강의별 내 비디오 진행 상황 조회
-export const getVideoProgressByLectureId = (
-  lectureId: number,
-  pageable: Pageable
-) =>
-  videosApi.get<PageVideoProgressResponse>(`/progress/lectures/${lectureId}`, {
-    pageable,
-  });
+export const getCurrentStudentProgressByLecture = (lectureId: number) =>
+  videosApi.get<VideoProgressResponse[]>(`/progress/lectures/${lectureId}`);
 
 // 비디오 진행 상황 삭제
 const deleteVideoProgress = (progressId: number) =>
@@ -63,13 +58,10 @@ export const useVideoProgressByVideoId = (videoId: number) => {
   });
 };
 
-export const useVideoProgressByLectureId = (
-  lectureId: number,
-  pageable: Pageable
-) => {
+export const useVideoProgressByLectureId = (lectureId: number) => {
   return useQuery({
     queryKey: ["videoProgress", lectureId],
-    queryFn: () => getVideoProgressByLectureId(lectureId, pageable),
+    queryFn: () => getCurrentStudentProgressByLecture(lectureId),
   });
 };
 

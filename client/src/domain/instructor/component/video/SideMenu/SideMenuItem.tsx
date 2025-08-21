@@ -2,12 +2,7 @@ import { useState } from "react";
 import SideMenuChapterHeader from "@/domain/instructor/component/video/SideMenu/SideMenuChapterHeader";
 import SideMenuVideoList from "@/domain/instructor/component/video/SideMenu/SideMenuVideoList";
 
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-}
+import type { VideoData } from "@/domain/instructor/component/video/SideMenu/SideMenuVideoListItem";
 
 export interface VideoListData {
   contentsId?: number;
@@ -17,17 +12,10 @@ export interface VideoListData {
 
 interface SideMenuItemProps {
   videoLists: VideoListData[];
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
   isMenuOpen: boolean;
 }
 
-const SideMenuItem = ({
-  videoLists,
-  activeVideoId,
-  onSelectVideo,
-  isMenuOpen,
-}: SideMenuItemProps) => {
+const SideMenuItem = ({ videoLists, isMenuOpen }: SideMenuItemProps) => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
     videoLists.reduce(
       (acc, list) => {
@@ -64,8 +52,7 @@ const SideMenuItem = ({
               {open && list.videos && (
                 <SideMenuVideoList
                   videos={list.videos}
-                  activeVideoId={activeVideoId}
-                  onSelectVideo={onSelectVideo}
+                  chapterId={list.contentsId}
                   isMenuOpen={isMenuOpen}
                 />
               )}

@@ -5,19 +5,13 @@ import MenuIcon from "@/assets/icons/default/menu.svg?react";
 import SideMenuItem from "@/domain/instructor/component/video/SideMenu/SideMenuItem";
 
 import { formatDate } from "@/shared/utils/dateUtils";
-import { useLectureCurriculum } from "@/shared/api/lectures";
+import { useLecture, useLectureCurriculum } from "@/shared/api/lectures";
 import type {
   ChapterResponse,
   VideoResponse,
 } from "@/domain/instructor/page/course/VideoUploadPage";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
-
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-}
+import type { VideoData } from "@/domain/instructor/component/video/SideMenu/SideMenuVideoListItem";
 
 export interface VideoListData {
   contentsId: number;
@@ -25,25 +19,14 @@ export interface VideoListData {
   videos: VideoData[];
 }
 
-interface SideMenuProps {
-  courseTitle: string;
-  startDate: Date;
-  endDate: Date;
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
-}
-
-const SideMenu = ({
-  courseTitle,
-  startDate,
-  endDate,
-  activeVideoId,
-  onSelectVideo,
-}: SideMenuProps) => {
+const SideMenu = () => {
   const { courseId } = useNumberParams(["courseId"]);
   const lectureId = courseId || 0;
   const { chapters } = useCurriculumData(lectureId);
   const [isOpen, setIsOpen] = useState(true);
+
+  const { data: lectureData } = useLecture(lectureId);
+  const { name: courseTitle, startDate, endDate } = lectureData || {};
 
   const handelMenu = () => {
     setIsOpen(!isOpen);
@@ -76,12 +59,7 @@ const SideMenu = ({
       </div>
 
       {/* 챕터/비디오 목록 */}
-      <SideMenuItem
-        videoLists={chapters}
-        activeVideoId={activeVideoId}
-        onSelectVideo={onSelectVideo}
-        isMenuOpen={isOpen}
-      />
+      <SideMenuItem videoLists={chapters} isMenuOpen={isOpen} />
     </aside>
   );
 };
@@ -94,6 +72,7 @@ const toChapterVM = (chapter: ChapterResponse) => ({
     videoTitle: video.videoName,
     duration: video.videoDuration,
     updatedDate: new Date(video.videoUpdateDate),
+    streamable: video.streamable,
   })),
 });
 

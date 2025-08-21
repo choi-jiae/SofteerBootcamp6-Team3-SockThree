@@ -1,34 +1,24 @@
 import SideMenuVideoListItem from "@/domain/instructor/component/video/SideMenu/SideMenuVideoListItem";
-
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-}
+import type { VideoData } from "@/domain/instructor/component/video/SideMenu/SideMenuVideoListItem";
 interface SideMenuVideoListProps {
   videos: VideoData[];
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
+  chapterId?: number;
   isMenuOpen: boolean;
 }
 
 const SideMenuVideoList = ({
   videos,
-  activeVideoId,
-  onSelectVideo,
+  chapterId,
   isMenuOpen,
 }: SideMenuVideoListProps) => {
   return (
     <ul className="flex flex-col">
       {videos.map((video) => {
-        const active = video.id === activeVideoId;
         return (
           <SideMenuVideoListItem
             key={video.id}
             video={video}
-            isActive={active}
-            onSelectVideo={() => onSelectVideo}
+            chapterId={chapterId}
             isMenuOpen={isMenuOpen}
           />
         );

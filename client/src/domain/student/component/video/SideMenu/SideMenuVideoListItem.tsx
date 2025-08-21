@@ -1,5 +1,7 @@
 import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
+
 import { useNavigate } from "react-router";
 
 export interface VideoData {
@@ -7,6 +9,7 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
+  releasedDate?: Date;
   watchedTime?: number;
   isCompleted?: boolean;
 }
@@ -24,6 +27,7 @@ const SideMenuVideoListItem = ({
   const { courseId, videoId } = useNumberParams(["courseId", "videoId"]);
   const navigate = useNavigate();
   const isActiveVideo = videoId === video.id;
+  const isPublished = isBeforeDay(video.releasedDate);
 
   const handleSelectVideo = (id: number) => {
     navigate(`/course/${courseId}/curriculum/chapter/${chapterId}/video/${id}`);
@@ -31,7 +35,7 @@ const SideMenuVideoListItem = ({
 
   return (
     <li key={video.id}>
-      {isMenuOpen && (
+      {isMenuOpen && isPublished && (
         <button
           onClick={() => handleSelectVideo(video.id)}
           className={`typo-label-1 flex w-full cursor-pointer items-center gap-3 bg-white p-5 text-left text-black ${

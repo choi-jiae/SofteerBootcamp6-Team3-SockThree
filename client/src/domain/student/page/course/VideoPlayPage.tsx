@@ -1,84 +1,43 @@
 import VideoPlayer from "@/domain/student/component/video/VideoPlayer";
-import VideoSidebar from "@/domain/student/component/video/SideMenu/SideMenu";
-import { useState } from "react";
+import SideMenu from "@/domain/student/component/video/SideMenu/SideMenu";
+import { useLectureCurriculum } from "@/shared/api/lectures";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { useNavigate } from "react-router";
+import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
+
 const VideoPlayPage = () => {
-  const [activeVideoId, setActiveVideoId] = useState<number>();
-  const videoTitle = "OT 및 준비물";
-  const videoDescription =
-    "이 영상에서는 골프를 시작하기 위한 준비물과 OT 내용을 소개합니다.";
+  const {
+    courseId: lectureId,
+    chapterId,
+    videoId,
+  } = useNumberParams(["courseId", "chapterId", "videoId"]);
+  const navigate = useNavigate();
 
-  const videoLists = [
-    {
-      contentsId: 1,
-      contentsTitle: "1. 골프의 기초",
-      completedVideos: 1,
-      totalVideos: 3,
-      videos: [
-        {
-          id: 101,
-          videoTitle: "OT 및 준비물",
-          duration: 372, // 6분 12초
-          updatedDate: new Date(),
-          isCompleted: true,
-        },
-        {
-          id: 102,
-          videoTitle: "그립 잡기",
-          duration: 765, // 12분 45초
-          updatedDate: new Date(),
-        },
-        {
-          id: 103,
-          videoTitle: "어드레스 세팅",
-          duration: 603,
-          updatedDate: new Date(),
-        },
-      ],
-    },
-    {
-      contentsId: 2,
-      contentsTitle: "2. 스윙 만들기",
-      completedVideos: 0,
-      totalVideos: 2,
-      videos: [
-        {
-          id: 201,
-          videoTitle: "백스윙",
-          duration: 591,
-          updatedDate: new Date(),
-        },
-        {
-          id: 202,
-          videoTitle: "다운스윙",
-          duration: 680,
-          updatedDate: new Date(),
-        },
-      ],
-    },
-  ];
+  const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
 
+  const video = curriculumData?.chapters
+    .find((chapter) => chapter.chapterId === chapterId)
+    ?.videos.find((video) => video.videoId === videoId);
+
+  const handleBack = () => {
+    navigate(`/course/${lectureId}/curriculum`);
+  };
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
-        <h1 className="typo-title-1">{videoTitle}</h1>
+        <div className="flex h-[2.8125rem] flex-row items-center justify-start gap-3">
+          <button className="cursor-pointer" onClick={handleBack}>
+            <ArrowLeft className="w-[1.875rem]" />
+          </button>
+          <h1 className="typo-title-1">{video?.videoName}</h1>
+        </div>
         <p className="typo-label-1 w-[62.5rem] text-gray-500">
-          {videoDescription}
+          {video?.videoDescription}
         </p>
 
         <VideoPlayer />
       </div>
-      <VideoSidebar
-        courseTitle="골프 함께 시작해요"
-        startDate={new Date("2023-10-01")}
-        endDate={new Date("2023-12-31")}
-        completedVideos={1}
-        totalVideos={5}
-        videoLists={videoLists}
-        activeVideoId={activeVideoId}
-        onSelectVideo={(id) => {
-          setActiveVideoId(id);
-        }}
-      />
+      <SideMenu />
     </div>
   );
 };
