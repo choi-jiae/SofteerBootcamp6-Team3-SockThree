@@ -17,33 +17,10 @@ import {
 } from "@/domain/student/api/videos";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 
-export interface VideoData {
-  id: number;
-  videoTitle: string;
-  duration: number;
-  updatedDate: Date;
-  watchedTime?: number;
-  isCompleted?: boolean;
-}
-
-export interface VideoListData {
-  contentsId?: number;
-  contentsTitle?: string;
-  videos?: VideoData[];
-  completedVideos?: number;
-  totalVideos?: number;
-}
+import type { VideoListData } from "@/domain/student/component/video/SideMenu/SideMenuItem";
 
 interface SideMenuProps {
-  courseTitle: string;
-  startDate: Date;
-  endDate: Date;
-  completedVideos?: number;
-  totalVideos?: number;
-  videoLists: VideoListData[];
-  activeVideoId?: number;
   isProgress?: boolean;
-  onSelectVideo?: (videoId: number) => void;
 }
 
 const SideMenu = ({ isProgress = true }: SideMenuProps) => {
@@ -54,9 +31,6 @@ const SideMenu = ({ isProgress = true }: SideMenuProps) => {
   const { name: courseTitle, startDate, endDate } = lectureData || {};
   const { chapters, totalVideos, completedVideos } =
     useCombinedVideoData(lectureId);
-  console.log("totalVideos", totalVideos);
-  console.log("completedVideos", completedVideos);
-  console.log("chapters", chapters);
 
   const handelMenu = () => {
     setIsOpen(!isOpen);
@@ -115,6 +89,7 @@ const toChapterVM = (chapter: ChapterResponse) => ({
     videoTitle: video.videoName,
     duration: video.videoDuration,
     updatedDate: new Date(video.videoUpdateDate),
+    releasedDate: new Date(video.videoPublicationDate),
   })),
 });
 
@@ -128,7 +103,7 @@ const toProgressVM = (progress: VideoProgressResponse) => ({
 
 const useCurriculumData = (lectureId: number) => {
   const { data: curriculumData, isLoading } = useLectureCurriculum(lectureId);
-  console.log("curriculumData", curriculumData);
+
   return {
     lectureId: curriculumData?.lectureId || 0,
     lectureVideoCount: curriculumData?.lectureVideoCount || 0,

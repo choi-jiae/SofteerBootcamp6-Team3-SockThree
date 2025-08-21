@@ -3,6 +3,7 @@ import TriangleDown from "@/assets/icons/default/triangle-down.svg?react";
 
 interface SideMenuChapterHeaderProps {
   id: number;
+  isVideosAvailable: boolean;
   title?: string;
   isOpen: boolean;
   onToggle: (id: number) => void;
@@ -11,12 +12,13 @@ interface SideMenuChapterHeaderProps {
 
 const SideMenuChapterHeader = ({
   id,
+  isVideosAvailable,
   title,
   isOpen,
   onToggle,
   isMenuOpen,
 }: SideMenuChapterHeaderProps) => {
-  if (!isMenuOpen) return null;
+  if (!isMenuOpen || !isVideosAvailable) return null;
 
   return (
     <button

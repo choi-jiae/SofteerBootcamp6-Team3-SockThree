@@ -15,6 +15,7 @@ export interface VideoData {
   videoTitle: string;
   duration: number;
   updatedDate: Date;
+  releaseDate: Date;
   watchedTime?: number;
   isCompleted?: boolean;
 }
@@ -29,7 +30,6 @@ export interface VideoListData {
 
 const CourseDetailVideoListPage = () => {
   const { chapters } = useCombinedVideoData(1);
-  console.log("chapters", chapters);
 
   let globalVideoIndex = 0;
 
@@ -73,7 +73,7 @@ const toProgressVM = (progress: VideoProgressResponse) => ({
 
 const useCurriculumData = (lectureId: number) => {
   const { data: curriculumData, isLoading } = useLectureCurriculum(lectureId);
-  console.log("curriculumData", curriculumData);
+
   return {
     lectureId: curriculumData?.lectureId || 0,
     lectureVideoCount: curriculumData?.lectureVideoCount || 0,
