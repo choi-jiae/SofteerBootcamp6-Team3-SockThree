@@ -1,5 +1,5 @@
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
-import { LEVEL } from "@/shared/contstant/levels.ts";
+import { LEVEL, type LevelType } from "@/shared/contstant/levels.ts";
 import Chips from "@/shared/components/Chips.tsx";
 
 const LevelStep = () => {
@@ -7,8 +7,8 @@ const LevelStep = () => {
   const { data, errors: globalErrors } = state;
   const idx = steps.findIndex((s) => s.id === "LEVEL");
 
-  const onChangeLevel = (selected: string) => {
-    const patch = { level: selected };
+  const onChangeLevel = (key: LevelType) => {
+    const patch = { level: key };
     const res = tryNext(patch);
     if (!res.ok) {
       setPartial(patch);
@@ -31,8 +31,8 @@ const LevelStep = () => {
             type="level"
             title={value.title}
             description={value.description}
-            selected={data.level === value.title}
-            onClick={() => onChangeLevel(value.title)}
+            selected={data.level === (key as LevelType)}
+            onClick={() => onChangeLevel(key as LevelType)}
           />
         ))}
       </div>

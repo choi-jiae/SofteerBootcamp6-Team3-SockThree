@@ -8,7 +8,7 @@ export const initialFormData: CourseFormData = {
   category: "",
   subCategory: "",
   subCategoryId: 1, // SUB_CATEGORY_ID 서버 전달용
-  level: "",
+  level: undefined,
   startDate: undefined,
   endDate: undefined,
   maxHeadCount: null,

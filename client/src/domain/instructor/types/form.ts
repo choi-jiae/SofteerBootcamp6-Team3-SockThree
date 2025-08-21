@@ -1,3 +1,5 @@
+import type { LevelType } from "@/shared/contstant/levels.ts";
+
 export type StepId =
   | "CATEGORY"
   | "SUB_CATEGORY"
@@ -28,7 +30,7 @@ export interface CourseFormData {
   category: string;
   subCategory: string;
   subCategoryId: number | null; // SUB_CATEGORY_ID
-  level: string;
+  level: LevelType | undefined; // LEVEL
   startDate: Date | undefined; // DURATION
   endDate: Date | undefined; // DURATION
   maxHeadCount: number | null;
