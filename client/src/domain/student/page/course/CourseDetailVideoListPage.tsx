@@ -18,11 +18,19 @@ const CourseDetailVideoListPage = () => {
   const { chapters } = useCombinedVideoData(courseId!);
 
   return (
-    <div className="flex w-full flex-col gap-[1.5rem]">
-      {chapters.map((content) => {
-        return <VideoList key={content.contentsId} content={content} />;
-      })}
-    </div>
+    <>
+      {chapters.length === 0 ? (
+        <div className="flex w-full h-[6.25rem] items-center justify-center">
+          <p className="typo-body-5 text-gray-500">강의가 없습니다.</p>
+        </div>
+      ) : (
+        <div className="flex w-full flex-col gap-[1.5rem]">
+          {chapters.map((content) => {
+            return <VideoList key={content.contentsId} content={content} />;
+          })}
+        </div>
+      )}
+    </>
   );
 };
 
