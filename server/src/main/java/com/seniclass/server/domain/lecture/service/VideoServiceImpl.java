@@ -185,15 +185,21 @@ public class VideoServiceImpl implements VideoService {
             throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
         }
 
-        // 4. Signed Cookie 설정
+        // 4. 학생의 경우 공개일자 이전에 스트리밍 불가능
+        if (user.getRole() == UserRole.STUDENT
+                && video.getPublicationDateTime().isAfter(LocalDateTime.now())) {
+            throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
+        }
+
+        // 5. Signed Cookie 설정
         CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
 
-        // 5) Set-Cookie 헤더 세팅 (중요 속성 포함)
+        // 6) Set-Cookie 헤더 세팅 (중요 속성 포함)
         response.addHeader("Set-Cookie", toSetCookie(cookies.policyHeaderValue()));
         response.addHeader("Set-Cookie", toSetCookie(cookies.keyPairIdHeaderValue()));
         response.addHeader("Set-Cookie", toSetCookie(cookies.signatureHeaderValue()));
 
-        // 6. 썸네일 URL 생성
+        // 7. 썸네일 URL 생성
         String thumbnailUrl = null;
         if (video.getThumbnailKey() != null) {
             thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());
