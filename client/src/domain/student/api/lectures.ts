@@ -1,20 +1,30 @@
 import { createApi } from "@/shared/api/core/createApi";
+import { getTeacherWidget } from "@/shared/api/lectures";
 import type { Components } from "@/shared/types/openapi-type";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
 
 /* Lecture 관련 타입 정의 */
+export type Pageable = Components["schemas"]["Pageable"];
 export type MyLectureStatusWidgetResponse =
   Components["schemas"]["MyLectureStatusWidgetResponse"];
 
+export type PageLectureBannerResponse =
+  Components["schemas"]["PageLectureBannerResponse"];
+
+export type LectureBannerResponse =
+  Components["schemas"]["LectureBannerResponse"];
 /* Lectures */
 
 const getLectureSideInfoMyStatus = (lectureId: number) =>
   lecturesApi.get<MyLectureStatusWidgetResponse>(
     `/${lectureId}/side-widget/my-lecture-status`
   );
+
+const getNearlyFullLectures = (pageable: Pageable) =>
+  lecturesApi.get<PageLectureBannerResponse>("/nearly-full", pageable);
 
 export const useLectureSideInfoMyStatus = (lectureId: number | undefined) => {
   return useQuery({
@@ -27,4 +37,39 @@ export const useLectureSideInfoMyStatus = (lectureId: number | undefined) => {
     },
     enabled: !!lectureId,
   });
+};
+
+export const useNearlyFullLectures = (pageable: Pageable) => {
+  return useQuery({
+    queryKey: ["nearlyFullLectures"],
+    queryFn: () => getNearlyFullLectures(pageable),
+  });
+};
+
+export const useNearlyFullLectureCards = (size: number) => {
+  const { data: nearlyFullLecturesData } = useNearlyFullLectures({
+    page: 0,
+    size: size,
+  });
+
+  const lectureIds =
+    nearlyFullLecturesData?.content?.map(
+      (lecture: LectureBannerResponse) => lecture.lectureId
+    ) || [];
+
+  const teacherQueries = useQueries({
+    queries: lectureIds.map((lectureId) => ({
+      queryKey: ["teacher-widget", lectureId],
+      queryFn: () => getTeacherWidget(lectureId),
+      enabled: !!lectureId,
+    })),
+  });
+
+  return {
+    nearlyFullLecturesData,
+    teacherQueries,
+    isLoading:
+      !nearlyFullLecturesData ||
+      teacherQueries.some((query: any) => query?.isLoading),
+  };
 };

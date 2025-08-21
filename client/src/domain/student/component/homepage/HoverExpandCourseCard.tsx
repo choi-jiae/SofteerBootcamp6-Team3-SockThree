@@ -3,22 +3,22 @@ import PersonIcon from "@/assets/icons/default/person.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 import RoundTooltip from "@/shared/components/RoundTooltip";
 
-type HoverExpandCourseCardProps = {
-  cardData: {
-    id: number;
-    title: string;
-    description?: string;
-    tags: string[];
-    teacherName: string;
-    teacherImg: string;
-    nowStudents: number;
-    maxStudents: number;
-    courseImg: string;
-  };
+export interface HoverExpandCourseCardProps {
+  cardData: CardData;
   isActive: boolean;
-};
+}
 
-type CardData = HoverExpandCourseCardProps["cardData"];
+export interface CardData {
+  id: number;
+  title: string;
+  mainCategoryName: string;
+  subCategoryName: string;
+  teacherName: string;
+  teacherImg: string;
+  nowStudents: number;
+  maxStudents: number;
+  courseImg: string;
+}
 
 const HoverExpandCourseCard = ({
   cardData,
@@ -76,9 +76,11 @@ const cardTopContainer = (cardData: CardData) => {
         <span className="typo-body-6">{cardData.teacherName}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">
-        {cardData.tags?.map((tag, index) => (
-          <Chips key={index} type="field" title={tag} interactive={false} />
-        ))}
+        {[cardData.mainCategoryName, cardData.subCategoryName]?.map(
+          (tag, index) => (
+            <Chips key={index} type="field" title={tag} interactive={false} />
+          )
+        )}
       </div>
     </div>
   );
@@ -88,9 +90,6 @@ const cardBottomContainer = (cardData: CardData) => {
   return (
     <div className="flex w-full flex-row items-end justify-between gap-2">
       <div className="flex w-full flex-col gap-[.5rem]">
-        <p className="typo-body-6 truncate text-white/60">
-          {cardData.description}
-        </p>
         <p className="typo-title-1 truncate">{cardData.title}</p>
       </div>
       <div className="W-[32.0625rem] flex flex-col items-center gap-y-[.25rem]">
