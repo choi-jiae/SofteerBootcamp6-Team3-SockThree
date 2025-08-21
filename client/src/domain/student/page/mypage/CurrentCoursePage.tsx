@@ -64,8 +64,6 @@ const CurrentCoursePage = () => {
       teacherName={course.teacherName}
       title={course.title}
       days={course.days}
-      startTime={course.startTime}
-      endTime={course.endTime}
       currentVideo={course.currentVideo}
       maxVideo={course.maxVideo}
       isEnded={course.isEnded}

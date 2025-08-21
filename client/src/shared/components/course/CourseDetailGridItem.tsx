@@ -9,14 +9,14 @@ import {
 } from "@/domain/student/api/bookmarks";
 
 interface CourseDetailGridItemProps {
-  courseId: number;
+  courseId?: number;
   imageUrl?: string;
   teacherName?: string;
   title?: string;
   days?: string[];
   rating?: number;
   reviews?: number;
-  price: number;
+  price?: number;
   isEnded?: boolean;
   isHeartButton?: boolean;
   isHearted?: boolean;

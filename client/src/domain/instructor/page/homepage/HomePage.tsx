@@ -39,6 +39,7 @@ const HomePage = () => {
       reviews: faker.number.int({ min: 0, max: 500 }),
       price: faker.number.int({ min: 100000, max: 5000000 }),
       isHeartButton: false,
+      isHearted: false,
     };
   };
 
