@@ -8,6 +8,7 @@ import DeleteIcon from "@/assets/icons/default/delete.svg?react";
 
 interface VideoData {
   id: number;
+  localVideoId?: string; // 업로드 중인 비디오의 로컬 ID
   videoTitle: string;
   duration: number;
   uploadDate: Date;
@@ -79,6 +80,7 @@ const VideoList = ({
               <VideoListItem
                 key={video.id}
                 videoId={video.id}
+                localVideoId={video.localVideoId}
                 chapterId={chapterId}
                 title={video.videoTitle}
                 duration={video.duration}

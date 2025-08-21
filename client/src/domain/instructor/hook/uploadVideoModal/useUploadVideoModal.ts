@@ -7,6 +7,7 @@ import { useSelectVideo } from "@/domain/instructor/hook/uploadVideoModal/useSel
 import { useUpdateChapterTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateChapterTitle";
 import { useUploadVideoValidation } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoValidation";
 import { useUploadVideo } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideo";
+import { useUploadContext } from "@/shared/context/UploadContext";
 interface VideoData {
   id: string;
   file: File;
@@ -25,6 +26,9 @@ export const useUploadVideoModal = ({
   initialTitle = "",
   onClose,
 }: UseUploadVideoModalProps) => {
+  // Context에서 업로드 상태 가져오기
+  const { clearProgress } = useUploadContext();
+
   // 비디오 선택 훅 사용
   const {
     selectedVideos,
@@ -95,6 +99,7 @@ export const useUploadVideoModal = ({
   const resetState = () => {
     resetSelectedVideos();
     resetTitle();
+    clearProgress(); // 업로드 진행 상태도 초기화
   };
 
   const updateChapter = useUpdateChapter();
@@ -144,6 +149,7 @@ export const useUploadVideoModal = ({
     }
 
     try {
+      onClose();
       if (chapterId) {
         // 챕터 수정 모드
         const updateResult = await handleUpdateChapter(chapterId);
@@ -163,7 +169,7 @@ export const useUploadVideoModal = ({
       }
 
       resetState();
-      onClose();
+
       return true;
     } catch (error) {
       console.error("업로드 중 예외 발생:", error);
