@@ -1,6 +1,6 @@
 import ExpandSearchBar from "@/domain/student/component/homepage/ExpandSearchBar";
-import HoverExpandCourseCardView from "@/domain/student/view/HoverExpandCourseCardView";
-import RecommendedCourseListView from "@/domain/student/view/RecommendedCourseListView";
+import HoverExpandCourseCardComponent from "@/domain/student/component/homepage/HoverExpandCourseCardContainer";
+import RecommendedCourseListComponent from "@/domain/student/component/homepage/RecommendedCourseListContainer";
 
 import RotatedCheckIcon from "@/assets/icons/default/rotated-check.svg?react";
 import Button from "@/shared/components/Button";
@@ -20,10 +20,10 @@ const HomePage = () => {
         </div>
         <ExpandSearchBar />
       </div>
-      <HoverExpandCourseCardView />
+      <HoverExpandCourseCardComponent />
       <hr className="my-[3.375rem] h-[.0625rem] w-full text-gray-500" />
       <div className="flex h-[21.5rem] w-full flex-row items-end justify-between">
-        <RecommendedCourseListView />
+        <RecommendedCourseListComponent />
         <Button variant="outline" textSize="title2">
           추천 강좌 둘러보기
         </Button>
