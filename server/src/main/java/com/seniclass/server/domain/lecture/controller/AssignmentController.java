@@ -10,8 +10,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Encoding;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -27,30 +27,30 @@ public class AssignmentController {
 
     private final AssignmentService assignmentService;
 
-
     @Operation(
             summary = "과제 생성 (강사)",
             description = "강사가 새로운 과제를 생성합니다. TEACHER 권한 필요.",
             requestBody =
-            @RequestBody(
-                    content =
-                    @Content(
-                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
-                            encoding = {
-                                    @Encoding(
-                                            name = "request",
-                                            contentType =
-                                                    MediaType.APPLICATION_JSON_VALUE),
-                                    @Encoding(name = "file", contentType = "application/octet-stream")
-                            })))
+                    @RequestBody(
+                            content =
+                                    @Content(
+                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                                            encoding = {
+                                                @Encoding(
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
+                                                @Encoding(
+                                                        name = "file",
+                                                        contentType = "application/octet-stream")
+                                            })))
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentResponse createAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "과제 생성에 필요한 정보") @Valid @RequestPart
                     AssignmentCreateRequest request,
-            @Parameter(description = "과제 생성에 필요한 파일") @RequestPart
-            MultipartFile file) {
+            @Parameter(description = "과제 생성에 필요한 파일") @RequestPart MultipartFile file) {
         return assignmentService.createAssignment(userId, request, file);
     }
 
@@ -66,17 +66,19 @@ public class AssignmentController {
             summary = "과제 수정 (강사)",
             description = "강사가 과제 정보를 수정합니다. TEACHER 권한 필요.",
             requestBody =
-            @RequestBody(
-                    content =
-                    @Content(
-                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
-                            encoding = {
-                                    @Encoding(
-                                            name = "request",
-                                            contentType =
-                                                    MediaType.APPLICATION_JSON_VALUE),
-                                    @Encoding(name = "file", contentType = "application/octet-stream")
-                            })))
+                    @RequestBody(
+                            content =
+                                    @Content(
+                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                                            encoding = {
+                                                @Encoding(
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
+                                                @Encoding(
+                                                        name = "file",
+                                                        contentType = "application/octet-stream")
+                                            })))
     @PutMapping(value = "/{assignmentId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentResponse updateAssignment(
@@ -84,7 +86,8 @@ public class AssignmentController {
             @Parameter(description = "수정할 과제 ID") @PathVariable Long assignmentId,
             @Parameter(description = "과제 수정에 필요한 정보") @Valid @RequestPart
                     AssignmentUpdateRequest request,
-            @Parameter(description = "과제 수정에 필요한 파일") @RequestPart(required = false) MultipartFile file) {
+            @Parameter(description = "과제 수정에 필요한 파일") @RequestPart(required = false)
+                    MultipartFile file) {
         return assignmentService.updateAssignment(userId, assignmentId, request, file);
     }
 

@@ -6,7 +6,8 @@ import com.seniclass.server.domain.lecture.dto.response.AssignmentResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AssignmentService {
-    AssignmentResponse createAssignment(Long userId, AssignmentCreateRequest request, MultipartFile file);
+    AssignmentResponse createAssignment(
+            Long userId, AssignmentCreateRequest request, MultipartFile file);
 
     AssignmentResponse getAssignment(Long assignmentId);
 

@@ -11,9 +11,8 @@ import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import com.seniclass.server.global.exception.CommonException;
-import java.util.Objects;
-
 import com.seniclass.server.global.service.FileStorageService;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +31,8 @@ public class AssignmentServiceImpl implements AssignmentService {
     private final S3Service s3Service;
 
     @Override
-    public AssignmentResponse createAssignment(Long userId, AssignmentCreateRequest request, MultipartFile file) {
+    public AssignmentResponse createAssignment(
+            Long userId, AssignmentCreateRequest request, MultipartFile file) {
         Lecture lecture =
                 lectureRepository
                         .findById(request.lectureId())
@@ -40,7 +40,9 @@ public class AssignmentServiceImpl implements AssignmentService {
 
         validateTeacherOwnership(userId, lecture);
 
-        String fileKey = fileStorageService.storeFile(file, String.format(ASSIGNMENT_FILE_SUBDIRECTORY, lecture.getId()));
+        String fileKey =
+                fileStorageService.storeFile(
+                        file, String.format(ASSIGNMENT_FILE_SUBDIRECTORY, lecture.getId()));
 
         Assignment assignment =
                 Assignment.createAssignment(
@@ -73,16 +75,23 @@ public class AssignmentServiceImpl implements AssignmentService {
         // 2. 요청자 권한 검증
         validateTeacherOwnership(userId, assignment.getLecture());
 
-
         // 3. 파일 포함한 업데이트인지 확인
         String fileKey = null;
-        if ( file != null && !file.isEmpty()) {
+        if (file != null && !file.isEmpty()) {
             fileStorageService.deleteFile(assignment.getFileKey());
-            fileKey = fileStorageService.storeFile(file, String.format(ASSIGNMENT_FILE_SUBDIRECTORY, assignment.getLecture().getId()));
+            fileKey =
+                    fileStorageService.storeFile(
+                            file,
+                            String.format(
+                                    ASSIGNMENT_FILE_SUBDIRECTORY, assignment.getLecture().getId()));
         }
 
         assignment.updateAssignment(
-                request.title(), request.content(), request.fileLink(), request.dueDateTime(), fileKey);
+                request.title(),
+                request.content(),
+                request.fileLink(),
+                request.dueDateTime(),
+                fileKey);
 
         return AssignmentResponse.from(assignment, null);
     }
