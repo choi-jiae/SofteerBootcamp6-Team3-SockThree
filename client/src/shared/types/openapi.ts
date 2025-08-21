@@ -338,8 +338,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 동영상 스트리밍 요청 (학생)
-         * @description 학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.
+         * 동영상 스트리밍 요청 (강사, 학생)
+         * @description 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.
          */
         post: operations["streamVideo"];
         delete?: never;
@@ -1107,6 +1107,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/nearly-full": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * [Page] 마감 임박 강좌 (학생)
+         * @description 마감 임박한 강좌들을 조회합니다.
+         */
+        get: operations["getNearlyFullLectures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/average-info": {
         parameters: {
             query?: never;
@@ -1368,26 +1388,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/interests/subcategory/{subCategoryId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * 서브 카테고리로 관심 카테고리 삭제 (수강생)
-         * @description 서브 카테고리 ID로 관심 카테고리를 삭제합니다.
-         */
-        delete: operations["removeInterestingCategoryBySubCategory"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/enrollments/{enrollmentId}": {
         parameters: {
             query?: never;
@@ -1567,6 +1567,8 @@ export interface components {
              * @enum {string}
              */
             gender: "MALE" | "FEMALE";
+            /** @description 프로필 이미지 */
+            imagePresignedURL: string;
         };
         /** @description 리뷰 수정 요청 */
         ReviewUpdateRequest: {
@@ -1645,10 +1647,15 @@ export interface components {
              */
             lectureId: number;
             /**
+             * @description 질문 제목
+             * @example 자바의 다형성 질문
+             */
+            questionTitle: string;
+            /**
              * @description 질문 내용
              * @example 자바의 다형성에 대해 자세히 설명해주세요.
              */
-            question: string;
+            questionContent: string;
         };
         /** @description 강의 QnA 응답 */
         LectureQnaResponse: {
@@ -1681,15 +1688,20 @@ export interface components {
              */
             lectureName: string;
             /**
+             * @description 질문 제목
+             * @example 자바의 다형성 질문
+             */
+            questionTitle: string;
+            /**
              * @description 질문 내용
              * @example 자바의 다형성에 대해 자세히 설명해주세요.
              */
-            question: string;
+            questionContent: string;
             /**
              * @description 답변 내용
              * @example 다형성은 하나의 객체가...
              */
-            answer: string;
+            answer?: string;
             /**
              * @description 답변 여부
              * @example true
@@ -1700,13 +1712,13 @@ export interface components {
              * @description 질문 생성일시
              * @example 2023-12-01T10:00:00
              */
-            questionCreatedAt: string;
+            createdAt: string;
             /**
              * Format: date-time
-             * @description 마지막 수정일시
+             * @description 답변 생성일시
              * @example 2023-12-01T11:00:00
              */
-            lastModifiedAt: string;
+            answeredAt?: string;
         };
         /** @description 강의 QnA 답변 요청 */
         LectureQnaAnswerRequest: {
@@ -2148,6 +2160,11 @@ export interface components {
              * @example cdn.seniclass.com/lectures/{lecture_id}/chapters/{chapter_id}/video/{video_id}/hls/master.m3u8
              */
             streamUrl: string;
+            /**
+             * @description 썸네일 이미지 URL
+             * @example https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg
+             */
+            thumbnailUrl?: string;
         };
         /** @description 관심 카테고리 추가 요청 */
         InterestingCategoryRequest: {
@@ -2479,16 +2496,11 @@ export interface components {
              */
             accessToken: string;
             /**
-             * @description 토큰 타입
-             * @example Bearer
+             * @description 사용자 역할
+             * @example STUDENT
+             * @enum {string}
              */
-            tokenType: string;
-            /**
-             * Format: int64
-             * @description 토큰 만료 시간 (초)
-             * @example 3600
-             */
-            expiresIn: number;
+            userRole: "STUDENT" | "TEACHER" | "ADMIN";
         };
         /** @description 로그인 요청 */
         LoginRequest: {
@@ -2974,10 +2986,10 @@ export interface components {
              * @description QnA ID
              */
             qnaId: number;
-            /** @description 질문 */
-            question: string;
+            /** @description 질문 제목 */
+            questionTitle: string;
             /** @description 답변 */
-            answer: string;
+            answer?: string;
             /** @description 학생 이름 */
             studentName: string;
             /** @description 강의 이름 */
@@ -3008,6 +3020,11 @@ export interface components {
             nextVideoTitle: string;
             /** @description 다음 강좌 설명 */
             nextVideoDescription: string;
+            /**
+             * @description 썸네일 이미지 URL
+             * @example https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg
+             */
+            thumbnailUrl?: string;
         };
         /** @description 과제 위젯 응답 */
         AssignmentWidgetResponse: {
@@ -3246,6 +3263,11 @@ export interface components {
              * @example false
              */
             isVideoOpened?: boolean;
+            /**
+             * @description 썸네일 이미지 URL
+             * @example https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg
+             */
+            thumbnailUrl?: string;
         };
         /** @description 강의 배너 응답 */
         LectureBannerResponse: {
@@ -3305,6 +3327,24 @@ export interface components {
              * @example 2
              */
             lectureDuration: number;
+        };
+        PageLectureBannerResponse: {
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int32 */
+            size?: number;
+            content?: components["schemas"]["LectureBannerResponse"][];
+            /** Format: int32 */
+            number?: number;
+            sort?: components["schemas"]["SortObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
+            empty?: boolean;
         };
         /** @description 강의 평균 정보 응답 */
         LectureAverageInfoResponse: {
@@ -3486,9 +3526,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["StudentUpdateRequest"];
+                "multipart/form-data": {
+                    request: components["schemas"]["StudentUpdateRequest"];
+                    /** Format: binary */
+                    file?: string;
+                };
             };
         };
         responses: {
@@ -4153,9 +4197,11 @@ export interface operations {
     };
     finalizeVideoUpload: {
         parameters: {
-            query?: {
+            query: {
                 /** @description HLS 스트리밍 경로 */
                 streamingPath?: string;
+                /** @description 썸네일 S3 키 */
+                thumbnailKey: string;
             };
             header?: never;
             path: {
@@ -4670,9 +4716,7 @@ export interface operations {
     };
     getCurrentStudentProgressByLecture: {
         parameters: {
-            query: {
-                pageable: components["schemas"]["Pageable"];
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description 강의 ID */
@@ -4688,7 +4732,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageVideoProgressResponse"];
+                    "*/*": components["schemas"]["VideoProgressResponse"][];
                 };
             };
         };
@@ -5141,6 +5185,28 @@ export interface operations {
             };
         };
     };
+    getNearlyFullLectures: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLectureBannerResponse"];
+                };
+            };
+        };
+    };
     getLectureAverageInfo: {
         parameters: {
             query: {
@@ -5445,27 +5511,6 @@ export interface operations {
             path: {
                 /** @description 관심 카테고리 ID */
                 interestingCategoryId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    removeInterestingCategoryBySubCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 서브 카테고리 ID */
-                subCategoryId: number;
             };
             cookie?: never;
         };
