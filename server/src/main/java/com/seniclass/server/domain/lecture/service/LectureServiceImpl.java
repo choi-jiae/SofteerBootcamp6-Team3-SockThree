@@ -365,6 +365,8 @@ public class LectureServiceImpl implements LectureService {
                                                                                         video
                                                                                                 .getName(),
                                                                                         video
+                                                                                                .getDescription(),
+                                                                                        video
                                                                                                 .getDuration(),
                                                                                         video.getCreatedDt()
                                                                                                 .toLocalDate(),
