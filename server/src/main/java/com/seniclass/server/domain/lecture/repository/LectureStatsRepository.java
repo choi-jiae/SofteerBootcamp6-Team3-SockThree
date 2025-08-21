@@ -20,28 +20,42 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
     @Query("SELECT ls FROM LectureStats ls WHERE ls.lectureId IN :lectureIds")
     List<LectureStats> findByLectureIdIn(@Param("lectureIds") List<Long> lectureIds);
 
-    /** 특정 강의의 통계 업데이트 (UPSERT) */
+    /** 특정 강의의 통계 업데이트 */
     @Modifying
     @Transactional
     @Query(
             value =
                     """
-        INSERT INTO lecture_stats (lecture_id, review_count, average_rating, bookmark_count, enrollment_count, created_dt, updated_dt)
-        VALUES (:lectureId, :reviewCount, :averageRating, :bookmarkCount, :enrollmentCount, NOW(6), NOW(6))
-        ON DUPLICATE KEY UPDATE
-            review_count = VALUES(review_count),
-            average_rating = VALUES(average_rating),
-            bookmark_count = VALUES(bookmark_count),
-            enrollment_count = VALUES(enrollment_count),
-            updated_dt = NOW(6)
+        UPDATE lecture_stats ls
+        JOIN lecture l ON ls.lecture_id = l.id
+        LEFT JOIN (
+            SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
+            FROM review
+            WHERE lecture_id = :lectureId
+            GROUP BY lecture_id
+        ) r ON l.id = r.lecture_id
+        LEFT JOIN (
+            SELECT lecture_id, COUNT(*) as bookmark_count
+            FROM lecture_bookmark
+            WHERE lecture_id = :lectureId
+            GROUP BY lecture_id
+        ) b ON l.id = b.lecture_id
+        LEFT JOIN (
+            SELECT lecture_id, COUNT(*) as enrollment_count
+            FROM lecture_enrollment
+            WHERE lecture_id = :lectureId
+            GROUP BY lecture_id
+        ) e ON l.id = e.lecture_id
+        SET
+            ls.review_count = COALESCE(r.review_count, 0),
+            ls.average_rating = COALESCE(r.avg_rating, 0.0),
+            ls.bookmark_count = COALESCE(b.bookmark_count, 0),
+            ls.enrollment_count = COALESCE(e.enrollment_count, 0),
+            ls.updated_dt = NOW(6)
+        WHERE ls.lecture_id = :lectureId
         """,
             nativeQuery = true)
-    void upsertStats(
-            @Param("lectureId") Long lectureId,
-            @Param("reviewCount") Integer reviewCount,
-            @Param("averageRating") Double averageRating,
-            @Param("bookmarkCount") Integer bookmarkCount,
-            @Param("enrollmentCount") Integer enrollmentCount);
+    void updateStats(@Param("lectureId") Long lectureId);
 
     /** 모든 강의의 통계 재계산 (배치용) */
     @Modifying
@@ -49,16 +63,8 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
     @Query(
             value =
                     """
-        INSERT INTO lecture_stats (lecture_id, review_count, average_rating, bookmark_count, enrollment_count, created_dt, updated_dt)
-        SELECT
-            l.id,
-            COALESCE(r.review_count, 0) as review_count,
-            COALESCE(r.avg_rating, 0.0) as average_rating,
-            COALESCE(b.bookmark_count, 0) as bookmark_count,
-            COALESCE(e.enrollment_count, 0) as enrollment_count,
-            NOW(6),
-            NOW(6)
-        FROM lecture l
+        UPDATE lecture_stats ls
+        JOIN lecture l ON ls.lecture_id = l.id
         LEFT JOIN (
             SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
             FROM review
@@ -74,12 +80,12 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
             FROM lecture_enrollment
             GROUP BY lecture_id
         ) e ON l.id = e.lecture_id
-        ON DUPLICATE KEY UPDATE
-            review_count = VALUES(review_count),
-            average_rating = VALUES(average_rating),
-            bookmark_count = VALUES(bookmark_count),
-            enrollment_count = VALUES(enrollment_count),
-            updated_dt = NOW(6)
+        SET
+            ls.review_count = COALESCE(r.review_count, 0),
+            ls.average_rating = COALESCE(r.avg_rating, 0.0),
+            ls.bookmark_count = COALESCE(b.bookmark_count, 0),
+            ls.enrollment_count = COALESCE(e.enrollment_count, 0),
+            ls.updated_dt = NOW(6)
         """,
             nativeQuery = true)
     void refreshAllStats();
@@ -90,16 +96,8 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
     @Query(
             value =
                     """
-        INSERT INTO lecture_stats (lecture_id, review_count, average_rating, bookmark_count, enrollment_count, created_dt, updated_dt)
-        SELECT
-            l.id,
-            COALESCE(r.review_count, 0) as review_count,
-            COALESCE(r.avg_rating, 0.0) as average_rating,
-            COALESCE(b.bookmark_count, 0) as bookmark_count,
-            COALESCE(e.enrollment_count, 0) as enrollment_count,
-            NOW(6),
-            NOW(6)
-        FROM lecture l
+        UPDATE lecture_stats ls
+        JOIN lecture l ON ls.lecture_id = l.id
         LEFT JOIN (
             SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
             FROM review
@@ -118,13 +116,13 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
             WHERE lecture_id IN :lectureIds
             GROUP BY lecture_id
         ) e ON l.id = e.lecture_id
-        WHERE l.id IN :lectureIds
-        ON DUPLICATE KEY UPDATE
-            review_count = VALUES(review_count),
-            average_rating = VALUES(average_rating),
-            bookmark_count = VALUES(bookmark_count),
-            enrollment_count = VALUES(enrollment_count),
-            updated_dt = NOW(6)
+        SET
+            ls.review_count = COALESCE(r.review_count, 0),
+            ls.average_rating = COALESCE(r.avg_rating, 0.0),
+            ls.bookmark_count = COALESCE(b.bookmark_count, 0),
+            ls.enrollment_count = COALESCE(e.enrollment_count, 0),
+            ls.updated_dt = NOW(6)
+        WHERE ls.lecture_id IN :lectureIds
         """,
             nativeQuery = true)
     void refreshStatsForLectures(@Param("lectureIds") List<Long> lectureIds);
@@ -135,14 +133,8 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
     @Query(
             value =
                     """
-        INSERT INTO lecture_stats (lecture_id, bookmark_count, enrollment_count, created_dt, updated_dt)
-        SELECT
-            l.id,
-            COALESCE(b.bookmark_count, 0) as bookmark_count,
-            COALESCE(e.enrollment_count, 0) as enrollment_count,
-            NOW(6),
-            NOW(6)
-        FROM lecture l
+        UPDATE lecture_stats ls
+        JOIN lecture l ON ls.lecture_id = l.id
         LEFT JOIN (
             SELECT lecture_id, COUNT(*) as bookmark_count
             FROM lecture_bookmark
@@ -155,11 +147,11 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
             WHERE lecture_id = :lectureId
             GROUP BY lecture_id
         ) e ON l.id = e.lecture_id
-        WHERE l.id = :lectureId
-        ON DUPLICATE KEY UPDATE
-            bookmark_count = VALUES(bookmark_count),
-            enrollment_count = VALUES(enrollment_count),
-            updated_dt = NOW(6)
+        SET
+            ls.bookmark_count = COALESCE(b.bookmark_count, 0),
+            ls.enrollment_count = COALESCE(e.enrollment_count, 0),
+            ls.updated_dt = NOW(6)
+        WHERE ls.lecture_id = :lectureId
         """,
             nativeQuery = true)
     void updatePopularityMetrics(@Param("lectureId") Long lectureId);
@@ -170,25 +162,19 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
     @Query(
             value =
                     """
-        INSERT INTO lecture_stats (lecture_id, review_count, average_rating, created_dt, updated_dt)
-        SELECT
-            l.id,
-            COALESCE(r.review_count, 0) as review_count,
-            COALESCE(r.avg_rating, 0.0) as average_rating,
-            NOW(6),
-            NOW(6)
-        FROM lecture l
+        UPDATE lecture_stats ls
+        JOIN lecture l ON ls.lecture_id = l.id
         LEFT JOIN (
             SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
             FROM review
             WHERE lecture_id = :lectureId
             GROUP BY lecture_id
         ) r ON l.id = r.lecture_id
-        WHERE l.id = :lectureId
-        ON DUPLICATE KEY UPDATE
-            review_count = VALUES(review_count),
-            average_rating = VALUES(average_rating),
-            updated_dt = NOW(6)
+        SET
+            ls.review_count = COALESCE(r.review_count, 0),
+            ls.average_rating = COALESCE(r.avg_rating, 0.0),
+            ls.updated_dt = NOW(6)
+        WHERE ls.lecture_id = :lectureId
         """,
             nativeQuery = true)
     void updateRatingMetrics(@Param("lectureId") Long lectureId);
