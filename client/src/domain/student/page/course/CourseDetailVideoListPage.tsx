@@ -11,9 +11,11 @@ import {
 } from "@/domain/student/api/videos";
 
 import type { VideoListData } from "@/domain/student/component/video/VideoList";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
 
 const CourseDetailVideoListPage = () => {
-  const { chapters } = useCombinedVideoData(1);
+  const { courseId } = useNumberParams(["courseId"]);
+  const { chapters } = useCombinedVideoData(courseId!);
 
   return (
     <div className="flex w-full flex-col gap-[1.5rem]">
