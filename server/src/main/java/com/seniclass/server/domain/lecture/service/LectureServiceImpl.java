@@ -13,6 +13,7 @@ import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.ChapterRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
+import com.seniclass.server.domain.lecture.repository.LectureStatsRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
 import com.seniclass.server.domain.student.repository.AssignmentSubmissionRepository;
@@ -50,6 +51,7 @@ public class LectureServiceImpl implements LectureService {
 
     private final UploadTimeService uploadTimeService;
     private final LectureRepository lectureRepository;
+    private final LectureStatsRepository lectureStatsRepository;
     private final SubCategoryRepository subCategoryRepository;
     private final TeacherRepository teacherRepository;
     private final WidgetSettingService widgetSettingService;
@@ -103,6 +105,12 @@ public class LectureServiceImpl implements LectureService {
                         teacher);
 
         Lecture savedLecture = lectureRepository.save(lecture);
+
+        // 강의 생성 시 LectureStats 자동 생성 (새 강의용)
+        LectureStats lectureStats = LectureStats.createLectureStats(savedLecture, 0, 0.0, 0, 0);
+        lectureStatsRepository.save(lectureStats);
+
+        log.info("강의 통계 초기 데이터 생성 완료: lectureId={}", savedLecture.getId());
 
         request.uploadTimeList()
                 .forEach(
