@@ -62,7 +62,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "/mypage/*",
-            element: <MyPageRouter />,
+            element: <RouteByRole components={{ student: MyPageRouter }} />,
           },
           {
             path: "course/search", // required 학생
