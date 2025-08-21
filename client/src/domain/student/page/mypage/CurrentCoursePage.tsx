@@ -1,8 +1,10 @@
-import CourseProgressCard from "@/shared/components/course/CourseProgressCard";
+import CourseProgressGridItem from "@/domain/student/component/mypage/CourseProgressGridItem";
+import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 import InfoChip from "@/shared/components/InfoChip";
 import { fakerKO as faker } from "@faker-js/faker";
 
 import { useNavigate } from "react-router";
+import type { CourseWithProgress } from "@/shared/types/courseCard";
 
 const CurrentCoursePage = () => {
   const navigate = useNavigate();
@@ -44,6 +46,7 @@ const CurrentCoursePage = () => {
       ]),
       currentVideo: faker.number.int({ min: 1, max: 10 }),
       maxVideo: faker.number.int({ min: 10, max: 20 }),
+      isEnded: false,
     };
   };
 
@@ -53,6 +56,22 @@ const CurrentCoursePage = () => {
   const handleCardClick = (id: number) => {
     navigate(`/student/course/${id}/dashboard`);
   };
+
+  const renderCourseCards = (course: CourseWithProgress) => (
+    <CourseProgressGridItem
+      key={course.courseId}
+      imageUrl={course.imageUrl}
+      teacherName={course.teacherName}
+      title={course.title}
+      days={course.days}
+      startTime={course.startTime}
+      endTime={course.endTime}
+      currentVideo={course.currentVideo}
+      maxVideo={course.maxVideo}
+      isEnded={course.isEnded}
+      onClick={() => handleCardClick(course.courseId)}
+    />
+  );
 
   return (
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
@@ -65,22 +84,11 @@ const CurrentCoursePage = () => {
           총 {currentCourseLength}건
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-[2.125rem]">
-        {course.map((course) => (
-          <CourseProgressCard
-            key={course.courseId}
-            imageUrl={course.imageUrl}
-            teacherName={course.teacherName}
-            title={course.title}
-            days={course.days}
-            startTime={course.startTime}
-            endTime={course.endTime}
-            currentVideo={course.currentVideo}
-            maxVideo={course.maxVideo}
-            onClick={() => handleCardClick(course.courseId)}
-          />
-        ))}
-      </div>
+      <CourseCardGrid
+        data={course}
+        renderCard={renderCourseCards}
+        emptyMessage="현재 수강 중인 강좌가 없습니다."
+      />
     </div>
   );
 };

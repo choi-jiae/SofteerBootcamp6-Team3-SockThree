@@ -45,7 +45,8 @@ const _request = async <TRes, TBody = unknown>(
     body: rawBody ?? (body ? JSON.stringify(body) : undefined),
   });
 
-  const payload = res.status !== 204 ? await res.json() : null;
+  const text = res.status !== 204 ? await res.text() : null;
+  const payload = text ? JSON.parse(text) : null;
 
   if (!res.ok) {
     const message = payload?.message || res.statusText || "API Error";
@@ -53,7 +54,8 @@ const _request = async <TRes, TBody = unknown>(
     throw new ApiError({ status: res.status, message, code, details: payload });
   }
 
-  return payload.data as TRes;
+  // payload가 null일 경우 null 반환 또는 예외 처리
+  return payload?.data as TRes;
 };
 
 // 외부 노출: 자동 재발급 포함
