@@ -47,7 +47,7 @@ const SmallQuestionWidget = ({ questionList }: { questionList: QnaItem[] }) => (
       {renderBullets(
         questionList.map((item) => ({
           id: item.qnaId,
-          text: item.question,
+          text: item.questionTitle,
         })),
         (id) => console.log(`Bullet with id ${id} clicked`)
       )}
@@ -73,7 +73,7 @@ const LargeQuestionWidget = ({
         {renderBullets(
           recentQuestionList.map((item) => ({
             id: item.qnaId,
-            text: item.question,
+            text: item.questionTitle,
           })),
           (id) => console.log(`Bullet with id ${id} clicked`)
         )}
@@ -86,7 +86,7 @@ const LargeQuestionWidget = ({
         {renderBullets(
           myQuestionList.map((item) => ({
             id: item.qnaId,
-            text: item.question,
+            text: item.questionTitle,
           })),
           (id) => console.log(`Bullet with id ${id} clicked`)
         )}
