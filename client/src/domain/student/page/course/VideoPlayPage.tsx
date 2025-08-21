@@ -5,7 +5,6 @@ import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useNavigate } from "react-router";
 import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
 
-
 const VideoPlayPage = () => {
   const {
     courseId: lectureId,
@@ -20,9 +19,9 @@ const VideoPlayPage = () => {
     .find((chapter) => chapter.chapterId === chapterId)
     ?.videos.find((video) => video.videoId === videoId);
 
-    const handleBack = () => {
-      navigate(`/course/${lectureId}/curriculum`);
-    };
+  const handleBack = () => {
+    navigate(`/course/${lectureId}/curriculum`);
+  };
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">

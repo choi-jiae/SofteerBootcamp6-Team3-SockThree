@@ -5,7 +5,6 @@ import { useLectureCurriculum } from "@/shared/api/lectures";
 import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
 import { useNavigate } from "react-router";
 
-
 const VideoPlayPage = () => {
   const {
     courseId: lectureId,

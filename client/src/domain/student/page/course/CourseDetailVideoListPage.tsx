@@ -15,19 +15,10 @@ import type { VideoListData } from "@/domain/student/component/video/VideoList";
 const CourseDetailVideoListPage = () => {
   const { chapters } = useCombinedVideoData(1);
 
-
-
   return (
     <div className="flex w-full flex-col gap-[1.5rem]">
       {chapters.map((content) => {
-
-
-        return (
-          <VideoList
-            key={content.contentsId}
-            content={content}
-          />
-        );
+        return <VideoList key={content.contentsId} content={content} />;
       })}
     </div>
   );

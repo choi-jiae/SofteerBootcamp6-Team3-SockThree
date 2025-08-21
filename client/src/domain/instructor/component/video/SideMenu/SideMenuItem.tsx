@@ -15,10 +15,7 @@ interface SideMenuItemProps {
   isMenuOpen: boolean;
 }
 
-const SideMenuItem = ({
-  videoLists,
-  isMenuOpen,
-}: SideMenuItemProps) => {
+const SideMenuItem = ({ videoLists, isMenuOpen }: SideMenuItemProps) => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
     videoLists.reduce(
       (acc, list) => {
