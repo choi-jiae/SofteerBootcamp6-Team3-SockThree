@@ -14,13 +14,12 @@ import io.swagger.v3.oas.annotations.media.Encoding;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 @Tag(name = "Assignment", description = "과제 관리 API")
 @RestController
@@ -81,7 +80,9 @@ public class AssignmentController {
                                                         name = "file",
                                                         contentType = "application/octet-stream")
                                             })))
-    @PutMapping(value = "/assignments/{assignmentId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(
+            value = "/assignments/{assignmentId}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentSimpleResponse updateAssignment(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
@@ -112,5 +113,4 @@ public class AssignmentController {
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         return assignmentService.getAssignmentsByLectureId(lectureId);
     }
-
 }
