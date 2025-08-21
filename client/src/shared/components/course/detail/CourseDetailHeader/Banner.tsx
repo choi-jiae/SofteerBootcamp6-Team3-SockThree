@@ -50,7 +50,6 @@ const BannerTopContainer = ({
   const addBookmark = useAddBookmark(lectureId ?? 0);
 
   const handleFavorite = (lectureId: number) => {
-
     if (checkBookmark.data?.isBookmarked) {
       removeBookmark.mutate();
     } else {
