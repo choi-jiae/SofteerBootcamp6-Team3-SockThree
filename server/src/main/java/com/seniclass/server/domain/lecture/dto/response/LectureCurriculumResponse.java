@@ -55,6 +55,11 @@ public record LectureCurriculumResponse(
                     String videoName,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 설명",
+                            example = "이번 강좌는 리눅스 강좌입니다.")
+                    String videoDescription,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "비디오 길이(초)",
                             example = "300")
                     Long videoDuration,
@@ -87,6 +92,7 @@ public record LectureCurriculumResponse(
         public static VideoCurriculumResponse from(
                 Long videoId,
                 String videoName,
+                String videoDescription,
                 Long videoDuration,
                 LocalDate videoUpdateDate,
                 LocalDate videoPublicationDate,
@@ -96,6 +102,7 @@ public record LectureCurriculumResponse(
             return new VideoCurriculumResponse(
                     videoId,
                     videoName,
+                    videoDescription,
                     videoDuration,
                     videoUpdateDate,
                     videoPublicationDate,
