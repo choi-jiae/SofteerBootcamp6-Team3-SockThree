@@ -38,18 +38,22 @@ type VideoUploadResponse = Components["schemas"]["VideoUploadResponse"];
 
 /* Lecture */
 // 강의 생성
-const createLecture = (data: {
+export const createLecture = async ({
+  request,
+  file,
+}: {
   request: LectureCreateRequest;
   file?: File;
 }) => {
-  const formData = new FormData();
-  formData.append("request", JSON.stringify(data.request));
+  const form = new FormData();
+  // JSON 파트는 application/json 으로 명확히
+  form.append(
+    "request",
+    new Blob([JSON.stringify(request)], { type: "application/json" })
+  );
+  if (file) form.append("file", file);
 
-  if (data.file) {
-    formData.append("file", data.file);
-  }
-
-  return lecturesApi.post<LectureResponse, FormData>("", formData);
+  return lecturesApi.post<LectureResponse, LectureCreateRequest>("", form);
 };
 
 // 강의 수정
@@ -107,13 +111,17 @@ const createPresignedUrl = (
 // ========================
 
 // 강의 생성 (Mutation)
-export const useCreateLecture = () => {
-  const queryClient = useQueryClient();
+type CreateLectureVars = {
+  request: LectureCreateRequest;
+  file?: File;
+};
 
-  return useMutation({
+export const useCreateLecture = () => {
+  const qc = useQueryClient();
+  return useMutation<LectureResponse, unknown, CreateLectureVars>({
     mutationFn: createLecture,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["lectures"] });
+      await qc.invalidateQueries({ queryKey: ["lectures"] });
     },
   });
 };

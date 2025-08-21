@@ -5,12 +5,56 @@ import { formatDate } from "@/shared/utils/dateUtils.ts";
 import { DAY_OF_WEEK } from "@/shared/contstant/dayofWeek.ts";
 import type { CourseFormData, StepId } from "@/domain/instructor/types/form.ts";
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
+import {
+  type LectureCreateRequest,
+  useCreateLecture,
+} from "@/domain/instructor/api/lectures.ts";
+import { format } from "date-fns";
 
 const SideBar = () => {
-  const { state, steps, submit, isValidByIndex, getStepStatus } = useFormStep();
+  const { state, steps, isValidByIndex, getStepStatus } = useFormStep();
   const { data } = state;
 
+  const { mutateAsync } = useCreateLecture();
   const allValid = steps.every((_, i) => isValidByIndex(i));
+
+  const handleSubmit = async () => {
+    // 1) 검증
+
+    const d = state.data as CourseFormData;
+
+    const request: LectureCreateRequest = {
+      subCategoryId: d.subCategoryId!,
+      level: d.level as LectureCreateRequest["level"],
+      startDate: format(d.startDate!, "yyyy-MM-dd"),
+      endDate: format(d.endDate!, "yyyy-MM-dd"),
+      maxStudent: d.maxHeadCount!,
+      fee: d.price!,
+      name: d.name.trim(),
+      instruction: d.introduction.trim(),
+      description: d.description.trim(),
+      uploadTimeList: d.uploadTimes as LectureCreateRequest["uploadTimeList"],
+    };
+
+    console.log(request);
+
+    // 3) 파일 (File이 state에 있으면 그대로, 아니면 imageUrl → fetch 변환)
+    let file: File | undefined;
+    if ((state as any).imageFile instanceof File) {
+      file = (state as any).imageFile;
+    } else if (d.imageUrl) {
+      try {
+        const res = await fetch(d.imageUrl);
+        const blob = await res.blob();
+        file = new File([blob], "lecture-image.png", { type: blob.type });
+      } catch {
+        file = undefined;
+      }
+    }
+
+    // 4) API 호출
+    await mutateAsync({ request, file });
+  };
 
   return (
     <aside className="sticky top-[8.5rem] flex h-[50rem] w-[27rem] flex-col justify-between self-start rounded-[var(--radius-20)] bg-white p-[1.7rem]">
@@ -55,7 +99,7 @@ const SideBar = () => {
       <Button
         variant="default"
         size="md"
-        onClick={submit}
+        onClick={handleSubmit}
         className="w-full"
         disabled={!allValid}
       >

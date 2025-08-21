@@ -29,7 +29,6 @@ type FormContextValue = {
   tryNext: (
     patch?: Partial<CourseFormData>
   ) => { ok: true; from: number } | { ok: false; errors: FormErrors };
-  submit: () => void;
 
   // for sidebar
   validateByIndex: (idx: number) => FormErrors;
@@ -61,15 +60,6 @@ export const FormProvider = ({ children }: { children: React.ReactNode }) => {
     const lastIdx = steps.length;
     dispatch({ type: "NEXT", lastIdx });
     return { ok: true as const, from };
-  };
-
-  const submit = () => {
-    const last = steps[steps.length - 1];
-    const errors = validateStep(last, state.data);
-    if (Object.values(errors).some(Boolean)) {
-      dispatch({ type: "SET_ERRORS", payload: errors });
-      return;
-    }
   };
 
   // 유효성 검사 함수
@@ -116,7 +106,6 @@ export const FormProvider = ({ children }: { children: React.ReactNode }) => {
         steps,
         setPartial,
         tryNext,
-        submit,
         validateByIndex,
         isValidByIndex,
         getStepStatus,
