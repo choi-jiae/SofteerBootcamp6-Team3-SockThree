@@ -26,7 +26,7 @@ public class Assignment extends BaseTimeEntity {
     @Column(nullable = false)
     private String instruction;
 
-    private String fileLink;
+    private String fileKey;
 
     private LocalDateTime dueDateTime;
 
@@ -39,12 +39,12 @@ public class Assignment extends BaseTimeEntity {
     private Assignment(
             String name,
             String instruction,
-            String fileLink,
+            String fileKey,
             LocalDateTime dueDateTime,
             Lecture lecture) {
         this.name = name;
         this.instruction = instruction;
-        this.fileLink = fileLink;
+        this.fileKey = fileKey;
         this.dueDateTime = dueDateTime;
         this.lecture = lecture;
     }
@@ -52,23 +52,30 @@ public class Assignment extends BaseTimeEntity {
     public static Assignment createAssignment(
             String name,
             String instruction,
-            String fileLink,
+            String fileKey,
             LocalDateTime dueDateTime,
             Lecture lecture) {
         return Assignment.builder()
                 .name(name)
                 .instruction(instruction)
-                .fileLink(fileLink)
+                .fileKey(fileKey)
                 .dueDateTime(dueDateTime)
                 .lecture(lecture)
                 .build();
     }
 
     public void updateAssignment(
-            String name, String instruction, String fileLink, LocalDateTime dueDateTime) {
+            String name,
+            String instruction,
+            String fileLink,
+            LocalDateTime dueDateTime,
+            String fileKey) {
         this.name = name;
         this.instruction = instruction;
-        this.fileLink = fileLink;
+        this.fileKey = fileLink;
         this.dueDateTime = dueDateTime;
+        if (fileKey != null) {
+            this.fileKey = fileKey;
+        }
     }
 }
