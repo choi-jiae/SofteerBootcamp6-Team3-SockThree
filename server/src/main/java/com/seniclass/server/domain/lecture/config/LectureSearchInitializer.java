@@ -1,23 +1,23 @@
 package com.seniclass.server.domain.lecture.config;
 
+import com.seniclass.server.domain.lecture.service.LectureStatsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
-/** FULLTEXT 인덱스 생성, 강의 통계 테이블 초기 데이터 생성 */
+/** FULLTEXT 인덱스 생성 및 통계 초기화 */
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class LectureSearchInitializer implements ApplicationRunner {
 
     private final JdbcTemplate jdbcTemplate;
+    private final LectureStatsService lectureStatsService;
 
     @Override
-    @Transactional
     public void run(ApplicationArguments args) {
         try {
             log.info("Starting lecture search optimization setup...");
@@ -70,53 +70,15 @@ public class LectureSearchInitializer implements ApplicationRunner {
 
     private void initializeLectureStats() {
         try {
-            log.info("Initializing lecture stats...");
+            log.info("Initializing lecture statistics...");
 
-            // 기존 통계 데이터 개수 확인
-            String countSql = "SELECT COUNT(*) FROM lecture_stats";
-            Integer statsCount = jdbcTemplate.queryForObject(countSql, Integer.class);
+            // 서비스의 refresh 로직을 활용해서 모든 강의 통계 초기화
+            lectureStatsService.refreshAllLectureStats();
 
-            if (statsCount == null || statsCount == 0) {
-                // 모든 강의에 대한 초기 통계 데이터 생성
-                String initStatsSql =
-                        """
-                    INSERT INTO lecture_stats (lecture_id, review_count, average_rating, bookmark_count, enrollment_count, created_dt, updated_dt)
-                    SELECT
-                        l.id,
-                        COALESCE(r.review_count, 0) as review_count,
-                        COALESCE(r.avg_rating, 0.0) as average_rating,
-                        COALESCE(b.bookmark_count, 0) as bookmark_count,
-                        COALESCE(e.enrollment_count, 0) as enrollment_count,
-                        NOW(6),
-                        NOW(6)
-                    FROM lecture l
-                    LEFT JOIN (
-                        SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
-                        FROM review
-                        GROUP BY lecture_id
-                    ) r ON l.id = r.lecture_id
-                    LEFT JOIN (
-                        SELECT lecture_id, COUNT(*) as bookmark_count
-                        FROM lecture_bookmark
-                        GROUP BY lecture_id
-                    ) b ON l.id = b.lecture_id
-                    LEFT JOIN (
-                        SELECT lecture_id, COUNT(*) as enrollment_count
-                        FROM lecture_enrollment
-                        GROUP BY lecture_id
-                    ) e ON l.id = e.lecture_id
-                    """;
-
-                int insertedCount = jdbcTemplate.update(initStatsSql);
-                log.info("Initialized stats for {} lectures", insertedCount);
-            } else {
-                log.info(
-                        "Lecture stats already exist ({} records), skipping initialization",
-                        statsCount);
-            }
-
+            log.info("Lecture statistics initialization completed");
         } catch (Exception e) {
-            log.warn("Failed to initialize lecture stats: {}", e.getMessage());
+            log.warn("Failed to initialize lecture statistics: {}", e.getMessage());
+            // 통계 초기화 실패는 치명적이지 않음 (런타임에 개별 업데이트됨)
         }
     }
 }
