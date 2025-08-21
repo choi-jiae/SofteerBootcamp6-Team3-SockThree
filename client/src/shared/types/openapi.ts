@@ -190,7 +190,7 @@ export interface paths {
         get: operations["getAssignment"];
         /**
          * 과제 수정 (강사)
-         * @description 강사가 본인의 과제 정보를 수정합니다. TEACHER 권한 필요.
+         * @description 강사가 과제 정보를 수정합니다. TEACHER 권한 필요.
          */
         put: operations["updateAssignment"];
         post?: never;
@@ -1348,6 +1348,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assignments/lectures/{lectureId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 강의별 과제 목록 조회 (강사, 수강생)
+         * @description 특정 강의에 속한 모든 과제 목록을 최신순으로 조회합니다. STUDENT, TEACHER 권한 필요.
+         */
+        get: operations["getAssignmentsByLectureId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/videos/progress/{progressId}": {
         parameters: {
             query?: never;
@@ -1940,8 +1960,13 @@ export interface components {
             /** Format: date-time */
             dueDateTime: string;
         };
-        /** @description 과제 응답 */
-        AssignmentResponse: {
+        /** @description 과제 간단한 정보 응답 */
+        AssignmentSimpleResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             */
+            lectureId: number;
             /**
              * Format: int64
              * @description 과제 ID
@@ -1949,20 +1974,8 @@ export interface components {
             id: number;
             /** @description 제목 */
             title: string;
-            /** @description 내용 */
-            content: string;
-            /** @description 파일 링크 */
-            fileLink: string;
-            /**
-             * Format: date
-             * @description 마감일
-             */
-            dueDate: string;
-            /**
-             * Format: int64
-             * @description 강의 ID
-             */
-            lectureId: number;
+            /** @description 파일 키 */
+            fileKey: string;
         };
         /** @description 과제 제출 응답 */
         AssignmentSubmissionResponse: {
@@ -2531,12 +2544,27 @@ export interface components {
         };
         /** @description 과제 생성에 필요한 정보 */
         AssignmentCreateRequest: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description 강좌 ID
+             * @example 1
+             */
             lectureId: number;
+            /**
+             * @description 과제 제목
+             * @example 자바 기초 과제
+             */
             title: string;
+            /**
+             * @description 과제 내용
+             * @example 자바 기초에 대한 과제입니다.
+             */
             content: string;
-            fileLink?: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 마감 기한
+             * @example 2025-12-31T23:59:59
+             */
             dueDateTime: string;
         };
         /** @description 챕터 수정 요청 DTO */
@@ -3236,6 +3264,11 @@ export interface components {
              */
             videoName: string;
             /**
+             * @description 비디오 설명
+             * @example 이번 강좌는 리눅스 강좌입니다.
+             */
+            videoDescription: string;
+            /**
              * Format: int64
              * @description 비디오 길이(초)
              * @example 300
@@ -3425,6 +3458,42 @@ export interface components {
         ValidateResponse: {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER" | "ADMIN";
+        };
+        /** @description 과제 응답 */
+        AssignmentResponse: {
+            /**
+             * Format: int64
+             * @description 과제 ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description 제목
+             * @example 자바 기초 과제
+             */
+            title: string;
+            /**
+             * @description 내용
+             * @example 자바의 기본 문법을 활용하여 간단한 프로그램을 작성하세요.
+             */
+            content: string;
+            /**
+             * @description 파일 링크
+             * @example https://s3.ap-northeast-2.amazonaws.com/...
+             */
+            fileDownloadLink: string;
+            /**
+             * Format: date
+             * @description 마감일
+             * @example 2025-03-31
+             */
+            dueDate: string;
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            lectureId: number;
         };
         PageAssignmentSubmissionResponse: {
             /** Format: int64 */
@@ -3895,9 +3964,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["AssignmentUpdateRequest"];
+                "multipart/form-data": {
+                    request: components["schemas"]["AssignmentUpdateRequest"];
+                    /**
+                     * Format: binary
+                     * @description 과제 수정에 필요한 파일
+                     */
+                    file?: string;
+                };
             };
         };
         responses: {
@@ -3907,7 +3983,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["AssignmentResponse"];
+                    "*/*": components["schemas"]["AssignmentSimpleResponse"];
                 };
             };
         };
@@ -4527,9 +4603,16 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["AssignmentCreateRequest"];
+                "multipart/form-data": {
+                    request: components["schemas"]["AssignmentCreateRequest"];
+                    /**
+                     * Format: binary
+                     * @description 과제 생성에 필요한 파일
+                     */
+                    file: string;
+                };
             };
         };
         responses: {
@@ -4539,7 +4622,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["AssignmentResponse"];
+                    "*/*": components["schemas"]["AssignmentSimpleResponse"];
                 };
             };
         };
@@ -5479,6 +5562,29 @@ export interface operations {
                     "*/*": {
                         [key: string]: number;
                     };
+                };
+            };
+        };
+    };
+    getAssignmentsByLectureId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 강의 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignmentResponse"][];
                 };
             };
         };
