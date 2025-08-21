@@ -31,15 +31,16 @@ const HoverExpandCourseCard = ({
     navigate(`/course/${lectureId}`);
   };
 
-
   const resultCard = isActive
     ? expandedCardContainer(cardData, handleCard)
     : closedCardContainer(cardData);
   return resultCard;
 };
 
-
-const expandedCardContainer = (cardData: CardData, handleCard:(lectureId:number)=>void) => {
+const expandedCardContainer = (
+  cardData: CardData,
+  handleCard: (lectureId: number) => void
+) => {
   return (
     <div
       className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer overflow-hidden rounded-[1.875rem] bg-cover bg-center px-[1.4375rem] py-[1.5rem] transition-all duration-600"
@@ -48,7 +49,7 @@ const expandedCardContainer = (cardData: CardData, handleCard:(lectureId:number)
         backgroundBlendMode: "multiply",
         backgroundColor: "rgba(0, 0, 0, 0.5)",
       }}
-      onClick={()=>handleCard(cardData.id)}
+      onClick={() => handleCard(cardData.id)}
     >
       <div className="flex h-full w-full flex-col justify-between text-white">
         {cardTopContainer(cardData)}
