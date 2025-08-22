@@ -3,6 +3,8 @@ import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailW
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import CourseInfoCardDefault from "@/shared/components/course/detail/CourseInfoCardDefault";
 import VideoPlayPage from "@/domain/instructor/page/course/VideoPlayPage";
+import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
+import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailReviewPage.tsx";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -26,11 +28,12 @@ const CourseDetailPage = () => {
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="overview" element={<div>개요</div>} />
         <Route path="curriculum" element={<div>비디오</div>} />
-        <Route path="reviews" element={<div></div>} />
+        <Route path="reviews" element={<CourseDetailReviewPage />} />
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
         <Route path="assignments" element={<div></div>} />
-        <Route path="questions" element={<div></div>} />
+        <Route path="questions" element={<CourseDetailQuestionPage />} />
       </Route>
       <Route
         path="curriculum/chapter/:chapterId/video/:videoId"

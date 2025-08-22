@@ -8,9 +8,9 @@ import Button from "@/shared/components/Button";
 const CourseInfoCardDashboard = () => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
   const { data: cardInfo } = useLectureSideInfoMyStatus(Number(lectureId));
-  const { data: lecturInfo } = useLecture(Number(lectureId)); // for D-day: endDate
+  const { data: lectureInfo } = useLecture(Number(lectureId)); // for D-day: endDate
 
-  const dDayLabel = `강좌 종료 D-${calculateDDay(lecturInfo?.endDate)}일`;
+  const dDayLabel = `강좌 종료 D-${calculateDDay(lectureInfo?.endDate)}일`;
 
   return (
     <article className="flex h-fit w-[20.5rem] flex-col gap-[1.4rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
@@ -32,7 +32,8 @@ const CourseInfoCardDashboard = () => {
       <section className="flex items-center justify-between">
         <span className="text-sm text-gray-500">학습 시간</span>
         <span className="typo-label-0 text-gray-900">
-          {`${cardInfo?.totalVideoDurationHour}시간 / ${cardInfo?.lectureVideoCount}강`}
+          {cardInfo &&
+            `${cardInfo?.totalVideoDurationHour}시간 / ${cardInfo?.lectureVideoCount}강`}
         </span>
       </section>
 
