@@ -60,7 +60,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem] pr-[3.9375rem]">
+    <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem] p-[5rem]">
       <div className="flex w-full items-center justify-between">
         <h1 className="typo-title-0">{instructorName} 강사님, 안녕하세요</h1>
       </div>
