@@ -3,6 +3,7 @@ import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailW
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import VideoUploadPage from "@/domain/instructor/page/course/VideoUploadPage";
 import VideoPlayPage from "@/domain/instructor/page/course/VideoPlayPage";
+import CourseDetailAssignmentPage from "@/domain/instructor/page/course/CourseDetailAssignmentPage";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -26,7 +27,7 @@ const CourseDetailPage = () => {
         <Route path="curriculum" element={<VideoUploadPage />} />
         <Route path="reviews" element={<div></div>} />
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
-        <Route path="assignments" element={<div></div>} />
+        <Route path="assignments" element={<CourseDetailAssignmentPage/>} />
         <Route path="questions" element={<div></div>} />
       </Route>
       <Route
