@@ -2,9 +2,10 @@ import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getQnaByLecture } from "@/domain/student/api/qna.ts";
-import QuestionItem from "@/domain/student/page/course/QuestionItem.tsx";
 import CheckIcon from "@/assets/icons/default/mint-check.svg?react";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
+import InstructorQuestionItem from "@/domain/student/page/course/InstructorQuestionItem.tsx";
+import QuestionItem from "@/domain/student/page/course/QuestionItem.tsx";
 
 const QuestionList = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
@@ -51,17 +52,23 @@ const QuestionList = () => {
       )}
 
       <div className="flex flex-col gap-[1rem]">
-        {questions.map((q) => {
-          const qExpanded = expandedQuestionIds[q.id];
-          return (
-            <QuestionItem
-              key={q.id}
-              expanded={qExpanded}
-              onToggle={toggleQuestionItem}
-              {...q}
-            />
-          );
-        })}
+        {userType === "student" &&
+          questions.map((q) => {
+            const qExpanded = expandedQuestionIds[q.id];
+            return (
+              <QuestionItem
+                key={q.id}
+                expanded={qExpanded}
+                onToggle={toggleQuestionItem}
+                {...q}
+              />
+            );
+          })}
+
+        {userType === "instructor" &&
+          questions.map((q) => {
+            return <InstructorQuestionItem key={q.id} {...q} />;
+          })}
         {hasNextPage && (
           <button
             className="typo-label-3 mx-auto my-[20px] w-fit cursor-pointer rounded-full border border-main-300 bg-white px-[1rem] py-[0.7rem]"

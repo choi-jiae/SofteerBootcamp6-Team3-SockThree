@@ -115,7 +115,7 @@ const AnswerContent = ({
   const { courseId: lectureId } = useNumberParams(["courseId"]);
   const { data: courseInfo } = useTeacherWidget(lectureId ?? 0);
   return (
-    <article className="flex flex-col gap-[0.5rem] rounded-xl border border-gray-200 bg-gray-100 p-[1rem]">
+    <article className="flex flex-col gap-[0.5rem] rounded-xl border border-gray-200 bg-blue-50 p-[1rem]">
       <header className="flex justify-between">
         <div className="typo-label-3">
           <span className="typo-label-5">{courseInfo?.name ?? "OOO"}</span>{" "}
