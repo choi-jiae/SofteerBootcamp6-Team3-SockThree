@@ -53,7 +53,7 @@ const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
 
 export const useEnrollments = (pagable: Pageable) => {
   return useQuery({
-    queryKey: ["enrollments"],
+    queryKey: ["enrollments", "list"],
     queryFn: () => getEnrollments(pagable),
   });
 };
@@ -110,7 +110,7 @@ export const useInfiniteEnrollments = (size = 6) => {
         size,
       }),
     getNextPageParam: (nextPage) => {
-      if (!nextPage.last && nextPage.number !== undefined) {
+      if (!nextPage?.last && nextPage?.number !== undefined) {
         return nextPage.number + 1;
       }
       return undefined;

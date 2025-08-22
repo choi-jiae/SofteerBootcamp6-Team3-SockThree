@@ -72,7 +72,7 @@ const MyCoursePage = () => {
 
   return (
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
-      <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent to-100% pt-[4.625rem] pb-[1.875rem]">
+      <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent pt-[4.625rem] pb-[1.875rem]">
         <div className="flex w-full flex-row items-center gap-[2.25rem]">
           <span className="typo-title-0">내 강좌 리스트</span>
           <InfoChip text={infoChipText} />
@@ -115,36 +115,42 @@ const useMyCoursePageData = () => {
     isFetchingNextPage,
   } = useInfiniteEnrollments(6);
 
-  const lectureData = lectureQueries.map((result) => result.data);
+  const lectureData = lectureQueries.map((result) => result.data).filter(Boolean);
 
   // videoProgressQueries와 lectureCurriculumQueries 데이터를 조합해서 각 강의별 진행률 계산
   const courseProgressData = lectureData
     .map((lecture, index) => {
       if (!lecture) return null;
 
-      const curriculumData = lectureCurriculumQueries[index]?.data;
-      const videoProgressData = videoProgressQueries[index]?.data;
+      const curriculumQuery = lectureCurriculumQueries[index];
+      const videoProgressQuery = videoProgressQueries[index];
+      
+      // 쿼리가 아직 로딩 중이거나 에러가 발생한 경우 기본값 사용
+      const curriculumData = curriculumQuery?.data;
+      const videoProgressData = videoProgressQuery?.data;
 
       const totalVideos = curriculumData?.lectureVideoCount || 0;
 
       // 완료된 비디오 개수 계산
       let completedVideos = 0;
 
-      if (curriculumData?.chapters && videoProgressData) {
+      if (curriculumData?.chapters && Array.isArray(curriculumData.chapters) && videoProgressData && Array.isArray(videoProgressData)) {
         curriculumData.chapters.forEach((chapter) => {
-          chapter.videos?.forEach((video) => {
-            const progress = videoProgressData.find(
-              (progressItem) => progressItem.videoId === video.videoId
-            );
+          if (chapter.videos && Array.isArray(chapter.videos)) {
+            chapter.videos.forEach((video) => {
+              const progress = videoProgressData.find(
+                (progressItem) => progressItem?.videoId === video?.videoId
+              );
 
-            if (progress) {
-              const watchedTime = progress.playedTime || 0;
-              const isCompleted = watchedTime >= video.videoDuration;
-              if (isCompleted) {
-                completedVideos++;
+              if (progress && video?.videoDuration !== undefined) {
+                const watchedTime = progress.playedTime || 0;
+                const isCompleted = watchedTime >= video.videoDuration;
+                if (isCompleted) {
+                  completedVideos++;
+                }
               }
-            }
-          });
+            });
+          }
         });
       }
 

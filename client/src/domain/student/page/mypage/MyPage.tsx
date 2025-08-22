@@ -1,24 +1,24 @@
-import { useEnrollmentCount } from "@/domain/student/api/enrollments";
+import { useBookmarks } from "@/domain/student/api/bookmarks";
+import { useEnrollmentCount, useEnrollments } from "@/domain/student/api/enrollments";
 import MyPageCard from "@/domain/student/component/mypage/MyPageCard";
-
-import { fakerKO as faker } from "@faker-js/faker";
+import { useLecture } from "@/shared/api/lectures";
 
 import { useNavigate } from "react-router";
 
 const MyPage = () => {
   const { data: enrollmentCountData } = useEnrollmentCount();
+  const { data: enrollmentData} = useEnrollments({size: 1});
+  const {data: bookmarkData} = useBookmarks({size: 1});
 
-  const userName = "쓰리";
+  const userName = "홍길동";
   const enrollmentCount = enrollmentCountData?.enrollmentCount;
-  // const endCourseLength = 3;
-  const heartCourseLength = 2;
-
-  const mockThumbnail = faker.image.urlPicsumPhotos({
-    width: 600,
-    height: 400,
-    grayscale: false,
-    blur: 0,
-  });
+  const heartCourseLength = bookmarkData?.totalElements;
+const firstEnrollmentId = enrollmentData?.content?.[0]?.lectureId;
+const firstHeartCourseId = bookmarkData?.content?.[0]?.lectureId;
+const {data: firstEnrollmentData} = useLecture(firstEnrollmentId || 0);
+const {data: firstHeartCourseData} = useLecture(firstHeartCourseId|| 0);
+const firstHeartCourseThumbnail = firstHeartCourseData?.imageURL;
+const firstEnrollmentThumbnail = firstEnrollmentData?.imageURL;
 
   const navigate = useNavigate();
 
@@ -38,7 +38,7 @@ const MyPage = () => {
     {
       title: "내 강좌 리스트",
       subTitle: `내 강좌 ${enrollmentCount}개`,
-      thumbnail: mockThumbnail,
+      thumbnail: firstEnrollmentThumbnail,
       onClick: handleCurrentCourseClick,
     },
     // {
@@ -48,10 +48,9 @@ const MyPage = () => {
     //   onClick: handleEndCourseClick,
     // },
     {
-      courseLength: 5,
       title: "찜 목록이에요",
       subTitle: `찜한 강좌 ${heartCourseLength}개`,
-      thumbnail: mockThumbnail,
+      thumbnail: firstHeartCourseThumbnail,
       onClick: handleHeartCourseClick,
     },
   ];
