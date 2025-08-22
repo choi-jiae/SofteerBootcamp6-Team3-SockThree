@@ -61,8 +61,11 @@ const HomePage = () => {
 
   return (
     <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem]">
-      <div className="flex w-full items-center justify-between">
+      <div className="flex w-full items-center gap-10">
         <h1 className="typo-title-0">{instructorName} 강사님, 안녕하세요</h1>
+        <Button variant="ghost" size="xs" className="typo-label-1">
+          로그아웃
+        </Button>
       </div>
       <div className="relative">
         <div className="absolute top-0 right-20 z-300">
