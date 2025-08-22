@@ -53,14 +53,6 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: "/home",
-            element: (
-              <RouteByRole
-                components={{ student: S.HomePage, instructor: I.HomePage }}
-              />
-            ),
-          },
-          {
             path: "/mypage/*",
             element: <RouteByRole components={{ student: MyPageRouter }} />,
           },

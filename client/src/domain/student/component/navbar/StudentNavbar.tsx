@@ -10,7 +10,7 @@ import { fakerKO as faker } from "@faker-js/faker";
 
 const StudentNavbar = () => {
   const navbarMenus = [
-    { icon: HomeIcon, label: "홈", routePath: "/home" },
+    { icon: HomeIcon, label: "홈", routePath: "/" },
     {
       icon: SearchIcon,
       label: "강의 검색",
