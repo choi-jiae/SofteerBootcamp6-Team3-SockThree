@@ -4,14 +4,11 @@ import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.*;
-import com.seniclass.server.domain.lecture.dto.response.WidgetSettingResponse;
-import com.seniclass.server.domain.lecture.enums.WidgetType;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
-import com.seniclass.server.domain.lecture.repository.WidgetSettingRepository;
 import com.seniclass.server.domain.student.domain.AssignmentSubmission;
 import com.seniclass.server.domain.student.domain.LectureQna;
 import com.seniclass.server.domain.student.domain.Student;
@@ -24,16 +21,12 @@ import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.domain.teacher.domain.Teacher;
 import com.seniclass.server.domain.teacher.enums.Type;
 import com.seniclass.server.domain.teacher.repository.CareerRepository;
-import com.seniclass.server.domain.user.domain.User;
-import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.domain.widget.dto.response.*;
 import com.seniclass.server.global.exception.CommonException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -63,20 +56,13 @@ public class WidgetServiceImpl implements WidgetService {
     private final CareerRepository careerRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final S3Service s3Service;
-    private final UserRepository userRepository;
     private final VideoRepository videoRepository;
-    private final LectureStatisticsService lectureStatisticsService;
-    private final WidgetSettingRepository widgetSettingRepository;
 
     @Override
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
-        return getAssignmentWidget(lectureId, currentUserId, currentUserRole);
-    }
 
-    private AssignmentWidgetResponse getAssignmentWidget(
-            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -148,11 +134,7 @@ public class WidgetServiceImpl implements WidgetService {
     public ReviewWidgetResponse getReviewWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
-        return getReviewWidget(lectureId, currentUserId, currentUserRole);
-    }
 
-    private ReviewWidgetResponse getReviewWidget(
-            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -195,11 +177,7 @@ public class WidgetServiceImpl implements WidgetService {
     public QnaWidgetResponse getQnaWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
-        return getQnaWidget(lectureId, currentUserId, currentUserRole);
-    }
 
-    private QnaWidgetResponse getQnaWidget(
-            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -306,13 +284,10 @@ public class WidgetServiceImpl implements WidgetService {
     }
 
     @Override
-    public NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId) {
-        User user = userRepository.getReferenceById(userId);
-        return getNextVideoWidget(userId, lectureId, user.getRole());
-    }
+    public NextVideoWidgetResponse getNextVideoWidget(Long lectureId) {
+        Long userId = AuthContext.getCurrentUserId();
+        UserRole userRole = AuthContext.getCurrentUserRole();
 
-    private NextVideoWidgetResponse getNextVideoWidget(
-            Long userId, Long lectureId, UserRole userRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, userId, userRole);
 
@@ -339,19 +314,15 @@ public class WidgetServiceImpl implements WidgetService {
             video = nextTeacherVideo.get();
 
         } else {
-            // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
-            List<Video> videoList =
-                    videoRepository.findNextVideo(
-                            lectureId, userId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
+            // 임시로 단순화된 로직 - 강의의 첫 번째 비디오 반환
+            List<Video> allVideos = videoRepository.findAllWithChapterByLectureId(lectureId);
 
-            Optional<Video> nextVideo = videoList.stream().findFirst();
-
-            if (nextVideo.isEmpty()) {
+            if (allVideos.isEmpty()) {
                 // 다음 비디오가 없으면 null 값으로 응답 반환
                 return NextVideoWidgetResponse.of(null, null, null, null);
             }
 
-            video = nextVideo.get();
+            video = allVideos.get(0);
         }
 
         String thumbnailUrl = null;
@@ -391,66 +362,5 @@ public class WidgetServiceImpl implements WidgetService {
                                             LectureEnrollmentErrorCode
                                                     .LECTURE_ENROLLMENT_NOT_FOUND));
         }
-    }
-
-    private Map<WidgetType, WidgetSettingResponse> getWidgetSettingsMap(Long lectureId) {
-        return widgetSettingRepository.findAllByLectureId(lectureId).stream()
-                .collect(
-                        Collectors.toMap(
-                                WidgetSetting::getWidgetType, WidgetSettingResponse::from));
-    }
-
-    @Override
-    public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
-        // 미리 사용자 정보를 가져와서 비동기 실행 시 사용
-        Long currentUserId = AuthContext.getCurrentUserId();
-        UserRole currentUserRole = AuthContext.getCurrentUserRole();
-
-        CompletableFuture<LectureStatisticsResponse> statisticsFuture =
-                CompletableFuture.supplyAsync(
-                        () -> lectureStatisticsService.getLectureStatistics(lectureId));
-        CompletableFuture<AssignmentWidgetResponse> assignmentFuture =
-                CompletableFuture.supplyAsync(
-                        () -> getAssignmentWidget(lectureId, currentUserId, currentUserRole));
-        CompletableFuture<ReviewWidgetResponse> reviewFuture =
-                CompletableFuture.supplyAsync(
-                        () -> getReviewWidget(lectureId, currentUserId, currentUserRole));
-        CompletableFuture<QnaWidgetResponse> qnaFuture =
-                CompletableFuture.supplyAsync(
-                        () -> getQnaWidget(lectureId, currentUserId, currentUserRole));
-        CompletableFuture<TeacherWidgetResponse> teacherFuture =
-                CompletableFuture.supplyAsync(() -> getTeacherWidget(lectureId));
-        CompletableFuture<NextVideoWidgetResponse> nextVideoFuture =
-                CompletableFuture.supplyAsync(
-                        () -> getNextVideoWidget(userId, lectureId, currentUserRole));
-
-        // 위젯 세팅들을 한 번에 조회
-        CompletableFuture<Map<WidgetType, WidgetSettingResponse>> widgetSettingsFuture =
-                CompletableFuture.supplyAsync(() -> getWidgetSettingsMap(lectureId));
-
-        CompletableFuture.allOf(
-                        statisticsFuture,
-                        assignmentFuture,
-                        reviewFuture,
-                        qnaFuture,
-                        teacherFuture,
-                        nextVideoFuture,
-                        widgetSettingsFuture)
-                .join();
-
-        Map<WidgetType, WidgetSettingResponse> widgetSettings = widgetSettingsFuture.join();
-
-        return new AllWidgetsResponse(
-                WidgetWithSettingResponse.of(
-                        statisticsFuture.join(), widgetSettings.get(WidgetType.STUDENTS_STATUS)),
-                WidgetWithSettingResponse.of(
-                        assignmentFuture.join(), widgetSettings.get(WidgetType.SUBMISSION)),
-                WidgetWithSettingResponse.of(
-                        reviewFuture.join(), widgetSettings.get(WidgetType.REVIEW)),
-                WidgetWithSettingResponse.of(qnaFuture.join(), widgetSettings.get(WidgetType.QNA)),
-                WidgetWithSettingResponse.of(
-                        teacherFuture.join(), widgetSettings.get(WidgetType.TEACHER_INFO)),
-                WidgetWithSettingResponse.of(
-                        nextVideoFuture.join(), widgetSettings.get(WidgetType.NEXT_LECTURE)));
     }
 }
