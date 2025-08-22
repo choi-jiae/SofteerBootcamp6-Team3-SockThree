@@ -127,55 +127,49 @@ public interface LectureStatsRepository extends JpaRepository<LectureStats, Long
             nativeQuery = true)
     void refreshStatsForLectures(@Param("lectureIds") List<Long> lectureIds);
 
-    /** 인기도 관련 통계만 업데이트 (북마크, 수강 수) */
+    /** 북마크 수 증분 업데이트 (+1 또는 -1) */
     @Modifying
     @Transactional
     @Query(
             value =
                     """
-        UPDATE lecture_stats ls
-        JOIN lecture l ON ls.lecture_id = l.id
-        LEFT JOIN (
-            SELECT lecture_id, COUNT(*) as bookmark_count
-            FROM lecture_bookmark
-            WHERE lecture_id = :lectureId
-            GROUP BY lecture_id
-        ) b ON l.id = b.lecture_id
-        LEFT JOIN (
-            SELECT lecture_id, COUNT(*) as enrollment_count
-            FROM lecture_enrollment
-            WHERE lecture_id = :lectureId
-            GROUP BY lecture_id
-        ) e ON l.id = e.lecture_id
-        SET
-            ls.bookmark_count = COALESCE(b.bookmark_count, 0),
-            ls.enrollment_count = COALESCE(e.enrollment_count, 0),
-            ls.updated_dt = NOW(6)
-        WHERE ls.lecture_id = :lectureId
+        UPDATE lecture_stats
+        SET bookmark_count = bookmark_count + :increment,
+            updated_dt = NOW(6)
+        WHERE lecture_id = :lectureId
         """,
             nativeQuery = true)
-    void updatePopularityMetrics(@Param("lectureId") Long lectureId);
+    void incrementBookmarkCount(
+            @Param("lectureId") Long lectureId, @Param("increment") int increment);
 
-    /** 평점 관련 통계만 업데이트 (리뷰 수, 평균 평점) */
+    /** 수강생 수 증분 업데이트 (+1 또는 -1) */
+    @Modifying
+    @Transactional
+    @Query(
+            value =
+                    """
+        UPDATE lecture_stats
+        SET enrollment_count = enrollment_count + :increment,
+            updated_dt = NOW(6)
+        WHERE lecture_id = :lectureId
+        """,
+            nativeQuery = true)
+    void incrementEnrollmentCount(
+            @Param("lectureId") Long lectureId, @Param("increment") int increment);
+
+    /** 리뷰 통계 업데이트 (해당 강의의 리뷰만 집계) */
     @Modifying
     @Transactional
     @Query(
             value =
                     """
         UPDATE lecture_stats ls
-        JOIN lecture l ON ls.lecture_id = l.id
-        LEFT JOIN (
-            SELECT lecture_id, COUNT(*) as review_count, AVG(rating) as avg_rating
-            FROM review
-            WHERE lecture_id = :lectureId
-            GROUP BY lecture_id
-        ) r ON l.id = r.lecture_id
         SET
-            ls.review_count = COALESCE(r.review_count, 0),
-            ls.average_rating = COALESCE(r.avg_rating, 0.0),
+            ls.review_count = (SELECT COUNT(*) FROM review WHERE lecture_id = :lectureId),
+            ls.average_rating = (SELECT COALESCE(AVG(rating), 0.0) FROM review WHERE lecture_id = :lectureId),
             ls.updated_dt = NOW(6)
         WHERE ls.lecture_id = :lectureId
         """,
             nativeQuery = true)
-    void updateRatingMetrics(@Param("lectureId") Long lectureId);
+    void updateReviewStats(@Param("lectureId") Long lectureId);
 }

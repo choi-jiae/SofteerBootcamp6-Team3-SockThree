@@ -106,6 +106,12 @@ public class WidgetServiceImpl implements WidgetService {
         List<Review> topReviews =
                 reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(lectureId, pageable);
 
+        // 강좌의 전체 평균 평점 조회
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lectureId);
+
+        // 강좌의 전체 리뷰 개수 조회
+        Integer totalReviewCount = reviewRepository.countByLectureId(lectureId);
+
         List<ReviewWidgetResponse.ReviewItem> reviewItems =
                 topReviews.stream()
                         .map(
@@ -124,7 +130,10 @@ public class WidgetServiceImpl implements WidgetService {
                                 })
                         .collect(Collectors.toList());
 
-        return ReviewWidgetResponse.of(reviewItems);
+        return ReviewWidgetResponse.of(
+                reviewItems,
+                averageRating != null ? averageRating : 0.0,
+                totalReviewCount != null ? totalReviewCount : 0);
     }
 
     @Override

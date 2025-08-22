@@ -6,9 +6,14 @@ import java.util.List;
 @Schema(description = "리뷰 위젯 응답")
 public record ReviewWidgetResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "상위 리뷰 목록")
-                List<ReviewItem> topReviews) {
-    public static ReviewWidgetResponse of(List<ReviewItem> topReviews) {
-        return new ReviewWidgetResponse(topReviews);
+                List<ReviewItem> topReviews,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강좌 전체 평균 평점")
+                Double averageRating,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강좌 전체 리뷰 개수")
+                Integer totalReviewCount) {
+    public static ReviewWidgetResponse of(
+            List<ReviewItem> topReviews, Double averageRating, Integer totalReviewCount) {
+        return new ReviewWidgetResponse(topReviews, averageRating, totalReviewCount);
     }
 
     @Schema(description = "리뷰 항목")

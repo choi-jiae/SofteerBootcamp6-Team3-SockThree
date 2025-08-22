@@ -15,6 +15,22 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@Table(
+        name = "lecture",
+        indexes = {
+            // 복합 인덱스: 카테고리/레벨/기간/가격 필터 & 정렬 최적화
+            @Index(
+                    name = "idx_lecture_filter_sort",
+                    columnList = "sub_category_id, level, start_date, fee, id"),
+            // 검색용 인덱스
+            @Index(name = "idx_lecture_name", columnList = "name"),
+            @Index(name = "idx_lecture_level_fee", columnList = "level, fee"),
+            @Index(name = "idx_lecture_dates", columnList = "start_date, end_date"),
+            // 커버링 인덱스 (목록 화면용)
+            @Index(
+                    name = "idx_lecture_list_covering",
+                    columnList = "sub_category_id, level, fee, id, name, image_key")
+        })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Lecture extends BaseTimeEntity {

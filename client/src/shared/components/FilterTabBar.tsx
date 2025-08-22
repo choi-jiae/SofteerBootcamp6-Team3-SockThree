@@ -43,7 +43,7 @@ const FilterTabBar = ({
         </div>
       </nav>
       {/* 콘텐츠 영역 */}
-      <div>{tabItems[activeTab]?.content}</div>
+      <div className="flex w-full">{tabItems[activeTab]?.content}</div>
     </div>
   );
 };

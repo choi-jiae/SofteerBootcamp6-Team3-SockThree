@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -166,5 +167,15 @@ public class LectureController {
     public Page<LectureBannerResponse> getNearlyFullLectures(
             @PageableDefault(size = 7) Pageable pageable) {
         return lectureService.getNearlyFullLectures(pageable);
+    }
+
+    @Operation(
+            summary = "추천 강좌 목록 조회 (학생)",
+            description = "학생의 활동(북마크 등)을 기반으로 개인화된 강좌를 15개 조회합니다.")
+    @GetMapping("/recommendations")
+    @RequireAuth(roles = {UserRole.STUDENT})
+    public List<RecommendedLectureResponse> getRecommendedLectures(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
+        return lectureService.getRecommendedLectures(userId);
     }
 }

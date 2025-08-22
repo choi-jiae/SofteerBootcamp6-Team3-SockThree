@@ -48,6 +48,13 @@ const removeBookmarkByLectureId = (lectureId: number) =>
 // ========================
 //   * bookmarks API 훅 *
 // ========================
+// 북마크 목록 조회
+export const useBookmarks = (pageable: Pageable) => {
+  return useQuery({
+    queryKey: ["bookmarks", "list"],
+    queryFn: () => getMyBookmarks(pageable),
+  });
+};
 
 // 무한 스크롤용 북마크 조회
 export const useInfiniteBookmarks = (size = 6) => {

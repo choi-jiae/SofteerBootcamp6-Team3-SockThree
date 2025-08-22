@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.repository;
 
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -54,4 +55,11 @@ HAVING (l.maxStudent - COUNT(e))
 ORDER BY l.startDate ASC
 """)
     Page<Lecture> findAllByCurrentDateAndMaxStudent(Pageable pageable);
+
+    @Query(
+            "SELECT l FROM Lecture l LEFT JOIN Review r ON r.lecture = l LEFT JOIN LectureBookmark b ON b.lecture = l "
+                    + "GROUP BY l ORDER BY (COUNT(b) + AVG(r.rating)) DESC")
+    Page<Lecture> findPopularLectures(Pageable pageable);
+
+    List<Lecture> findAllBySubCategoryMainCategoryId(Long mainCategoryId);
 }

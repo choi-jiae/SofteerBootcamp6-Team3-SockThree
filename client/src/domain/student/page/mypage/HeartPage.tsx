@@ -115,7 +115,7 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
   };
 };
 
-const useHeartPageData = () => {
+export const useHeartPageData = () => {
   const {
     bookmarksQuery,
     lectureQueries,

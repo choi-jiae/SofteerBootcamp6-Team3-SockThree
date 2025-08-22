@@ -53,7 +53,7 @@ const VideoUploadPage = () => {
         chapterId={selectedChapterId}
         lectureId={Number(params.courseId)}
       />
-      <div className="flex flex-col items-end gap-5">
+      <div className="flex w-full flex-col items-end gap-5">
         <Button variant="outline" size="sm" onClick={handleCreateClick}>
           강의 목차 생성하기
         </Button>

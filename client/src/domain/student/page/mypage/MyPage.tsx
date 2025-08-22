@@ -1,30 +1,37 @@
+import { useBookmarks } from "@/domain/student/api/bookmarks";
+import {
+  useEnrollmentCount,
+  useEnrollments,
+} from "@/domain/student/api/enrollments";
 import MyPageCard from "@/domain/student/component/mypage/MyPageCard";
+import { useLecture } from "@/shared/api/lectures";
 
-import { fakerKO as faker } from "@faker-js/faker";
 import { useNavigate } from "react-router";
 
 const MyPage = () => {
-  const userName = "쓰리";
-  const currentCourseLength = 5;
-  const endCourseLength = 3;
-  const heartCourseLength = 2;
+  const { data: enrollmentCountData } = useEnrollmentCount();
+  const { data: enrollmentData } = useEnrollments({ size: 1 });
+  const { data: bookmarkData } = useBookmarks({ size: 1 });
 
-  const mockThumbnail = faker.image.urlPicsumPhotos({
-    width: 600,
-    height: 400,
-    grayscale: false,
-    blur: 0,
-  });
+  const userName = "홍길동";
+  const enrollmentCount = enrollmentCountData?.enrollmentCount;
+  const heartCourseLength = bookmarkData?.totalElements;
+  const firstEnrollmentId = enrollmentData?.content?.[0]?.lectureId;
+  const firstHeartCourseId = bookmarkData?.content?.[0]?.lectureId;
+  const { data: firstEnrollmentData } = useLecture(firstEnrollmentId || 0);
+  const { data: firstHeartCourseData } = useLecture(firstHeartCourseId || 0);
+  const firstHeartCourseThumbnail = firstHeartCourseData?.imageURL;
+  const firstEnrollmentThumbnail = firstEnrollmentData?.imageURL;
 
   const navigate = useNavigate();
 
   const handleCurrentCourseClick = () => {
-    navigate("/mypage/current");
+    navigate("/mypage/my-course");
   };
 
-  const handleEndCourseClick = () => {
-    navigate("/mypage/end");
-  };
+  // const handleEndCourseClick = () => {
+  //   navigate("/mypage/end");
+  // };
 
   const handleHeartCourseClick = () => {
     navigate("/mypage/heart");
@@ -32,22 +39,21 @@ const MyPage = () => {
 
   const cardsData = [
     {
-      title: "수강 중인 강좌",
-      subTitle: `수강 중인 강좌 ${currentCourseLength}개`,
-      thumbnail: mockThumbnail,
+      title: "내 강좌 리스트",
+      subTitle: `내 강좌 ${enrollmentCount}개`,
+      thumbnail: firstEnrollmentThumbnail,
       onClick: handleCurrentCourseClick,
     },
+    // {
+    //   title: "수강 완료 강좌",
+    //   subTitle: `수강 완료 강좌 ${endCourseLength}개`,
+    //   thumbnail: mockThumbnail,
+    //   onClick: handleEndCourseClick,
+    // },
     {
-      title: "수강 완료 강좌",
-      subTitle: `수강 완료 강좌 ${endCourseLength}개`,
-      thumbnail: mockThumbnail,
-      onClick: handleEndCourseClick,
-    },
-    {
-      courseLength: 5,
       title: "찜 목록이에요",
       subTitle: `찜한 강좌 ${heartCourseLength}개`,
-      thumbnail: mockThumbnail,
+      thumbnail: firstHeartCourseThumbnail,
       onClick: handleHeartCourseClick,
     },
   ];

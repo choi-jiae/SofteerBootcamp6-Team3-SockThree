@@ -48,7 +48,7 @@ const getLectureInfoSideBar = (lectureId: number) =>
 
 /* Widget  */
 // 강사 정보 위젯 데이터 조회 (수강생, 강사)
-const getTeacherWidget = (lectureId: number) =>
+export const getTeacherWidget = (lectureId: number) =>
   lectureApi.get<TeacherWidgetResponse>(`/${lectureId}/widgets/teacher`);
 
 // 강좌 수강생 통계 조회 (강사, 수강생)
@@ -73,7 +73,7 @@ const getNextVideoWidget = (lectureId: number) =>
   );
 
 // 강좌의 커리큘럼
-const getLectureCurriculum = (lectureId: number) =>
+export const getLectureCurriculum = (lectureId: number) =>
   lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
 
 // 동영상 스트리밍 요청
