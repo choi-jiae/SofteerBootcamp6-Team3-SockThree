@@ -53,7 +53,6 @@ export const useBookmarks = (pageable: Pageable) => {
   return useQuery({
     queryKey: ["bookmarks", "list"],
     queryFn: () => getMyBookmarks(pageable),
-    
   });
 };
 

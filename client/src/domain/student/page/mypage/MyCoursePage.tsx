@@ -115,7 +115,9 @@ const useMyCoursePageData = () => {
     isFetchingNextPage,
   } = useInfiniteEnrollments(6);
 
-  const lectureData = lectureQueries.map((result) => result.data).filter(Boolean);
+  const lectureData = lectureQueries
+    .map((result) => result.data)
+    .filter(Boolean);
 
   // videoProgressQueries와 lectureCurriculumQueries 데이터를 조합해서 각 강의별 진행률 계산
   const courseProgressData = lectureData
@@ -124,7 +126,7 @@ const useMyCoursePageData = () => {
 
       const curriculumQuery = lectureCurriculumQueries[index];
       const videoProgressQuery = videoProgressQueries[index];
-      
+
       // 쿼리가 아직 로딩 중이거나 에러가 발생한 경우 기본값 사용
       const curriculumData = curriculumQuery?.data;
       const videoProgressData = videoProgressQuery?.data;
@@ -134,7 +136,12 @@ const useMyCoursePageData = () => {
       // 완료된 비디오 개수 계산
       let completedVideos = 0;
 
-      if (curriculumData?.chapters && Array.isArray(curriculumData.chapters) && videoProgressData && Array.isArray(videoProgressData)) {
+      if (
+        curriculumData?.chapters &&
+        Array.isArray(curriculumData.chapters) &&
+        videoProgressData &&
+        Array.isArray(videoProgressData)
+      ) {
         curriculumData.chapters.forEach((chapter) => {
           if (chapter.videos && Array.isArray(chapter.videos)) {
             chapter.videos.forEach((video) => {
