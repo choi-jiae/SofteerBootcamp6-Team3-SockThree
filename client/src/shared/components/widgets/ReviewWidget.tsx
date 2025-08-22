@@ -1,26 +1,32 @@
 import Button from "@/shared/components/Button";
 import GradationChip from "@/shared/components/GradationChip";
-import type { ReviewWidgetResponse } from "@/shared/api/lectures";
+import {
+  type ReviewWidgetResponse,
+  useReviewWidget,
+} from "@/shared/api/lectures";
 import { ratioToPercent } from "@/shared/utils/numberUtils";
 import StarRate from "@/shared/components/StarRate";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
-interface ReviewWidgetsProps extends ReviewWidgetResponse {
+interface ReviewWidgetsProps {
   size: "small" | "large";
-  onMoreClick?: () => void;
-  onWriteClick?: () => void;
-  avgRating?: number;
-  ratingCount?: number;
 }
 
-const ReviewWidgets = ({
-  size,
-  topReviews,
-  onWriteClick,
-  onMoreClick,
-  avgRating = 5.5,
-  ratingCount = 1111,
-}: ReviewWidgetsProps) => {
+const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: reviewData } = useReviewWidget(lectureId);
+  console.log("reviewData", reviewData);
+  const { topReviews } = reviewData || {
+    topReviews: [],
+  };
+
+  const onMoreClick = () => {};
+  const onWriteClick = () => {};
+
   if (size === "small") {
     const item = topReviews[0];
     return (
@@ -28,8 +34,8 @@ const ReviewWidgets = ({
         item={item}
         onMoreClick={onMoreClick}
         onWriteClick={onWriteClick}
-        avgRating={avgRating}
-        ratingCount={ratingCount}
+        avgRating={5555}
+        ratingCount={5555}
       />
     );
   }
@@ -41,8 +47,8 @@ const ReviewWidgets = ({
         topReviews={list}
         onMoreClick={onMoreClick}
         onWriteClick={onWriteClick}
-        avgRating={avgRating}
-        ratingCount={ratingCount}
+        avgRating={5555}
+        ratingCount={5555}
       />
     );
   }
@@ -68,44 +74,48 @@ const SmallReviewWidgets = ({
   return (
     <div className="flex h-[20.5rem] w-[20.5rem] flex-col items-center justify-center gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
       {/* 헤더 */}
-      <Header
-        title="리뷰"
-        subtitle="베스트 리뷰"
-        averageRating={avgRating}
-        ratingCount={ratingCount}
-      />
+      {item && (
+        <>
+          <Header
+            title="리뷰"
+            subtitle="베스트 리뷰"
+            averageRating={avgRating}
+            ratingCount={ratingCount}
+          />
 
-      {/* 카드 */}
-      {item ? (
-        <ReviewCard
-          author={item.studentName}
-          rating={item.rating}
-          text={item.content}
-          verifiedPercent={ratioToPercent(item.studentReviewRatio)}
-        />
-      ) : (
-        <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
-          아직 리뷰가 없습니다.
-        </div>
+          {/* 카드 */}
+          {item ? (
+            <ReviewCard
+              author={item.studentName}
+              rating={item.rating}
+              text={item.content}
+              verifiedPercent={ratioToPercent(item.studentReviewRatio)}
+            />
+          ) : (
+            <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
+              아직 리뷰가 없습니다.
+            </div>
+          )}
+
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={onMoreClick}
+              className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
+            >
+              더보기 &gt;
+            </button>
+          </div>
+          <Button
+            className="w-full"
+            variant="outline"
+            size="lgFlexible"
+            onClick={onWriteClick}
+          >
+            리뷰 작성하기
+          </Button>
+        </>
       )}
-
-      <div className="flex w-full justify-end">
-        <button
-          type="button"
-          onClick={onMoreClick}
-          className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
-        >
-          더보기 &gt;
-        </button>
-      </div>
-      <Button
-        className="w-full"
-        variant="outline"
-        size="lgFlexible"
-        onClick={onWriteClick}
-      >
-        리뷰 작성하기
-      </Button>
     </div>
   );
 };
@@ -125,44 +135,48 @@ const LargeReviewWidgets = ({
   return (
     <div className="flex h-[20.5rem] w-[63.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
       {/* 헤더 */}
-      <Header
-        title="리뷰"
-        subtitle="베스트 리뷰"
-        averageRating={avgRating}
-        ratingCount={ratingCount}
-      />
+      {topReviews.length > 0 && (
+        <>
+          <Header
+            title="리뷰"
+            subtitle="베스트 리뷰"
+            averageRating={avgRating}
+            ratingCount={ratingCount}
+          />
 
-      {topReviews.length > 0 ? (
-        <div className="grid grid-cols-3 gap-[1rem]">
-          {topReviews.slice(0, 3).map((r) => (
-            <ReviewCard
-              key={r.reviewId}
-              author={r.studentName}
-              rating={r.rating}
-              text={r.content}
-              verifiedPercent={ratioToPercent(r.studentReviewRatio)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
-          아직 리뷰가 없습니다.
-        </div>
+          {topReviews.length > 0 ? (
+            <div className="grid grid-cols-3 gap-[1rem]">
+              {topReviews.slice(0, 3).map((r) => (
+                <ReviewCard
+                  key={r.reviewId}
+                  author={r.studentName}
+                  rating={r.rating}
+                  text={r.content}
+                  verifiedPercent={ratioToPercent(r.studentReviewRatio)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
+              아직 리뷰가 없습니다.
+            </div>
+          )}
+
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={onMoreClick}
+              className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
+            >
+              더보기 &gt;
+            </button>
+          </div>
+
+          <Button variant="outline" size="lgFlexible" onClick={onWriteClick}>
+            리뷰 작성하기
+          </Button>
+        </>
       )}
-
-      <div className="flex w-full justify-end">
-        <button
-          type="button"
-          onClick={onMoreClick}
-          className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
-        >
-          더보기 &gt;
-        </button>
-      </div>
-
-      <Button variant="outline" size="lgFlexible" onClick={onWriteClick}>
-        리뷰 작성하기
-      </Button>
     </div>
   );
 };
@@ -206,7 +220,7 @@ const ReviewCard = ({
   verifiedPercent: string;
 }) => {
   return (
-    <div className="rounded-[0.75rem] border border-gray-300 bg-white p-[0.75rem]">
+    <div className="h h-[91px] rounded-[0.75rem] border border-gray-300 bg-white p-[0.75rem]">
       {/* 상단: 작성자 / 별점 / 칩 */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-[0.375rem]">

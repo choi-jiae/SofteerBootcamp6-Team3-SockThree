@@ -4,9 +4,11 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { getQnaByLecture } from "@/domain/student/api/qna.ts";
 import QuestionItem from "@/domain/student/page/course/QuestionItem.tsx";
 import CheckIcon from "@/assets/icons/default/mint-check.svg?react";
+import { useAuth } from "@/shared/hook/useAuth.tsx";
 
 const QuestionList = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
+  const { userType } = useAuth();
 
   const [expandedQuestionIds, setExpandedQuestionIds] = useState<
     Record<number, boolean>
@@ -41,10 +43,13 @@ const QuestionList = () => {
   const questions = data?.pages?.flatMap((page) => page.content || []) || [];
   return (
     <div>
-      <Filter
-        showOnlyMyQuestions={showOnlyMyQuestions}
-        setShowOnlyMyQuestions={setShowOnlyMyQuestions}
-      />
+      {userType === "student" && (
+        <Filter
+          showOnlyMyQuestions={showOnlyMyQuestions}
+          setShowOnlyMyQuestions={setShowOnlyMyQuestions}
+        />
+      )}
+
       <div className="flex flex-col gap-[1rem]">
         {questions.map((q) => {
           const qExpanded = expandedQuestionIds[q.id];
