@@ -7,7 +7,6 @@ import * as I from "@/domain/instructor/page/index";
 /* Layout */
 import RootLayout, { rootLoader } from "@/shared/layout/RootLayout";
 import StudentLayout from "@/shared/layout/StudentLayout";
-import InstructorLayout from "@/shared/layout/InstructorLayout";
 import LogoHeaderLayout from "@/shared/layout/LogoHeaderLayout";
 
 /* Sub Routes */
@@ -38,7 +37,7 @@ export const router = createBrowserRouter([
           <RouteByRole
             components={{
               student: StudentLayout,
-              instructor: InstructorLayout,
+              instructor: LogoHeaderLayout,
             }}
           />
         ),
