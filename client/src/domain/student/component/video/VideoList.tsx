@@ -7,14 +7,21 @@ import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 
-import type { VideoListData } from "@/domain/student/types/video";
+import type { VideoData } from "@/domain/student/component/video/VideoListItem";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 
+export interface VideoListData {
+  contentsId?: number;
+  contentsTitle?: string;
+  videos?: VideoData[];
+  completedVideos?: number;
+  totalVideos?: number;
+}
 interface VideoListProps {
   content: VideoListData;
-  startIndex: number;
 }
 
-const VideoList = ({ content, startIndex }: VideoListProps) => {
+const VideoList = ({ content }: VideoListProps) => {
   const [isListOpen, setIsListOpen] = useState(true);
 
   const navigate = useNavigate();
@@ -23,13 +30,21 @@ const VideoList = ({ content, startIndex }: VideoListProps) => {
     contentsId = 1,
     contentsTitle = "목차명을 입력하세요.",
     completedVideos = 0,
-    totalVideos = 0,
     videos = [],
   } = content;
+
+  const releasedVideoNum =
+    videos?.filter((video) => isBeforeDay(video.releasedDate)).length || 0;
+
+  const isVideosAvailable = releasedVideoNum !== 0;
+  console.log("releasedVideoNum", releasedVideoNum);
+  console.log("isVideosAvailable", isVideosAvailable);
 
   const handleVideoClick = (videoId: number) => {
     navigate(`chapter/${contentsId}/video/${videoId}`);
   };
+
+  if (!isVideosAvailable) return null;
 
   return (
     <div
@@ -42,8 +57,8 @@ const VideoList = ({ content, startIndex }: VideoListProps) => {
           <h2 className="typo-body-4">{contentsTitle}</h2>
           <div className="flex flex-row items-center gap-[.6875rem]">
             <p className="typo-label-0 py-[.625rem] text-gray-600">
-              총 강의 수 <span className="text-main-500">{videos.length}</span>{" "}
-              개
+              총 강의 수{" "}
+              <span className="text-main-500">{releasedVideoNum}</span> 개
             </p>
 
             {/* 토글 버튼 */}
@@ -63,18 +78,17 @@ const VideoList = ({ content, startIndex }: VideoListProps) => {
           size="xs"
           type="smallRatio"
           current={completedVideos}
-          max={totalVideos}
+          max={releasedVideoNum}
         />
       </div>
 
       {/* VideoListItem 목록 (isListOpen일 때만 표시) */}
       {isListOpen && (
         <div className="flex flex-col gap-[.75rem] pt-[1.125rem] pb-[.75rem]">
-          {videos.map((video, idx) => (
+          {videos.map((video) => (
             <VideoListItem
               key={video.id}
               video={video}
-              index={startIndex + idx}
               onVideoClick={() => handleVideoClick(video.id)}
             />
           ))}

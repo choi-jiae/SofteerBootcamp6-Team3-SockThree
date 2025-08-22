@@ -4,7 +4,6 @@ export interface VideoData {
   duration: number;
   updatedDate: Date;
   watchedTime?: number;
-  isCompleted?: boolean;
 }
 
 export interface VideoListData {

@@ -1,7 +1,7 @@
 import Button from "@/shared/components/Button";
 import ProgressBar from "@/shared/components/ProgressBar";
 
-interface CourseProgressCardProps {
+interface CourseProgressGridItemProps {
   imageUrl?: string;
   teacherName?: string;
   title?: string;
@@ -10,10 +10,11 @@ interface CourseProgressCardProps {
   endTime?: string;
   currentVideo?: number;
   maxVideo?: number;
+  isEnded?: boolean;
   onClick?: () => void;
 }
 
-const CourseProgressCard = ({
+const CourseProgressGridItem = ({
   imageUrl = "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
   teacherName = "홍길동",
   title = "프론트엔드 개발자 양성 과정",
@@ -22,8 +23,9 @@ const CourseProgressCard = ({
   endTime = "12:00",
   currentVideo = 3,
   maxVideo = 10,
+  isEnded = false,
   onClick = () => {},
-}: CourseProgressCardProps) => {
+}: CourseProgressGridItemProps) => {
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:-translate-y-[1.6875rem] hover:shadow-main">
       {/* 호버 시 카드 위(z)에 뜨는 버튼 */}
@@ -39,6 +41,11 @@ const CourseProgressCard = ({
 
       {/* 이미지 영역 */}
       <div className="relative">
+        {isEnded && (
+          <div className="typo-label-0 absolute top-0 flex h-full w-full items-center justify-center rounded-[1.25rem] bg-black/60 text-white">
+            종료된 강좌입니다.
+          </div>
+        )}
         <img
           src={imageUrl}
           alt={title}
@@ -69,4 +76,4 @@ const CourseProgressCard = ({
   );
 };
 
-export default CourseProgressCard;
+export default CourseProgressGridItem;

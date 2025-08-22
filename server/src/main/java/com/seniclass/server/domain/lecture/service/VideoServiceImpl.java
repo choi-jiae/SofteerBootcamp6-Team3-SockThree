@@ -1,5 +1,6 @@
 package com.seniclass.server.domain.lecture.service;
 
+import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Chapter;
 import com.seniclass.server.domain.lecture.domain.Lecture;
@@ -12,10 +13,13 @@ import com.seniclass.server.domain.lecture.exception.errorcode.ChapterErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.ChapterRepository;
+import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
+import com.seniclass.server.domain.user.domain.User;
 import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
+import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.global.exception.CommonException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,6 +53,8 @@ public class VideoServiceImpl implements VideoService {
     private final UploadTimeService uploadTimeService;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final CloudFrontUtilities cfUtil = CloudFrontUtilities.create();
+    private final UserRepository userRepository;
+    private final LectureRepository lectureRepository;
 
     @Value("${aws.cloudfront.key-pair-id}")
     private String cloudFrontKeyPairId;
@@ -111,7 +117,11 @@ public class VideoServiceImpl implements VideoService {
 
     @Override
     public void finalizeVideoUpload(
-            Long lectureId, Long chapterId, Long videoId, String streamingPath) {
+            Long lectureId,
+            Long chapterId,
+            Long videoId,
+            String streamingPath,
+            String thumbnailKey) {
         Video video =
                 videoRepository
                         .findById(videoId)
@@ -124,10 +134,14 @@ public class VideoServiceImpl implements VideoService {
                             "lectures/%d/chapters/%d/video/%d/hls", lectureId, chapterId, videoId);
         }
 
-        video.finalizeVideoUpload(streamingPath);
+        video.finalizeVideoUpload(streamingPath, thumbnailKey);
         videoRepository.save(video);
 
-        log.info("Video upload finalized: videoId={}, streamingPath={}", videoId, streamingPath);
+        log.info(
+                "Video upload finalized: videoId={}, streamingPath={}, thumbnailKey={}",
+                videoId,
+                streamingPath,
+                thumbnailKey);
     }
 
     @Override
@@ -138,13 +152,27 @@ public class VideoServiceImpl implements VideoService {
             Long videoId,
             HttpServletResponse response) {
 
-        // 1. 유저가 해당 강의를 수강 중인지 확인
-        lectureEnrollmentRepository
-                .findByStudentIdAndLectureId(userId, lectureId)
-                .orElseThrow(
-                        () ->
-                                new CommonException(
-                                        LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(() -> new CommonException(UserErrorCode.USER_NOT_FOUND));
+
+        // 요청자 확인 및 권한 검증
+        if (user.getRole() == UserRole.TEACHER) {
+            Lecture lecture =
+                    lectureRepository
+                            .findById(lectureId)
+                            .orElseThrow(
+                                    () -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+        } else {
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(userId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        }
 
         // 2. Video 엔티티 조회
         Video video =
@@ -153,23 +181,31 @@ public class VideoServiceImpl implements VideoService {
                         .orElseThrow(() -> new CommonException(VideoErrorCode.VIDEO_NOT_FOUND));
 
         // 3. Video가 스트리밍 가능한 상태인지 확인
-        if (!video.getStreamable() || video.getPublicationDateTime().isAfter(LocalDateTime.now())) {
+        if (!video.getStreamable()) {
             throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
         }
 
-        // 4. Signed Cookie 설정
+        // 4. 학생의 경우 공개일자 이전에 스트리밍 불가능
+        if (user.getRole() == UserRole.STUDENT
+                && video.getPublicationDateTime().isAfter(LocalDateTime.now())) {
+            throw new CommonException(VideoErrorCode.VIDEO_NOT_STREAMABLE);
+        }
+
+        // 5. Signed Cookie 설정
         CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
 
-        // 5) Set-Cookie 헤더 세팅 (중요 속성 포함)
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Policy", cookies.policyHeaderValue()));
-        response.addHeader(
-                "Set-Cookie",
-                toSetCookie("CloudFront-Key-Pair-Id", cookies.keyPairIdHeaderValue()));
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
+        // 6) Set-Cookie 헤더 세팅 (중요 속성 포함)
+        response.addHeader("Set-Cookie", toSetCookie(cookies.policyHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.keyPairIdHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.signatureHeaderValue()));
 
-        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8");
+        // 7. 썸네일 URL 생성
+        String thumbnailUrl = null;
+        if (video.getThumbnailKey() != null) {
+            thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());
+        }
+
+        return new VideoStreamResponse(video.getStreamingPath() + "/index.m3u8", thumbnailUrl);
     }
 
     @Override
@@ -195,13 +231,9 @@ public class VideoServiceImpl implements VideoService {
         CookiesForCustomPolicy cookies = getSignedCookies(lectureId, chapterId, videoId);
 
         // Set-Cookie 3개를 각각 추가 (덮어쓰기 방지: addHeader)
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Policy", cookies.policyHeaderValue()));
-        response.addHeader(
-                "Set-Cookie",
-                toSetCookie("CloudFront-Key-Pair-Id", cookies.keyPairIdHeaderValue()));
-        response.addHeader(
-                "Set-Cookie", toSetCookie("CloudFront-Signature", cookies.signatureHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.policyHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.keyPairIdHeaderValue()));
+        response.addHeader("Set-Cookie", toSetCookie(cookies.signatureHeaderValue()));
     }
 
     /** 임시 S3 키 생성 (Video 엔티티 생성용) */
@@ -267,12 +299,11 @@ public class VideoServiceImpl implements VideoService {
         String resourcePattern =
                 "https://cdn.senicle.com/lectures/"
                         + lectureId
-                        + "/"
-                        + "chapters"
+                        + "/chapters/"
                         + chapterId
-                        + "videos"
+                        + "/video/"
                         + videoId
-                        + "/*";
+                        + "/hls/*";
         Instant expiresAt = Instant.now().plus(120, ChronoUnit.SECONDS); // TTL 120초
 
         // 2) Private Key 파일 경로 & CloudFront 공개키 ID(콘솔에 보이는 Public Key Id)
@@ -290,6 +321,8 @@ public class VideoServiceImpl implements VideoService {
                             .expirationDate(expiresAt)
                             .build();
 
+            log.debug("Stream Requested URL : {}", resourcePattern);
+
             // 4) 쿠키 3종 생성
             return cfUtil.getCookiesForCustomPolicy(req);
         } catch (Exception e) {
@@ -298,14 +331,12 @@ public class VideoServiceImpl implements VideoService {
         }
     }
 
-    private String toSetCookie(String name, String value) {
+    private String toSetCookie(String nameAndValue) {
         int maxAge = 120; // 만료와 동일하게
-        return name
-                + "="
-                + value
+        return nameAndValue
                 + "; Domain=.senicle.com; Path=/; Max-Age="
                 + maxAge
-                + "; HttpOnly; Secure; SameSite=Lax";
+                + "; HttpOnly; Secure; SameSite=None";
     }
 
     private Map<String, String> readCookies(HttpServletRequest req) {

@@ -16,8 +16,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -122,7 +124,7 @@ public class LectureController {
     public ResponseEntity<Void> deleteLecture(
             @Parameter(description = "삭제할 강의 ID") @PathVariable Long lectureId) {
         lectureService.deleteLecture(lectureId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강좌 상세 화면의 강좌 정보 사이드바 위젯 (학생)", description = "강좌의 강좌 정보 위젯 데이터를 받습니다.")
@@ -150,22 +152,19 @@ public class LectureController {
         return lectureService.getLectureBanner(lectureId);
     }
 
-    @Operation(
-            summary = "동일한 서브 카테고리에 속한 강좌의 평균 정보 (강사)",
-            description = "동일한 서브 카테고리에 속한 강좌의 평균 정보를 조회합니다. 강좌 생성 화면에서 사용됩니다.")
-    @GetMapping("average-info")
-    @RequireAuth(roles = {UserRole.TEACHER})
-    public LectureAverageInfoResponse getLectureAverageInfo(
-            @Parameter(description = "조회할 서브 카테고리 ID") @PathParam("subCategoryId")
-                    Long subCategoryId) {
-        return lectureService.getLectureAverageInfo(subCategoryId);
-    }
-
     @Operation(summary = "강좌의 커리큘럼 (강사, 학생)", description = "강좌의 커리큘럼 정보를 조회합니다.")
     @GetMapping("/{lectureId}/curriculum")
     @RequireAuth(roles = {UserRole.TEACHER, UserRole.STUDENT})
     public LectureCurriculumResponse getLectureCurriculum(
             @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
         return lectureService.getLectureCurriculum(lectureId);
+    }
+
+    @Operation(summary = "[Page] 마감 임박 강좌 (학생)", description = "마감 임박한 강좌들을 조회합니다.")
+    @GetMapping("/nearly-full")
+    @RequireAuth(roles = {UserRole.STUDENT})
+    public Page<LectureBannerResponse> getNearlyFullLectures(
+            @PageableDefault(size = 7) Pageable pageable) {
+        return lectureService.getNearlyFullLectures(pageable);
     }
 }

@@ -51,17 +51,20 @@ public class VideoController {
             @Parameter(description = "챕터 ID", example = "1") @PathVariable Long chapterId,
             @Parameter(description = "동영상 ID", example = "1") @PathVariable Long videoId,
             @Parameter(description = "HLS 스트리밍 경로") @RequestParam(required = false)
-                    String streamingPath) {
+                    String streamingPath,
+            @Parameter(description = "썸네일 S3 키") @RequestParam(required = true)
+                    String thumbnailKey) {
 
-        videoService.finalizeVideoUpload(lectureId, chapterId, videoId, streamingPath);
-        return ResponseEntity.ok().build();
+        videoService.finalizeVideoUpload(
+                lectureId, chapterId, videoId, streamingPath, thumbnailKey);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(
-            summary = "동영상 스트리밍 요청 (학생)",
-            description = "학생이 동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
+            summary = "동영상 스트리밍 요청 (강사, 학생)",
+            description = "동영상을 스트리밍하기 위한 요청입니다. HLS 스트리밍 URL을 반환하고 Signed Cookie를 설정합니다.")
     @PostMapping("/{videoId}/stream")
-    @RequireAuth(roles = {UserRole.STUDENT})
+    @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     public VideoStreamResponse streamVideo(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
             @Parameter(description = "강의 ID", example = "1") @PathVariable Long lectureId,
@@ -73,10 +76,10 @@ public class VideoController {
     }
 
     @Operation(
-            summary = "동영상 스트리밍 쿠키 리프레시 요청 (학생)",
+            summary = "동영상 스트리밍 쿠키 리프레시 요청 (강사, 학생)",
             description = "동영상을 스트리밍하는 도중 쿠키를 리프레시하는 요청입니다. 타이머로 자동 호출되어야 합니다.")
     @PostMapping("/{videoId}/refresh")
-    @RequireAuth(roles = {UserRole.STUDENT})
+    @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> refreshVideoSignedCookie(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
@@ -88,6 +91,6 @@ public class VideoController {
 
         videoService.refreshVideoSignedCookie(lectureId, chapterId, videoId, request, response);
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

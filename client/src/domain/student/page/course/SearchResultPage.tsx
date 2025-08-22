@@ -2,7 +2,7 @@ import SearchBar from "@/domain/student/component/search/SearchBar";
 import FilterBar from "@/domain/student/component/search/FilterBar";
 import { useSearchParams } from "react-router";
 import SortBar from "@/domain/student/component/search/SortBar";
-import CourseDetailCard from "@/shared/components/course/CourseDetailCard";
+import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
 import {
   parseFilterState,
   serializeFilterState,
@@ -51,7 +51,7 @@ const SearchResultPage = () => {
       {/*    검색 결과 */}
       <div className="grid grid-cols-3 gap-[2rem]">
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-          <CourseDetailCard key={i} />
+          <CourseDetailGridItem key={i} />
         ))}
       </div>
     </div>

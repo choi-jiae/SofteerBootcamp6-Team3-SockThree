@@ -1,4 +1,4 @@
-import CourseCardContainer from "@/domain/instructor/component/course/CourseCardContainer";
+import CourseTabContent from "@/shared/components/course/CourseTabContent";
 import Button from "@/shared/components/Button";
 import FilterTabBar from "@/shared/components/FilterTabBar";
 import { fakerKO as faker } from "@faker-js/faker";
@@ -9,7 +9,7 @@ const HomePage = () => {
   const instructorName = "하하하";
   const createCourseData = () => {
     return {
-      courseId: faker.number.int({ min: 1, max: 100 }),
+      courseId: 4,
       imageUrl:
         "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
       teacherName: faker.person.fullName(),
@@ -39,6 +39,7 @@ const HomePage = () => {
       reviews: faker.number.int({ min: 0, max: 500 }),
       price: faker.number.int({ min: 100000, max: 5000000 }),
       isHeartButton: false,
+      isHearted: false,
     };
   };
 
@@ -49,13 +50,13 @@ const HomePage = () => {
   const tabItems = [
     {
       label: "진행 중인 강좌",
-      content: <CourseCardContainer cardItems={currentCourse} />,
+      content: <CourseTabContent cardItems={currentCourse} />,
     },
-    { label: "종료된 강좌", content: <CourseCardContainer cardItems={[]} /> },
+    { label: "종료된 강좌", content: <CourseTabContent cardItems={[]} /> },
   ];
 
   const handleNewCourseClick = () => {
-    navigate("/instructor/course/create");
+    navigate("/course/create");
   };
 
   return (

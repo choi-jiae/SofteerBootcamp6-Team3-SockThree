@@ -54,7 +54,7 @@ public class WidgetServiceImpl implements WidgetService {
     private final LectureRepository lectureRepository;
     private final CareerRepository careerRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
-    private final S3Service S3Service;
+    private final S3Service s3Service;
     private final UserRepository userRepository;
     private final VideoRepository videoRepository;
     private final LectureStatisticsService lectureStatisticsService;
@@ -148,7 +148,7 @@ public class WidgetServiceImpl implements WidgetService {
                                 qna ->
                                         new QnaWidgetResponse.QnaItem(
                                                 qna.getId(),
-                                                qna.getQuestion(),
+                                                qna.getQuestionTitle(),
                                                 qna.getAnswer(),
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
@@ -171,7 +171,7 @@ public class WidgetServiceImpl implements WidgetService {
                                 qna ->
                                         new QnaWidgetResponse.QnaItem(
                                                 qna.getId(),
-                                                qna.getQuestion(),
+                                                qna.getQuestionTitle(),
                                                 qna.getAnswer(),
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
@@ -195,7 +195,7 @@ public class WidgetServiceImpl implements WidgetService {
 
         // 1. 강사의 이미지 URL 생성
         String imageKey = teacher.getImageKey();
-        String presignedImageURL = S3Service.generatePresignedUrl(imageKey);
+        String presignedImageURL = s3Service.generatePresignedUrl(imageKey);
 
         // 2. 강사의 답변율 계산
         Double answerRate = lectureQnaRepository.getAnswerPercentByLectureId(lectureId);
@@ -290,7 +290,13 @@ public class WidgetServiceImpl implements WidgetService {
             video = nextVideo.get();
         }
 
-        return NextVideoWidgetResponse.of(video.getId(), video.getName(), video.getDescription());
+        String thumbnailUrl = null;
+        if (video.getThumbnailKey() != null) {
+            thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());
+        }
+
+        return NextVideoWidgetResponse.of(
+                video.getId(), video.getName(), video.getDescription(), thumbnailUrl);
     }
 
     private Map<WidgetType, WidgetSettingResponse> getWidgetSettingsMap(Long lectureId) {

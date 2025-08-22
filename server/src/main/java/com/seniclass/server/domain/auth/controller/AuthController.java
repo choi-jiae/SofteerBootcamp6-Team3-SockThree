@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -60,13 +61,13 @@ public class AuthController {
 
     @Operation(summary = "로그아웃 (공통)")
     @PostMapping("/logout")
-    @ResponseStatus(HttpStatus.OK)
-    public void logout(HttpServletRequest request, HttpServletResponse response) {
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
         String token = extractTokenFromRequest(request);
         if (token != null) {
             authService.logout(token);
         }
         authService.clearRefreshTokenCookie(response);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "토큰 유효성 검사 (공통)")

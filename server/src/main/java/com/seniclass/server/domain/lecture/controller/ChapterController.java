@@ -56,6 +56,6 @@ public class ChapterController {
             @Parameter(description = "삭제할 챕터 ID") @PathVariable Long chapterId,
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
         chapterService.deleteChapter(userId, chapterId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

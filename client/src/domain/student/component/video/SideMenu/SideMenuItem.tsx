@@ -1,21 +1,23 @@
 import { useState } from "react";
-import type { VideoListData } from "@/domain/student/types/video";
-import VideoSideMenuChapterHeader from "@/shared/components/video/VideoSideMenuChapterHeader";
-import VideoSideMenuVideoList from "@/shared/components/video/VideoSideMenuVideoList";
+import SideMenuChapterHeader from "@/domain/student/component/video/SideMenu/SideMenuChapterHeader";
+import SideMenuVideoList from "@/domain/student/component/video/SideMenu/SideMenuVideoList";
+import type { VideoData } from "@/domain/student/component/video/SideMenu/SideMenuVideoListItem";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 
-interface VideoSideMenuItemProps {
+export interface VideoListData {
+  contentsId?: number;
+  contentsTitle?: string;
+  videos?: VideoData[];
+  completedVideos?: number;
+  totalVideos?: number;
+}
+
+interface SideMenuItemProps {
   videoLists: VideoListData[];
-  activeVideoId?: number;
-  onSelectVideo?: (videoId: number) => void;
   isMenuOpen: boolean;
 }
 
-const VideoSideMenuItem = ({
-  videoLists,
-  activeVideoId,
-  onSelectVideo,
-  isMenuOpen,
-}: VideoSideMenuItemProps) => {
+const SideMenuItem = ({ videoLists, isMenuOpen }: SideMenuItemProps) => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
     videoLists.reduce(
       (acc, list) => {
@@ -36,12 +38,18 @@ const VideoSideMenuItem = ({
         {videoLists.map((list) => {
           const id = list.contentsId ?? 0;
           const open = openMap[id];
+          const releasedVideoNum =
+            list.videos?.filter((video) => isBeforeDay(video.releasedDate))
+              .length || 0;
+
+          const isVideosAvailable = releasedVideoNum !== 0;
 
           return (
             <li key={id}>
               {/* 챕터 헤더 */}
-              <VideoSideMenuChapterHeader
+              <SideMenuChapterHeader
                 id={id}
+                isVideosAvailable={isVideosAvailable}
                 title={list.contentsTitle}
                 isOpen={open}
                 onToggle={toggleChapter}
@@ -50,10 +58,9 @@ const VideoSideMenuItem = ({
 
               {/* 비디오 목록 */}
               {open && list.videos && (
-                <VideoSideMenuVideoList
+                <SideMenuVideoList
                   videos={list.videos}
-                  activeVideoId={activeVideoId}
-                  onSelectVideo={onSelectVideo}
+                  chapterId={list.contentsId}
                   isMenuOpen={isMenuOpen}
                 />
               )}
@@ -65,4 +72,4 @@ const VideoSideMenuItem = ({
   );
 };
 
-export default VideoSideMenuItem;
+export default SideMenuItem;

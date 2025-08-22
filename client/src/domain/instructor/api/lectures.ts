@@ -104,8 +104,6 @@ const createPresignedUrl = (
     data
   );
 
-//@TODO: S3 업로드 api
-
 // ========================
 //   * lectures API 훅  *
 // ========================
@@ -202,6 +200,7 @@ export const useCreatePresignedUrl = () => {
     }) => createPresignedUrl(lectureId, chapterId, data),
     onSuccess: (response, { lectureId, chapterId }) => {
       qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
+      qc.invalidateQueries({ queryKey: ["lecture", lectureId, "curriculum"] });
     },
   });
 };

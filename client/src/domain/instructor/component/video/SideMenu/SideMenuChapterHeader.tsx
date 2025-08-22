@@ -1,7 +1,7 @@
 import TriangleUp from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDown from "@/assets/icons/default/triangle-down.svg?react";
 
-interface VideoSideMenuChapterHeaderProps {
+interface SideMenuChapterHeaderProps {
   id: number;
   title?: string;
   isOpen: boolean;
@@ -9,13 +9,13 @@ interface VideoSideMenuChapterHeaderProps {
   isMenuOpen: boolean;
 }
 
-const VideoSideMenuChapterHeader = ({
+const SideMenuChapterHeader = ({
   id,
   title,
   isOpen,
   onToggle,
   isMenuOpen,
-}: VideoSideMenuChapterHeaderProps) => {
+}: SideMenuChapterHeaderProps) => {
   if (!isMenuOpen) return null;
 
   return (
@@ -35,4 +35,4 @@ const VideoSideMenuChapterHeader = ({
   );
 };
 
-export default VideoSideMenuChapterHeader;
+export default SideMenuChapterHeader;

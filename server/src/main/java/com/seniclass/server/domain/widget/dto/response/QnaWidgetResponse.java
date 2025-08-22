@@ -18,9 +18,9 @@ public record QnaWidgetResponse(
     @Schema(description = "QnA 항목")
     public record QnaItem(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "QnA ID") Long qnaId,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "질문")
-                    String question,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "답변") String answer,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "질문 제목")
+                    String questionTitle,
+            @Schema(description = "답변") String answer,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "학생 이름")
                     String studentName,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "강의 이름")

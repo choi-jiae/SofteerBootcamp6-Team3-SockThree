@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Lecture Enrollment", description = "학생 강의 수강 관리 API")
@@ -46,20 +47,20 @@ public class LectureEnrollmentController {
 
     @Operation(summary = "수강 취소 (수강생)", description = "수강을 취소합니다.")
     @DeleteMapping("/{enrollmentId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void cancelEnrollment(
+    public ResponseEntity<Void> cancelEnrollment(
             @Parameter(description = "수강 등록 ID") @PathVariable Long enrollmentId) {
         lectureEnrollmentService.cancelEnrollment(enrollmentId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강의로 수강 취소 (수강생)", description = "강의 ID로 수강을 취소합니다.")
     @DeleteMapping("/lecture/{lectureId}")
-    @ResponseStatus(HttpStatus.OK)
     @RequireAuth(roles = {UserRole.STUDENT})
-    public void cancelEnrollmentByLecture(
+    public ResponseEntity<Void> cancelEnrollmentByLecture(
             @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
         lectureEnrollmentService.cancelEnrollmentByLectureId(lectureId);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "강의 수강 여부 확인 (수강생)", description = "특정 강의에 수강 등록되어 있는지 확인합니다.")

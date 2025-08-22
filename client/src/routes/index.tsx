@@ -10,6 +10,9 @@ import StudentLayout from "@/shared/layout/StudentLayout";
 import InstructorLayout from "@/shared/layout/InstructorLayout";
 import LogoHeaderLayout from "@/shared/layout/LogoHeaderLayout";
 
+/* Sub Routes */
+import { MyPageRouter } from "@/routes/MyPageRouter";
+
 /* Error Pages */
 import Error404 from "@/shared/page/error/Error404";
 
@@ -59,26 +62,8 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: "mypage",
-            element: (
-              <RouteByRole
-                components={{ student: S.MyPage, instructor: I.MyPage }}
-              />
-            ),
-          },
-          {
-            path: "mypage/heart", // required 학생
-            element: <RouteByRole components={{ student: S.HeartPage }} />,
-          },
-          {
-            path: "mypage/current", // required 학생
-            element: (
-              <RouteByRole components={{ student: S.CurrentCoursePage }} />
-            ),
-          },
-          {
-            path: "mypage/end", // required 학생
-            element: <RouteByRole components={{ student: S.EndCoursePage }} />,
+            path: "/mypage/*",
+            element: <RouteByRole components={{ student: MyPageRouter }} />,
           },
           {
             path: "course/search", // required 학생

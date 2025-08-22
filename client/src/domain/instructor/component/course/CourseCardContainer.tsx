@@ -1,4 +1,4 @@
-import CourseDetailCard from "@/shared/components/course/CourseDetailCard";
+import CourseDetailCard from "@/shared/components/course/CourseDetailGridItem";
 import { useNavigate } from "react-router";
 
 interface CourseDetailCardProps {
@@ -24,7 +24,7 @@ const CourseCardContainer = ({ cardItems }: CourseCardContainerProps) => {
   const navigate = useNavigate();
 
   const handleCardClick = (courseId: number) => {
-    navigate(`/instructor/course/${courseId}/dashboard`);
+    navigate(`/course/${courseId}`);
   };
 
   return (
@@ -43,13 +43,11 @@ const CourseCardContainer = ({ cardItems }: CourseCardContainerProps) => {
                 teacherName={item.teacherName}
                 title={item.title}
                 days={item.days}
-                startTime={item.startTime}
-                endTime={item.endTime}
                 rating={item.rating}
                 reviews={item.reviews}
                 price={item.price}
                 isHeartButton={item.isHeartButton}
-                defaultFavorite={item.defaultFavorite}
+                isHearted={item.defaultFavorite}
                 onClick={() => handleCardClick(item.courseId)}
               />
             ))}

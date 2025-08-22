@@ -3,6 +3,7 @@ package com.seniclass.server.domain.student.domain;
 import com.seniclass.server.domain.common.model.BaseTimeEntity;
 import com.seniclass.server.domain.lecture.domain.Lecture;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,29 +29,50 @@ public class LectureQna extends BaseTimeEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Lecture lecture;
 
+    @Column(nullable = false)
+    private String questionTitle;
+
     @Lob
     @Column(nullable = false)
-    private String question;
+    private String questionContent;
 
     @Lob private String answer;
 
+    private LocalDateTime answeredAt;
+
     @Builder(access = AccessLevel.PRIVATE)
-    private LectureQna(Student student, Lecture lecture, String question, String answer) {
+    private LectureQna(
+            Student student,
+            Lecture lecture,
+            String questionTitle,
+            String questionContent,
+            String answer,
+            LocalDateTime answeredAt) {
         this.student = student;
         this.lecture = lecture;
-        this.question = question;
+        this.questionTitle = questionTitle;
+        this.questionContent = questionContent;
         this.answer = answer;
+        this.answeredAt = answeredAt;
     }
 
-    public static LectureQna createLectureQna(Student student, Lecture lecture, String question) {
-        return LectureQna.builder().student(student).lecture(lecture).question(question).build();
+    public static LectureQna createLectureQna(
+            Student student, Lecture lecture, String questionTitle, String questionContent) {
+        return LectureQna.builder()
+                .student(student)
+                .lecture(lecture)
+                .questionTitle(questionTitle)
+                .questionContent(questionContent)
+                .build();
     }
 
-    public void updateQuestion(String question) {
-        this.question = question;
+    public void updateQuestion(String questionTitle, String questionContent) {
+        this.questionTitle = questionTitle;
+        this.questionContent = questionContent;
     }
 
     public void updateAnswer(String answer) {
         this.answer = answer;
+        this.answeredAt = LocalDateTime.now();
     }
 }

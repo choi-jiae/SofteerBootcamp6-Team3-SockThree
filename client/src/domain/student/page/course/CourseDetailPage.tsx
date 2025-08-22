@@ -6,8 +6,10 @@ import CourseInfoCardDefault from "@/shared/components/course/detail/CourseInfoC
 //"/course/:courseId/*" 이내의 페이지
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import CourseDetailVideoListPage from "@/domain/student/page/course/CourseDetailVideoListPage";
-import VideoPlayPage from "@/shared/page/video/VideoPlayPage";
+import VideoPlayPage from "@/domain/student/page/course/VideoPlayPage";
 import { useCheckEnrollment } from "@/domain/student/api/enrollments";
+import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailReviewPage.tsx";
+import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -46,10 +48,10 @@ const CourseDetailPage = () => {
           />
           <Route path="overview" element={<div>개요</div>} />
           <Route path="curriculum" element={<CourseDetailVideoListPage />} />
-          <Route path="reviews" element={<div></div>} />
+          <Route path="reviews" element={<CourseDetailReviewPage />} />
           <Route path="dashboard" element={<CourseDetailDashboardPage />} />
           <Route path="assignments" element={<div></div>} />
-          <Route path="questions" element={<div></div>} />
+          <Route path="questions" element={<CourseDetailQuestionPage />} />
         </Route>
         <Route
           path="curriculum/chapter/:chapterId/video/:videoId"

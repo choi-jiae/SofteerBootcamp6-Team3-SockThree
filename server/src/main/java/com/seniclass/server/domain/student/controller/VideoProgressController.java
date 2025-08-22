@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,11 +51,9 @@ public class VideoProgressController {
     @Operation(summary = "강의별 내 비디오 진행 상황 조회 (수강생)", description = "특정 강의의 비디오 진행 상황을 조회합니다.")
     @GetMapping("/progress/lectures/{lectureId}")
     @RequireAuth(roles = {UserRole.STUDENT})
-    public Page<VideoProgressResponse> getCurrentStudentProgressByLecture(
-            @Parameter(description = "강의 ID") @PathVariable Long lectureId,
-            @PageableDefault(size = 20, sort = "updatedDt", direction = Sort.Direction.DESC)
-                    Pageable pageable) {
-        return videoProgressService.getCurrentStudentProgressByLecture(lectureId, pageable);
+    public List<VideoProgressResponse> getCurrentStudentProgressByLecture(
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId) {
+        return videoProgressService.getCurrentStudentProgressByLecture(lectureId);
     }
 
     @Operation(summary = "특정 비디오 진행 상황 조회 (수강생)", description = "특정 비디오의 현재 학생 진행 상황을 조회합니다.")

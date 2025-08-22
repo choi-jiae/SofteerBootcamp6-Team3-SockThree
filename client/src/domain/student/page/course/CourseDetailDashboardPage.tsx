@@ -7,6 +7,7 @@ import type {
   LectureStatisticsResponse,
 } from "@/shared/api/lectures";
 import ReviewWidgets from "@/shared/components/widgets/ReviewWidget";
+import QuestionWidget from "@/shared/components/widgets/QuestionWidget";
 
 const CourseDetailDashboardPage = () => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
@@ -22,6 +23,8 @@ const CourseDetailDashboardPage = () => {
 
   return (
     <div className="flex w-full flex-col gap-[1rem]">
+      <QuestionWidget size="large" />
+      <QuestionWidget size="small" />
       <div className="flex flex-row gap-[1rem]">
         <ReviewWidgets size="large" topReviews={reviewData.topReviews} />
         <ReviewWidgets size="small" topReviews={reviewData.topReviews} />

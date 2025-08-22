@@ -71,7 +71,7 @@ jobs:
         echo "IMAGE_TAG=${{ needs.check-backend-changes.outputs.image-tag }}" >> .env
         echo "GITHUB_TOKEN=${{ secrets.GIT_TOKEN }}" >> .env
         echo "GITHUB_USERNAME=${{ secrets.GIT_USERNAME }}" >> .env
-        echo "CF_PUBLIC_KEY=${{ secrets.CF_PUBLIC_KEY }}" >> .env
+        echo "CF_PUBLIC_KEY_ID=${{ secrets.CF_PUBLIC_KEY_ID }}" >> .env
         echo "CF_PRIVATE_KEY_PATH=${{ secrets.CF_PRIVATE_KEY_PATH }}" >> .env
         echo "SPRING_PROFILES_ACTIVE=prod" >> .env
 

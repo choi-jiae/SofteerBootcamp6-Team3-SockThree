@@ -55,6 +55,11 @@ public record LectureCurriculumResponse(
                     String videoName,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "비디오 설명",
+                            example = "이번 강좌는 리눅스 강좌입니다.")
+                    String videoDescription,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "비디오 길이(초)",
                             example = "300")
                     Long videoDuration,
@@ -77,23 +82,33 @@ public record LectureCurriculumResponse(
                             requiredMode = Schema.RequiredMode.NOT_REQUIRED,
                             description = "강의가 공개되었는지 여부 ( 강좌 공개일자가 지나서 스트리밍이 가능한지 여부 )",
                             example = "false")
-                    Boolean isVideoOpened) {
+                    Boolean isVideoOpened,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+                            description = "썸네일 이미지 URL",
+                            example = "https://cdn.seniclass.com/thumbnails/video_1_thumbnail.jpg")
+                    String thumbnailUrl) {
+
         public static VideoCurriculumResponse from(
                 Long videoId,
                 String videoName,
+                String videoDescription,
                 Long videoDuration,
                 LocalDate videoUpdateDate,
                 LocalDate videoPublicationDate,
                 Boolean streamable,
-                Boolean isVideoOpened) {
+                Boolean isVideoOpened,
+                String thumbnailUrl) {
             return new VideoCurriculumResponse(
                     videoId,
                     videoName,
+                    videoDescription,
                     videoDuration,
                     videoUpdateDate,
                     videoPublicationDate,
                     streamable,
-                    isVideoOpened);
+                    isVideoOpened,
+                    thumbnailUrl);
         }
     }
 

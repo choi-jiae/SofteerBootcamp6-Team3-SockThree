@@ -5,6 +5,13 @@ import RoundTooltip from "@/shared/components/RoundTooltip";
 import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import PersonIcon from "@/assets/icons/default/person.svg?react";
 import type { LectureBannerResponse } from "@/shared/api/lectures";
+import CircleButton from "@/shared/components/CircleButton";
+
+import {
+  useAddBookmark,
+  useCheckBookmark,
+  useRemoveBookmark,
+} from "@/domain/student/api/bookmarks";
 
 interface CourseInfoCardProps {
   bannerInfo?: LectureBannerResponse;
@@ -31,15 +38,41 @@ const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
 };
 
 const BannerTopContainer = ({
+  lectureId,
   bookMarkCount,
   mainCategoryName,
   subCategoryName,
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
+
+  const checkBookmark = useCheckBookmark(lectureId ?? 0);
+  const removeBookmark = useRemoveBookmark(lectureId ?? 0);
+  const addBookmark = useAddBookmark(lectureId ?? 0);
+
+  const handleFavorite = (lectureId: number) => {
+    if (checkBookmark.data?.isBookmarked) {
+      removeBookmark.mutate();
+    } else {
+      addBookmark.mutate({
+        lectureId,
+      });
+    }
+  };
+
   return (
     <div className="flex w-full justify-between">
       <div className="flex flex-row items-center gap-[0.6rem]">
-        <HeartIcon className="w-[1.75rem] text-main-500" />
+        <CircleButton
+          variant="ghost"
+          onClick={() => handleFavorite(lectureId ?? 0)}
+          icon={
+            checkBookmark.data?.isBookmarked ? (
+              <HeartIcon className="w-[1.75rem] text-main-500" />
+            ) : (
+              <HeartIcon className="w-[1.75rem] text-white/50" />
+            )
+          }
+        />
         <span className="typo-label-1 text-main-500">{bookMarkCount}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">
