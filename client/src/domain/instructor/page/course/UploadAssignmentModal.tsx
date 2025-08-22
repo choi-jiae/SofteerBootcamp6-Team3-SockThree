@@ -1,4 +1,7 @@
-import { createAssignment } from "@/domain/instructor/api/assignments";
+import {
+  useCreateAssignment,
+  type AssignmentCreateRequest,
+} from "@/domain/instructor/api/assignments";
 import Modal from "@/shared/components/Modal";
 
 import { useState } from "react";
@@ -22,6 +25,7 @@ const UploadAssignmentModal = ({
   const [content, setContent] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [dueDate, setDueDate] = useState("");
+  const createAssignment = useCreateAssignment(lectureId);
 
   // 에러 상태 관리
   const [errors, setErrors] = useState({
@@ -95,25 +99,23 @@ const UploadAssignmentModal = ({
     }
 
     if (!file) return;
-
-    try {
-      await createAssignment(
-        {
-          lectureId,
+    createAssignment
+      .mutateAsync({
+        request: {
           title,
           content,
           dueDateTime: new Date(dueDate + "T23:59:59").toISOString(),
-        },
-        file
-      );
-    } catch (error) {
-      console.error("과제 업로드 실패:", error);
-      setErrors((prev) => ({
-        ...prev,
-        content: "과제 업로드 중 오류가 발생했습니다.",
-      }));
-      return;
-    }
+          lectureId,
+        } as AssignmentCreateRequest,
+        file,
+      })
+      .then(() => {
+        closeModal();
+      })
+      .catch((error) => {
+        console.error("과제 업로드 실패:", error);
+        alert("과제 업로드에 실패했습니다. 다시 시도해주세요.");
+      });
     closeModal();
 
     // 폼 초기화

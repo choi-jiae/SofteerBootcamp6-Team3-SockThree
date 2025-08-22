@@ -8,7 +8,7 @@ const assignmentsApi = createApi("/assignments");
 /* Assignment 관련 타입 정의 */
 type Pageable = Components["schemas"]["Pageable"];
 type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
-type AssignmentCreateRequest = Components["schemas"]["AssignmentCreateRequest"];
+export type AssignmentCreateRequest = Components["schemas"]["AssignmentCreateRequest"];
 // type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 type AssignmentSubmissionResponse =
   Components["schemas"]["AssignmentSubmissionResponse"];
@@ -104,18 +104,18 @@ export const useDeleteAssignment = (assignmentId: number) => {
   });
 };
 
-export const useCreateAssignment = (
-  request: AssignmentCreateRequest,
-  file: File
-) => {
+export const useCreateAssignment = (lectureId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => {
+    mutationFn: ({
+      request,
+      file,
+    }: { request: AssignmentCreateRequest; file: File }) => {
       return createAssignment(request, file);
     },
     onSuccess: () => {
       qc.invalidateQueries({
-        queryKey: ["assignments"],
+        queryKey: ["assignments", "lecture", lectureId],
       });
     },
   });
