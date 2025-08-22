@@ -20,7 +20,7 @@ const CourseDetailVideoListPage = () => {
   return (
     <>
       {chapters.length === 0 ? (
-        <div className="flex w-full h-[6.25rem] items-center justify-center">
+        <div className="flex h-[6.25rem] w-full items-center justify-center">
           <p className="typo-body-5 text-gray-500">강의가 없습니다.</p>
         </div>
       ) : (
