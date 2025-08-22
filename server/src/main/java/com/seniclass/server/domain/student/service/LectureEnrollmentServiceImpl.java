@@ -2,6 +2,7 @@ package com.seniclass.server.domain.student.service;
 
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.lecture.domain.Lecture;
+import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.student.domain.LectureEnrollment;
@@ -16,6 +17,7 @@ import com.seniclass.server.global.exception.CommonException;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final StudentRepository studentRepository;
     private final LectureRepository lectureRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     /** 현재 로그인한 학생의 수강 중인 강의 목록 조회 */
     @Override
@@ -81,6 +84,9 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
         LectureEnrollment enrollment = LectureEnrollment.createLectureEnrollment(student, lecture);
         LectureEnrollment saved = lectureEnrollmentRepository.save(enrollment);
 
+        // 수강신청 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.enrollmentAdd(request.lectureId()));
+
         log.info(
                 "Lecture enrollment added: student={}, lecture={}", studentId, request.lectureId());
         return toResponse(saved);
@@ -102,7 +108,12 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
             throw new CommonException(StudentErrorCode.ACCESS_DENIED);
         }
 
+        Long lectureId = enrollment.getLecture().getId();
         lectureEnrollmentRepository.delete(enrollment);
+
+        // 수강취소 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.enrollmentRemove(lectureId));
+
         log.info("Lecture enrollment cancelled: id={}, student={}", enrollmentId, studentId);
     }
 
@@ -122,6 +133,10 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
                                                         .LECTURE_ENROLLMENT_NOT_FOUND));
 
         lectureEnrollmentRepository.delete(enrollment);
+
+        // 수강취소 이벤트 발행 - 통계 업데이트를 위해
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.enrollmentRemove(lectureId));
+
         log.info(
                 "Lecture enrollment cancelled by lecture: lecture={}, student={}",
                 lectureId,

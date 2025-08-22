@@ -9,9 +9,12 @@ public interface LectureStatsService {
     /** 모든 강의 통계 재계산 (배치) - 스케줄러에서 호출 (예: 매일 새벽) - 데이터 정합성 보장을 위한 전체 재계산 */
     void refreshAllLectureStats();
 
-    /** 특정 강의의 인기도 점수 업데이트 - 수강신청/취소 이벤트에서 호출 */
-    void updatePopularityScore(Long lectureId);
-
     /** 특정 강의의 평점 정보 업데이트 - 리뷰 작성/수정/삭제 이벤트에서 호출 */
     void updateRatingStats(Long lectureId);
+
+    /** 북마크 수 증분 업데이트 - 북마크 추가/제거 시 성능 최적화된 업데이트 */
+    void incrementBookmarkCount(Long lectureId, int increment);
+
+    /** 수강생 수 증분 업데이트 - 수강신청/취소 시 성능 최적화된 업데이트 */
+    void incrementEnrollmentCount(Long lectureId, int increment);
 }
