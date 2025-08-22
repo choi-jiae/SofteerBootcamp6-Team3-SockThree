@@ -9,7 +9,7 @@ const assignmentsApi = createApi("/assignments");
 type Pageable = Components["schemas"]["Pageable"];
 type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
 type AssignmentCreateRequest = Components["schemas"]["AssignmentCreateRequest"];
-type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
+// type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 type AssignmentSubmissionResponse =
   Components["schemas"]["AssignmentSubmissionResponse"];
 type PageAssignmentSubmissionResponse =
@@ -33,7 +33,7 @@ const getSubmissionsByAssignment = (
 ) => {
   return assignmentsApi.get<PageAssignmentSubmissionResponse>(
     `/assignments/${assignmentId}/submissions`,
-    { pageable }
+     pageable 
   );
 };
 

@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 const assignmentsApi = createApi("/assignments");
 
 /* Assignment 관련 타입 정의 */
-type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
+export type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 
 // 과제 단일 조회
 const getAssignment = (assignmentId: number) => {
