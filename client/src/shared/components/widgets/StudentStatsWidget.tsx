@@ -11,8 +11,12 @@ import {
   PolarAngleAxis,
   PolarGrid,
 } from "recharts";
-import type { LectureStatisticsResponse } from "@/shared/api/lectures";
+import {
+  type LectureStatisticsResponse,
+  useLectureStatistics,
+} from "@/shared/api/lectures";
 import { useStudentStatsWidget } from "@/shared/hook/useStudentStatsWidget";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
 export interface StudentStatsWidgetProps extends LectureStatisticsResponse {
   size: "small" | "large";
@@ -30,6 +34,13 @@ const StudentStatsWidget = ({
     ageGroupStatistics,
   });
 
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: statInfo } = useLectureStatistics(lectureId);
+
+  console.log(statInfo);
   if (size === "small") {
     return <SmallStatsWidget data={data} />;
   }
@@ -182,8 +193,8 @@ const AgeStatsWidget = ({
 }) => (
   <FramedBox>
     {hasData ? (
-      <div className="flex h-full w-full flex-col items-center justify-between pb-[1.5rem]">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="flex h-full w-full flex-col items-center justify-between pt-[1rem] pb-[1.5rem]">
+        <ResponsiveContainer width="90%" height="90%">
           <RadarChart data={chartData}>
             <PolarGrid />
             <PolarAngleAxis dataKey="subject" />

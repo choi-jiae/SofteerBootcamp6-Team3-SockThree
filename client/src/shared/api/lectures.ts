@@ -67,6 +67,11 @@ const getQnaWidget = (lectureId: number) =>
 const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
 
+const getNextVideoWidget = (lectureId: number) =>
+  lectureApi.get<Components["schemas"]["NextVideoWidgetResponse"]>(
+    `/${lectureId}/widgets/next-video`
+  );
+
 // 강좌의 커리큘럼
 export const getLectureCurriculum = (lectureId: number) =>
   lectureApi.get<LectureCurriculumResponse>(`/${lectureId}/curriculum`);
@@ -158,6 +163,14 @@ export const useAssignmentWidget = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "widget", "assignment"],
     queryFn: () => getAssignmentWidget(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+export const useNextVideoWidget = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "widget", "next-video"],
+    queryFn: () => getNextVideoWidget(lectureId),
     enabled: !!lectureId,
   });
 };

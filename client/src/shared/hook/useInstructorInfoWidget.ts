@@ -3,15 +3,18 @@ import type { TeacherWidgetResponse } from "@/shared/api/lectures";
 type Bullet = { id: number; text: string };
 
 export const useInstructorWidget = (
-  instructorInfo: TeacherWidgetResponse,
+  instructorInfo?: TeacherWidgetResponse,
   job?: string
 ) => {
+  if (!instructorInfo) {
+    return {};
+  }
   const {
     profileImageUrl,
-    name = "김골프",
+    name,
     qnaResponseRate,
     averageReviewRating,
-    instruction: tagline = "골프의 모든 것을 알려드려요!",
+    instruction: tagline,
     careerList,
     totalLectureCount,
     totalStudentCount,

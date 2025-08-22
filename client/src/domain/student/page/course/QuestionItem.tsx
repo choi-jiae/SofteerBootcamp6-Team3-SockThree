@@ -2,6 +2,7 @@ import GradationChip from "@/shared/components/GradationChip";
 import type { Components } from "@/shared/types/openapi-type";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useTeacherWidget } from "@/shared/api/lectures";
+import { formatDate } from "@/shared/utils/dateUtils.ts";
 
 type Question = NonNullable<
   Components["schemas"]["PageLectureQnaResponse"]["content"]
@@ -36,7 +37,9 @@ const QuestionItem = ({
                 </div>
               )}
             </div>
-            <time className="typo-label-3 text-gray-500">{createdAt}</time>
+            <time className="typo-label-3 text-gray-500">
+              {formatDate(createdAt, "-")}
+            </time>
           </header>
           <div className="flex justify-between">
             <div className="typo-label-3 text-gray-800">
@@ -51,7 +54,12 @@ const QuestionItem = ({
           onToggle={onToggle}
           id={id}
         />
-        {answer && <AnswerContent answer={answer} answeredAt={answeredAt} />}
+        {answer && (
+          <AnswerContent
+            answer={answer}
+            answeredAt={formatDate(answeredAt, "-")}
+          />
+        )}
       </article>
     </li>
   );
@@ -107,7 +115,7 @@ const AnswerContent = ({
   const { courseId: lectureId } = useNumberParams(["courseId"]);
   const { data: courseInfo } = useTeacherWidget(lectureId ?? 0);
   return (
-    <article className="flex flex-col gap-[0.5rem] rounded-xl border border-gray-200 bg-gray-100 p-[1rem]">
+    <article className="flex flex-col gap-[0.5rem] rounded-xl border border-gray-200 bg-blue-50 p-[1rem]">
       <header className="flex justify-between">
         <div className="typo-label-3">
           <span className="typo-label-5">{courseInfo?.name ?? "OOO"}</span>{" "}
