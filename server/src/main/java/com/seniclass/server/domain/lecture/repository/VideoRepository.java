@@ -60,7 +60,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     AND (
                     vp.id IS NULL
                             OR v.duration IS NULL
-                            OR vp.playedTime < v.duration * 0.8
+                            OR vp.playedTime < (v.duration * 8 / 10)
             )
     ORDER BY v.createdDt ASC
     """)

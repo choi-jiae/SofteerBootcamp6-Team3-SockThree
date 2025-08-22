@@ -314,17 +314,20 @@ public class WidgetServiceImpl implements WidgetService {
             video = nextTeacherVideo.get();
 
         } else {
-            // 임시로 단순화된 로직 - 강의의 첫 번째 비디오 반환
-            List<Video> allVideos = videoRepository.findAllWithChapterByLectureId(lectureId);
+            // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
+            List<Video> videoList =
+                    videoRepository.findNextVideo(
+                            lectureId, userId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
 
-            if (allVideos.isEmpty()) {
+            Optional<Video> nextVideo = videoList.stream().findFirst();
+
+            if (nextVideo.isEmpty()) {
                 // 다음 비디오가 없으면 null 값으로 응답 반환
                 return NextVideoWidgetResponse.of(null, null, null, null);
             }
 
-            video = allVideos.get(0);
+            video = nextVideo.get();
         }
-
         String thumbnailUrl = null;
         if (video.getThumbnailKey() != null) {
             thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());

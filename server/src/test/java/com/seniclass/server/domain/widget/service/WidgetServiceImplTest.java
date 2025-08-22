@@ -590,6 +590,9 @@ class WidgetServiceImplTest {
         lenient().when(video.getName()).thenReturn("Test Video");
         lenient().when(video.getDescription()).thenReturn("Video Description");
         lenient().when(video.getThumbnailKey()).thenReturn("thumbnail.jpg");
+        lenient()
+                .when(video.getPublicationDateTime())
+                .thenReturn(LocalDateTime.now().minusHours(1)); // 1시간 전 공개
         lenient().when(video.getChapter()).thenReturn(chapter);
 
         return video;
