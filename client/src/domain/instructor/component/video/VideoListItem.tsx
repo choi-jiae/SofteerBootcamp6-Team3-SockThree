@@ -80,7 +80,7 @@ const VideoListItem = ({
   };
 
   return (
-    <div className="flex w-[72.4375rem] items-center justify-between rounded-[.9375rem] border border-gray-400 px-[1.125rem] py-[.9375rem]">
+    <div className="flex items-center justify-between rounded-[.9375rem] border border-gray-400 px-[1.125rem] py-[.9375rem]">
       {/* 왼쪽: 재생버튼 + 제목 + 시간 */}
       <div className="flex w-[28.125rem] items-center gap-[1.5625rem]">
         {/* 재생 버튼 */}
