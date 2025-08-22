@@ -47,7 +47,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     /** 특정 강의에 동영상이 존재하는지 확인 */
     Boolean existsByChapterLectureId(Long lectureId);
 
-    /** 특정 강의의 사용자가 다음에 시청할 동영상 리스트 조회 */
+    /** 특정 강의의 사용자가 다음에 시청할 동영상 리스트 조회 (80% 시청률 기준) */
     @Query(
             """
            SELECT v
@@ -60,7 +60,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     AND (
                     vp.id IS NULL
                             OR v.duration IS NULL
-                            OR vp.playedTime < v.duration
+                            OR vp.playedTime < v.duration * 0.8
             )
     ORDER BY v.createdDt ASC
     """)
