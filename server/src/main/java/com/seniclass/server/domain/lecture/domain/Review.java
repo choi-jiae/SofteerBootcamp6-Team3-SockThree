@@ -12,9 +12,17 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@Table(
+        name = "review",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"student_id", "lecture_id"})},
+        indexes = {
+            @Index(name = "idx_review_lecture_id", columnList = "lecture_id"),
+            @Index(
+                    name = "idx_review_rating_created",
+                    columnList = "lecture_id, rating, created_dt")
+        })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"student_id", "lecture_id"})})
 public class Review extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

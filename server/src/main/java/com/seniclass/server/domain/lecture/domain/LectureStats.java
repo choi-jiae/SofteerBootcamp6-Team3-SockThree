@@ -53,7 +53,6 @@ public class LectureStats extends BaseTimeEntity {
             Integer bookmarkCount,
             Integer enrollmentCount) {
         this.lecture = lecture;
-        this.lectureId = lecture.getId();
         this.reviewCount = reviewCount;
         this.averageRating = averageRating;
         this.bookmarkCount = bookmarkCount;

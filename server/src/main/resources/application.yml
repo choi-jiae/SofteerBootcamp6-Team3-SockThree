@@ -23,6 +23,11 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000  # 기본 TTL: 1시간 (밀리초)
+      cache-null-values: false
   servlet:
     multipart:
       max-file-size: 50MB
@@ -66,12 +71,17 @@ logging:
   level:
     com.seniclass.server.domain.auth: DEBUG
     org.springframework.data.redis: DEBUG
+    org.springframework.scheduling: DEBUG
     root: INFO
 
 # 파일 저장 설정
 file:
   upload-dir: ./uploads/assignments
   max-file-size: 52428800  # 50MB in bytes
+
+# 이벤트 비동기 처리 설정 (PR #3: 통계 업데이트 이벤트)
+async:
+  enabled: ${ASYNC_STATS_UPDATE_ENABLED:true}
 
 aws:
   region: ${AWS_REGION:ap-northeast-2}

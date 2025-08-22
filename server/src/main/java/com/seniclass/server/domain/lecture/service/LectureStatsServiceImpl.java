@@ -52,33 +52,48 @@ public class LectureStatsServiceImpl implements LectureStatsService {
     @Async("statsExecutor")
     @Transactional
     @CacheEvict(value = "searchResults", allEntries = true, condition = "#lectureId != null")
-    public void updatePopularityScore(Long lectureId) {
-        try {
-            log.info("강의 인기도 점수 업데이트: lectureId={}", lectureId);
-
-            // 인기도 관련 통계만 업데이트 (수강 수, 북마크 수 등)
-            lectureStatsRepository.updatePopularityMetrics(lectureId);
-
-            log.info("강의 인기도 점수 업데이트 완료: {}", lectureId);
-        } catch (Exception e) {
-            log.error("강의 인기도 점수 업데이트 실패: lectureId={}", lectureId, e);
-        }
-    }
-
-    @Override
-    @Async("statsExecutor")
-    @Transactional
-    @CacheEvict(value = "searchResults", allEntries = true, condition = "#lectureId != null")
     public void updateRatingStats(Long lectureId) {
         try {
             log.info("강의 평점 통계 업데이트: lectureId={}", lectureId);
 
-            // 평점 관련 통계만 업데이트 (평균 평점, 리뷰 수 등)
-            lectureStatsRepository.updateRatingMetrics(lectureId);
+            // 해당 강의의 리뷰만 집계해서 업데이트 (최적화됨)
+            lectureStatsRepository.updateReviewStats(lectureId);
 
             log.info("강의 평점 통계 업데이트 완료: {}", lectureId);
         } catch (Exception e) {
             log.error("강의 평점 통계 업데이트 실패: lectureId={}", lectureId, e);
+        }
+    }
+
+    /** 북마크 추가/제거 시 증분 업데이트 */
+    @Async("statsExecutor")
+    @Transactional
+    @CacheEvict(value = "searchResults", allEntries = true, condition = "#lectureId != null")
+    public void incrementBookmarkCount(Long lectureId, int increment) {
+        try {
+            log.info("강의 북마크 수 증분 업데이트: lectureId={}, increment={}", lectureId, increment);
+
+            lectureStatsRepository.incrementBookmarkCount(lectureId, increment);
+
+            log.info("강의 북마크 수 업데이트 완료: {}", lectureId);
+        } catch (Exception e) {
+            log.error("강의 북마크 수 업데이트 실패: lectureId={}", lectureId, e);
+        }
+    }
+
+    /** 수강신청/취소 시 증분 업데이트 */
+    @Async("statsExecutor")
+    @Transactional
+    @CacheEvict(value = "searchResults", allEntries = true, condition = "#lectureId != null")
+    public void incrementEnrollmentCount(Long lectureId, int increment) {
+        try {
+            log.info("강의 수강생 수 증분 업데이트: lectureId={}, increment={}", lectureId, increment);
+
+            lectureStatsRepository.incrementEnrollmentCount(lectureId, increment);
+
+            log.info("강의 수강생 수 업데이트 완료: {}", lectureId);
+        } catch (Exception e) {
+            log.error("강의 수강생 수 업데이트 실패: lectureId={}", lectureId, e);
         }
     }
 }
