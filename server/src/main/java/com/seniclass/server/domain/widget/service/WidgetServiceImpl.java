@@ -72,7 +72,11 @@ public class WidgetServiceImpl implements WidgetService {
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
+        return getAssignmentWidget(lectureId, currentUserId, currentUserRole);
+    }
 
+    private AssignmentWidgetResponse getAssignmentWidget(
+            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -144,7 +148,11 @@ public class WidgetServiceImpl implements WidgetService {
     public ReviewWidgetResponse getReviewWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
+        return getReviewWidget(lectureId, currentUserId, currentUserRole);
+    }
 
+    private ReviewWidgetResponse getReviewWidget(
+            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -187,7 +195,11 @@ public class WidgetServiceImpl implements WidgetService {
     public QnaWidgetResponse getQnaWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
+        return getQnaWidget(lectureId, currentUserId, currentUserRole);
+    }
 
+    private QnaWidgetResponse getQnaWidget(
+            Long lectureId, Long currentUserId, UserRole currentUserRole) {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
@@ -295,11 +307,14 @@ public class WidgetServiceImpl implements WidgetService {
 
     @Override
     public NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId) {
-
         User user = userRepository.getReferenceById(userId);
+        return getNextVideoWidget(userId, lectureId, user.getRole());
+    }
 
+    private NextVideoWidgetResponse getNextVideoWidget(
+            Long userId, Long lectureId, UserRole userRole) {
         // 강의 접근 권한 검증
-        validateLectureAccess(lectureId, userId, user.getRole());
+        validateLectureAccess(lectureId, userId, userRole);
 
         // 해당 강의에 동영상이 존재하는지 조회
         if (!videoRepository.existsByChapterLectureId(lectureId)) {
@@ -309,7 +324,7 @@ public class WidgetServiceImpl implements WidgetService {
 
         Video video = null;
 
-        if (user.getRole() == UserRole.TEACHER) {
+        if (userRole == UserRole.TEACHER) {
 
             List<Video> teacherVideos =
                     videoRepository.findLatestUploadedForLectureByTeacher(
@@ -387,19 +402,27 @@ public class WidgetServiceImpl implements WidgetService {
 
     @Override
     public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
+        // 미리 사용자 정보를 가져와서 비동기 실행 시 사용
+        Long currentUserId = AuthContext.getCurrentUserId();
+        UserRole currentUserRole = AuthContext.getCurrentUserRole();
+
         CompletableFuture<LectureStatisticsResponse> statisticsFuture =
                 CompletableFuture.supplyAsync(
                         () -> lectureStatisticsService.getLectureStatistics(lectureId));
         CompletableFuture<AssignmentWidgetResponse> assignmentFuture =
-                CompletableFuture.supplyAsync(() -> getAssignmentWidget(lectureId));
+                CompletableFuture.supplyAsync(
+                        () -> getAssignmentWidget(lectureId, currentUserId, currentUserRole));
         CompletableFuture<ReviewWidgetResponse> reviewFuture =
-                CompletableFuture.supplyAsync(() -> getReviewWidget(lectureId));
+                CompletableFuture.supplyAsync(
+                        () -> getReviewWidget(lectureId, currentUserId, currentUserRole));
         CompletableFuture<QnaWidgetResponse> qnaFuture =
-                CompletableFuture.supplyAsync(() -> getQnaWidget(lectureId));
+                CompletableFuture.supplyAsync(
+                        () -> getQnaWidget(lectureId, currentUserId, currentUserRole));
         CompletableFuture<TeacherWidgetResponse> teacherFuture =
                 CompletableFuture.supplyAsync(() -> getTeacherWidget(lectureId));
         CompletableFuture<NextVideoWidgetResponse> nextVideoFuture =
-                CompletableFuture.supplyAsync(() -> getNextVideoWidget(userId, lectureId));
+                CompletableFuture.supplyAsync(
+                        () -> getNextVideoWidget(userId, lectureId, currentUserRole));
 
         // 위젯 세팅들을 한 번에 조회
         CompletableFuture<Map<WidgetType, WidgetSettingResponse>> widgetSettingsFuture =
