@@ -8,6 +8,7 @@ import { ratioToPercent } from "@/shared/utils/numberUtils";
 import StarRate from "@/shared/components/StarRate";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { useNavigate } from "react-router";
 
 interface ReviewWidgetsProps {
   size: "small" | "large";
@@ -15,6 +16,7 @@ interface ReviewWidgetsProps {
 
 const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
+  const navigate = useNavigate();
   if (!lectureId) {
     throw new Error("lectureId is required");
   }
@@ -25,7 +27,9 @@ const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
   };
 
   const onMoreClick = () => {};
-  const onWriteClick = () => {};
+  const onWriteClick = () => {
+    navigate(`/course/${lectureId}/reviews`);
+  };
 
   if (size === "small") {
     const item = topReviews[0];
