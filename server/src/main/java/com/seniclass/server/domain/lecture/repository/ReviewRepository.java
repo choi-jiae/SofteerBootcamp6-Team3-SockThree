@@ -39,6 +39,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.lecture.id = :lectureId")
     Double findAverageRatingByLectureId(Long lectureId);
 
+    // * 강의 ID로 리뷰 개수 조회 */
+    Integer countByLectureId(Long lectureId);
+
     // * 강사 ID로 리뷰 개수 조회 */
     Integer countByLectureTeacherId(Long teacherId);
 }
