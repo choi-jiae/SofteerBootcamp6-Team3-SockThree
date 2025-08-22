@@ -22,6 +22,8 @@ const NextLectureWidget = ({ size = "small" }: NextLectureWidgetProps) => {
     thumbnailUrl,
   } = lectureInfo || {};
 
+  console.log(lectureInfo);
+
   const onClickVideo = () => {
     navigate(`/course/${lectureId}/video/${nextVideoId}`);
   };
@@ -31,12 +33,14 @@ const NextLectureWidget = ({ size = "small" }: NextLectureWidgetProps) => {
       <div className="flex h-[20.5rem] w-[20.5rem] flex-col justify-between gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
         {/* 제목 */}
         <div className="flex flex-col gap-[0.8rem]">
-          <h3 className="typo-title-5 text-gray-800">{title}</h3>
+          <h3 className="typo-title-5 text-gray-800">다음 강의</h3>
+          <p className="typo-body- line-clamp-3 text-gray-800">
+            {title || "강좌 제목"}
+          </p>
           <p className="typo-body-6 line-clamp-3 text-gray-600">
-            {description}
+            {description || "강의에 대한 설명이 여기에 표시됩니다."}
           </p>
         </div>
-        {/* 비디오 프리뷰 */}
         <VideoPreview thumbnailUrl={thumbnailUrl} onClick={onClickVideo} />
       </div>
     );

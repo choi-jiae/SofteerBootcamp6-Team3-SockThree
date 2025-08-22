@@ -17,45 +17,36 @@ const CourseDetailDashboardPage = () => {
   );
 
   const statisticsData = statistics.data || mockStatisticsData;
-
+  if (!statisticsData) {
+    return (
+      <div className="flex w-full flex-col items-center justify-center">
+        <p className="text-lg font-semibold">
+          통계 정보를 불러오는 중입니다...
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="flex w-full flex-col gap-[1rem]">
       <div className="flex flex-row gap-[1rem]">
-        <InstructorInfoWidget
+        <StudentStatsWidget
           size="large"
-          instructorInfo={instructorData.data}
+          videoStatistics={mockStatisticsData.videoStatistics}
+          assignmentStatistics={mockStatisticsData.assignmentStatistics}
+          ageGroupStatistics={mockStatisticsData.ageGroupStatistics}
         />
+        <NextLectureWidget size="small" />
+      </div>
+      <div className="flex flex-row gap-[1rem]">
         <InstructorInfoWidget
           size="small"
           instructorInfo={instructorData.data}
         />
-      </div>
-      <div className="flex flex-row gap-[1rem]">
         <ReviewWidgets size="large" />
-        <ReviewWidgets size="small" />
-      </div>
-      <div className="flex flex-row gap-[1rem]">
-        <NextLectureWidget size="large" />
-        <NextLectureWidget size="small" />
       </div>
       <div className="flex flex-row gap-[1rem]">
         <QuestionWidget size="large" />
         <QuestionWidget size="small" />
-      </div>
-
-      <div className="flex flex-row gap-[1rem]">
-        <StudentStatsWidget
-          size="large"
-          videoStatistics={statisticsData.videoStatistics}
-          assignmentStatistics={statisticsData.assignmentStatistics}
-          ageGroupStatistics={statisticsData.ageGroupStatistics}
-        />
-        <StudentStatsWidget
-          size="small"
-          videoStatistics={statisticsData.videoStatistics}
-          assignmentStatistics={statisticsData.assignmentStatistics}
-          ageGroupStatistics={statisticsData.ageGroupStatistics}
-        />
       </div>
     </div>
   );
