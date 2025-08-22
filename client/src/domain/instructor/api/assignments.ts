@@ -8,6 +8,8 @@ const assignmentsApi = createApi("/assignments");
 /* Assignment 관련 타입 정의 */
 type Pageable = Components["schemas"]["Pageable"];
 type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
+type AssignmentCreateRequest = Components["schemas"]["AssignmentCreateRequest"];
+type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 type AssignmentSubmissionResponse =
   Components["schemas"]["AssignmentSubmissionResponse"];
 type PageAssignmentSubmissionResponse =
@@ -46,17 +48,23 @@ const getSubmissionsByAssignment = (
 // }
 
 // 과제 삭제
-const deleteAssignment = (assignmentId: number) => {
+export const deleteAssignment = (assignmentId: number) => {
   return assignmentsApi.del<void>(`/${assignmentId}`);
 };
 
-// 과제 생성 - 백엔드 수정 요청
-// const createAssignment = (request: Components["schemas"]["AssignmentRequest"]) => {
-//   return assignmentsApi.post<AssignmentResponse, Components["schemas"]["AssignmentRequest"]>(
-//     "",
-//     request
-//   );
-// };
+export const createAssignment = (
+  request: AssignmentCreateRequest,
+  file: File
+) => {
+  const formData = new FormData();
+
+  if (!file) {
+    throw new Error("File is required for assignment creation");
+  }
+  formData.append("file", file);
+  formData.append("request", JSON.stringify(request));
+  return assignmentsApi.post<void, FormData>("", formData);
+};
 
 export const useUpdateFeedback = (
   submissionId: number,
@@ -88,6 +96,23 @@ export const useDeleteAssignment = (assignmentId: number) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => deleteAssignment(assignmentId),
+    onSuccess: () => {
+      qc.invalidateQueries({
+        queryKey: ["assignments"],
+      });
+    },
+  });
+};
+
+export const useCreateAssignment = (
+  request: AssignmentCreateRequest,
+  file: File
+) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => {
+      return createAssignment(request, file);
+    },
     onSuccess: () => {
       qc.invalidateQueries({
         queryKey: ["assignments"],
