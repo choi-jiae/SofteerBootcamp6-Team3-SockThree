@@ -16,6 +16,7 @@ import com.seniclass.server.domain.student.domain.AssignmentSubmission;
 import com.seniclass.server.domain.student.domain.LectureQna;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
+import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.AssignmentSubmissionRepository;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.LectureQnaRepository;
@@ -46,6 +47,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class WidgetServiceImpl implements WidgetService {
 
+    // 페이징 상수
+    private static final int QNA_RECENT_LIMIT = 7;
+    private static final int QNA_MY_LIMIT = 7;
+    private static final int REVIEW_TOP_LIMIT = 3;
+    private static final int ASSIGNMENT_RECENT_LIMIT = 1;
+    private static final int VIDEO_LIMIT = 1;
+
     private final AssignmentRepository assignmentRepository;
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final ReviewRepository reviewRepository;
@@ -72,53 +80,63 @@ public class WidgetServiceImpl implements WidgetService {
             // 강사는 과제 조회만 가능하고, 제출 관련 정보는 null
             Optional<Assignment> upcomingAssignment =
                     assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
-                            lectureId, java.time.LocalDateTime.now());
+                            lectureId, LocalDateTime.now());
 
-            return AssignmentWidgetResponse.of(
-                    upcomingAssignment.map(Assignment::getId).orElse(null),
-                    upcomingAssignment.map(Assignment::getName).orElse(null),
-                    upcomingAssignment.map(Assignment::getInstruction).orElse(null),
-                    upcomingAssignment.map(Assignment::getDueDateTime).orElse(null),
-                    null, // 강사는 제출 정보 조회 불가
-                    null,
-                    null,
-                    null,
-                    null,
-                    null);
+            if (upcomingAssignment.isPresent()) {
+                Assignment assignment = upcomingAssignment.get();
+                return AssignmentWidgetResponse.of(
+                        assignment.getId(),
+                        assignment.getName(),
+                        assignment.getInstruction(),
+                        assignment.getDueDateTime(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null);
+            } else {
+                return AssignmentWidgetResponse.of(
+                        null, null, null, null, null, null, null, null, null, null);
+            }
         } else {
             // 현재 사용자가 학생인지 확인
             Student student =
                     studentRepository
                             .findById(currentUserId)
-                            .orElseThrow(() -> new IllegalArgumentException("학생 정보를 찾을 수 없습니다."));
+                            .orElseThrow(
+                                    () -> new CommonException(StudentErrorCode.STUDENT_NOT_FOUND));
 
             // 해당 강의의 마감 기한이 가장 빠른 과제 조회
             Optional<Assignment> upcomingAssignment =
                     assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
-                            lectureId, java.time.LocalDateTime.now());
+                            lectureId, LocalDateTime.now());
 
             // 해당 강의에서 가장 최근 제출한 과제 조회
-            Pageable recentPageable = PageRequest.of(0, 1);
+            Pageable recentPageable = PageRequest.of(0, ASSIGNMENT_RECENT_LIMIT);
             Page<AssignmentSubmission> recentSubmissions =
                     assignmentSubmissionRepository
                             .findByStudentIdAndAssignmentLectureIdOrderByCreatedDtDesc(
                                     student.getId(), lectureId, recentPageable);
+
             Optional<AssignmentSubmission> recentSubmission =
-                    recentSubmissions.hasContent()
-                            ? Optional.of(recentSubmissions.getContent().get(0))
-                            : Optional.empty();
+                    recentSubmissions.getContent().stream().findFirst();
+
+            // 응답 생성
+            Assignment assignment = upcomingAssignment.orElse(null);
+            AssignmentSubmission submission = recentSubmission.orElse(null);
 
             return AssignmentWidgetResponse.of(
-                    upcomingAssignment.map(Assignment::getId).orElse(null),
-                    upcomingAssignment.map(Assignment::getName).orElse(null),
-                    upcomingAssignment.map(Assignment::getInstruction).orElse(null),
-                    upcomingAssignment.map(Assignment::getDueDateTime).orElse(null),
-                    recentSubmission.map(AssignmentSubmission::getId).orElse(null),
-                    recentSubmission.map(sub -> sub.getAssignment().getName()).orElse(null),
-                    recentSubmission.map(AssignmentSubmission::getContent).orElse(null),
-                    recentSubmission.map(AssignmentSubmission::getFileUrl).orElse(null),
-                    recentSubmission.map(AssignmentSubmission::getFeedback).orElse(null),
-                    recentSubmission.map(AssignmentSubmission::getCreatedDt).orElse(null));
+                    assignment != null ? assignment.getId() : null,
+                    assignment != null ? assignment.getName() : null,
+                    assignment != null ? assignment.getInstruction() : null,
+                    assignment != null ? assignment.getDueDateTime() : null,
+                    submission != null ? submission.getId() : null,
+                    submission != null ? submission.getAssignment().getName() : null,
+                    submission != null ? submission.getContent() : null,
+                    submission != null ? submission.getFileUrl() : null,
+                    submission != null ? submission.getFeedback() : null,
+                    submission != null ? submission.getCreatedDt() : null);
         }
     }
 
@@ -131,7 +149,7 @@ public class WidgetServiceImpl implements WidgetService {
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         // 해당 강의의 평점이 높은 리뷰 3개 조회
-        Pageable pageable = PageRequest.of(0, 3);
+        Pageable pageable = PageRequest.of(0, REVIEW_TOP_LIMIT);
         List<Review> topReviews =
                 reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(lectureId, pageable);
 
@@ -174,7 +192,7 @@ public class WidgetServiceImpl implements WidgetService {
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         // 해당 강의의 최근 질문 7개 조회
-        Pageable recentPageable = PageRequest.of(0, 7);
+        Pageable recentPageable = PageRequest.of(0, QNA_RECENT_LIMIT);
         Page<LectureQna> recentQuestions =
                 lectureQnaRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, recentPageable);
 
@@ -197,7 +215,7 @@ public class WidgetServiceImpl implements WidgetService {
         // 학생인 경우에만 내 질문 조회
         if (currentUserRole == UserRole.STUDENT) {
             // 해당 강의에서 내 질문 최대 7개 조회
-            Pageable myPageable = PageRequest.of(0, 7);
+            Pageable myPageable = PageRequest.of(0, QNA_MY_LIMIT);
             Page<LectureQna> myQuestions =
                     lectureQnaRepository.findByStudentIdAndLectureIdOrderByCreatedDtDesc(
                             currentUserId, lectureId, myPageable);
@@ -295,7 +313,7 @@ public class WidgetServiceImpl implements WidgetService {
 
             List<Video> teacherVideos =
                     videoRepository.findLatestUploadedForLectureByTeacher(
-                            userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1));
+                            userId, lectureId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
 
             Optional<Video> nextTeacherVideo = teacherVideos.stream().findFirst();
             if (nextTeacherVideo.isEmpty()) {
@@ -309,7 +327,7 @@ public class WidgetServiceImpl implements WidgetService {
             // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
             List<Video> videoList =
                     videoRepository.findNextVideo(
-                            lectureId, userId, java.time.LocalDateTime.now(), PageRequest.of(0, 1));
+                            lectureId, userId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
 
             Optional<Video> nextVideo = videoList.stream().findFirst();
 
