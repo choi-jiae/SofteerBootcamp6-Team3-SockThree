@@ -65,18 +65,10 @@ public class WidgetServiceImpl implements WidgetService {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
 
-        // 강의 존재 여부 확인
-        Lecture lecture =
-                lectureRepository
-                        .findById(lectureId)
-                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         if (currentUserRole == UserRole.TEACHER) {
-            // 강사인 경우 자신의 강좌인지 확인
-            if (!lecture.getTeacher().getId().equals(currentUserId)) {
-                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
-            }
-
             // 강사는 과제 조회만 가능하고, 제출 관련 정보는 null
             Optional<Assignment> upcomingAssignment =
                     assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
@@ -94,15 +86,6 @@ public class WidgetServiceImpl implements WidgetService {
                     null,
                     null);
         } else {
-            // 학생인 경우 수강 강좌인지 확인
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(currentUserId, lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-
             // 현재 사용자가 학생인지 확인
             Student student =
                     studentRepository
@@ -144,27 +127,8 @@ public class WidgetServiceImpl implements WidgetService {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
 
-        // 강의 존재 여부 확인
-        Lecture lecture =
-                lectureRepository
-                        .findById(lectureId)
-                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
-
-        if (currentUserRole == UserRole.TEACHER) {
-            // 강사인 경우 자신의 강좌인지 확인
-            if (!lecture.getTeacher().getId().equals(currentUserId)) {
-                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
-            }
-        } else {
-            // 학생인 경우 수강 강좌인지 확인
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(currentUserId, lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-        }
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         // 해당 강의의 평점이 높은 리뷰 3개 조회
         Pageable pageable = PageRequest.of(0, 3);
@@ -206,27 +170,8 @@ public class WidgetServiceImpl implements WidgetService {
         Long currentUserId = AuthContext.getCurrentUserId();
         UserRole currentUserRole = AuthContext.getCurrentUserRole();
 
-        // 강의 존재 여부 확인
-        Lecture lecture =
-                lectureRepository
-                        .findById(lectureId)
-                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
-
-        if (currentUserRole == UserRole.TEACHER) {
-            // 강사인 경우 자신의 강좌인지 확인
-            if (!lecture.getTeacher().getId().equals(currentUserId)) {
-                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
-            }
-        } else {
-            // 학생인 경우 수강 강좌인지 확인
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(currentUserId, lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-        }
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         // 해당 강의의 최근 질문 7개 조회
         Pageable recentPageable = PageRequest.of(0, 7);
@@ -340,10 +285,8 @@ public class WidgetServiceImpl implements WidgetService {
 
         User user = userRepository.getReferenceById(userId);
 
-        Lecture lecture =
-                lectureRepository
-                        .findById(lectureId)
-                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, userId, user.getRole());
 
         // 해당 강의에 동영상이 존재하는지 조회
         if (!videoRepository.existsByChapterLectureId(lectureId)) {
@@ -354,10 +297,6 @@ public class WidgetServiceImpl implements WidgetService {
         Video video = null;
 
         if (user.getRole() == UserRole.TEACHER) {
-            // 강사가 해당 강의의 동영상을 조회할 수 있는지 확인
-            if (!lecture.getTeacher().getId().equals(userId)) {
-                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
-            }
 
             List<Video> teacherVideos =
                     videoRepository.findLatestUploadedForLectureByTeacher(
@@ -371,15 +310,6 @@ public class WidgetServiceImpl implements WidgetService {
             video = teacherVideos.get(0);
 
         } else {
-            // 수강중인 강좌인지 확인
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(userId, lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-
             // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
             List<Video> videoList =
                     videoRepository.findNextVideo(
@@ -402,6 +332,31 @@ public class WidgetServiceImpl implements WidgetService {
 
         return NextVideoWidgetResponse.of(
                 video.getId(), video.getName(), video.getDescription(), thumbnailUrl);
+    }
+
+    /** 강사와 학생의 강좌 접근 권한을 검증합니다. */
+    private void validateLectureAccess(
+            Long lectureId, Long currentUserId, UserRole currentUserRole) {
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        if (currentUserRole == UserRole.TEACHER) {
+            // 강사인 경우 자신의 강좌인지 확인
+            if (!lecture.getTeacher().getId().equals(currentUserId)) {
+                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+            }
+        } else {
+            // 학생인 경우 수강 강좌인지 확인
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(currentUserId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        }
     }
 
     private Map<WidgetType, WidgetSettingResponse> getWidgetSettingsMap(Long lectureId) {
