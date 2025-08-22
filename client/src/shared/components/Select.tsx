@@ -40,7 +40,7 @@ const Select = ({
       disabled={disabled}
     >
       <SelectTrigger
-        className={`max-w-[8rem] cursor-pointer border border-gray-600 px-3 outline-none ${className}`}
+        className={`max-w-[8rem] min-w-[7rem] cursor-pointer border border-gray-600 px-3 outline-none ${className}`}
       >
         <SelectValue
           placeholder={placeholder}

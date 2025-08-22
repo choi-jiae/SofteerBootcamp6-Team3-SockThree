@@ -40,6 +40,9 @@ export default tseslint.config([
         "error",
         { props: "never", children: "never" },
       ],
+      // any 허용
+      "@typescript-eslint/no-explicit-any": "off",
+      "@react-hooks/exhaustive-deps": "off",
     },
     settings: {
       react: {

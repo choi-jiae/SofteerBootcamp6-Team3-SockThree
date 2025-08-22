@@ -1,3 +1,5 @@
+export type LevelType = keyof typeof LEVEL;
+
 export const LEVEL = {
   BEGINNER: {
     title: "입문",
