@@ -189,12 +189,7 @@ public class WidgetServiceImpl implements WidgetService {
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
                                                 qna.getCreatedDt(),
-                                                currentUserRole == UserRole.STUDENT
-                                                        && qna.getStudent()
-                                                                .getId()
-                                                                .equals(currentUserId) // 학생이고 본인
-                                                // 질문인지 확인
-                                                ))
+                                                isOwnQuestion(currentUserRole, qna, currentUserId)))
                         .collect(Collectors.toList());
 
         List<QnaWidgetResponse.QnaItem> myQnaItems = new ArrayList<>();
@@ -302,12 +297,13 @@ public class WidgetServiceImpl implements WidgetService {
                     videoRepository.findLatestUploadedForLectureByTeacher(
                             userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1));
 
-            if (teacherVideos.isEmpty()) {
+            Optional<Video> nextTeacherVideo = teacherVideos.stream().findFirst();
+            if (nextTeacherVideo.isEmpty()) {
                 // 비디오가 없으면 null 값으로 응답 반환
                 return NextVideoWidgetResponse.of(null, null, null, null);
             }
 
-            video = teacherVideos.get(0);
+            video = nextTeacherVideo.get();
 
         } else {
             // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
@@ -332,6 +328,11 @@ public class WidgetServiceImpl implements WidgetService {
 
         return NextVideoWidgetResponse.of(
                 video.getId(), video.getName(), video.getDescription(), thumbnailUrl);
+    }
+
+    /** 사용자가 해당 질문의 작성자인지 확인합니다. */
+    private boolean isOwnQuestion(UserRole userRole, LectureQna qna, Long userId) {
+        return userRole == UserRole.STUDENT && qna.getStudent().getId().equals(userId);
     }
 
     /** 강사와 학생의 강좌 접근 권한을 검증합니다. */
