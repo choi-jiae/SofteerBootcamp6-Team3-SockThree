@@ -52,10 +52,6 @@ const SubmissionItem = ({
         </div>
 
         <div className="flex items-center gap-3">
-          {/* 제출 상태 배지 */}
-          <span className="typo-caption rounded-full bg-green-100 px-3 py-1 text-green-700">
-            제출완료
-          </span>
 
           <button
             onClick={(e) => {
@@ -104,7 +100,7 @@ const SubmissionItem = ({
               <h4 className="typo-body-3 mb-3 flex items-center gap-2 font-medium text-gray-700">
                 피드백 작성
               </h4>
-              <FeedBackField assignmentId={assignment.id} />
+              <FeedBackField assignmentId={assignment.id} submittedFeedBack={assignment.feedback}/>
             </div>
           </div>
         </div>
