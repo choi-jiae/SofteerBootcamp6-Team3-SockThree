@@ -1,24 +1,42 @@
+import {
+  useLecture,
+  useLectureBanner,
+  useTeacherWidget,
+} from "@/shared/api/lectures";
+import { isAfterDay } from "@/shared/utils/dateUtils";
+import { useNavigate } from "react-router";
+
 interface RecommendedCourseListItemProps {
   listItemData: {
-    teacherImg: string;
+    courseId: number;
     teacherName: string;
     courseTitle: string;
-    courseType: string;
     courseDays: string[];
     nowStudents: number;
     maxStudents: number;
-    courseStatus?: string; // 확인: status 삭제될 수도 있음
   };
-  onClick?: () => void;
 }
 const RecommendedCourseListItem = ({
   listItemData,
-  onClick,
 }: RecommendedCourseListItemProps) => {
+  const { data: lectureData } = useLecture(listItemData.courseId);
+  const { data: lectureBannerData } = useLectureBanner(listItemData.courseId);
+  const { data: teacherData } = useTeacherWidget(listItemData.courseId);
+  const navigate = useNavigate();
+
+  const getLectureStatus = (startDate: string, endDate: string) => {
+    if (isAfterDay(new Date(), endDate)) return "종료";
+    if (isAfterDay(new Date(), startDate)) return "모집 마감";
+    return "모집 중";
+  };
+
+  const handleClick = () => {
+    navigate(`/course/${listItemData.courseId}`);
+  };
   return (
     <li
       className="flex h-[3.5rem] w-[62.5rem] cursor-pointer items-center justify-between"
-      onClick={onClick}
+      onClick={handleClick}
     >
       {/* 프로필 + 제목 */}
       <div className="flex items-center gap-2">
@@ -26,7 +44,7 @@ const RecommendedCourseListItem = ({
         <span className="h-[.75rem] w-[.75rem] rounded-full bg-black" />
         {/* 프로필 이미지 */}
         <img
-          src={listItemData.teacherImg}
+          src={teacherData?.profileImageUrl}
           alt="Teacher"
           className="h-[1.8125rem] w-[1.8125rem] rounded-full object-cover"
         />
@@ -43,7 +61,9 @@ const RecommendedCourseListItem = ({
 
       {/* 타입 + 요일 + 인원 + 모집 상태*/}
       <div className="typo-body-5 flex w-[29.1875rem] flex-row items-center text-gray-600">
-        <span className="flex flex-1/4">{listItemData.courseType}</span>
+        <span className="flex flex-1/4">
+          {lectureBannerData?.mainCategoryName}
+        </span>
         <span className="flex flex-1/4">
           {listItemData.courseDays.join(" / ")}
         </span>
@@ -51,7 +71,10 @@ const RecommendedCourseListItem = ({
           {listItemData.nowStudents}/{listItemData.maxStudents}명
         </span>
         <span className="typo-body-4 flex flex-1/4 text-black">
-          {listItemData.courseStatus}
+          {getLectureStatus(
+            lectureData?.startDate || "",
+            lectureData?.endDate || ""
+          )}
         </span>
       </div>
     </li>
