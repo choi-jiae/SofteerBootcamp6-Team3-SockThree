@@ -4,6 +4,7 @@ import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useLectureCurriculum } from "@/shared/api/lectures";
 import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
 import { useNavigate } from "react-router";
+import { useEffect } from "react";
 
 const VideoPlayPage = () => {
   const {
@@ -13,6 +14,10 @@ const VideoPlayPage = () => {
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
   const navigate = useNavigate();
   const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
+  
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []); 
 
   const video = curriculumData?.chapters
     .find((chapter) => chapter.chapterId === chapterId)

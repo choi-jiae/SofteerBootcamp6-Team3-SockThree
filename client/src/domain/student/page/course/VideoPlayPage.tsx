@@ -4,6 +4,7 @@ import { useLectureCurriculum } from "@/shared/api/lectures";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useNavigate } from "react-router";
 import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
+import { useEffect } from "react";
 
 const VideoPlayPage = () => {
   const {
@@ -22,6 +23,11 @@ const VideoPlayPage = () => {
   const handleBack = () => {
     navigate(`/course/${lectureId}/curriculum`);
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
+
   return (
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
@@ -35,7 +41,7 @@ const VideoPlayPage = () => {
           {video?.videoDescription}
         </p>
 
-        <VideoPlayer thumbnail={video?.thumbnailUrl}/>
+        <VideoPlayer thumbnail={video?.thumbnailUrl} />
       </div>
       <SideMenu />
     </div>
