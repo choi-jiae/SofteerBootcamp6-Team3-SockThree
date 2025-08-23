@@ -16,10 +16,7 @@ const CourseDetailWrapper = ({
   if (isDashboard) {
     return (
       <>
-        <div className="flex w-full flex-row items-start justify-between gap-[1rem] pt-[1.5rem]">
-          <CourseDetailHeader />
-          {sidebarContent && <div>{sidebarContent}</div>}
-        </div>
+        <HeaderContainer sidebarContent={sidebarContent}></HeaderContainer>
         <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
         <div className="mt-[1rem] w-full">
           <Outlet />
@@ -49,3 +46,16 @@ const CourseDetailWrapper = ({
 };
 
 export default CourseDetailWrapper;
+
+const HeaderContainer = ({
+  sidebarContent,
+}: {
+  sidebarContent?: React.ReactNode;
+}) => {
+  return (
+    <div className="flex w-full flex-row items-start justify-between gap-[1rem] pt-[1.5rem]">
+      <CourseDetailHeader />
+      {sidebarContent && <div>{sidebarContent}</div>}
+    </div>
+  );
+};
