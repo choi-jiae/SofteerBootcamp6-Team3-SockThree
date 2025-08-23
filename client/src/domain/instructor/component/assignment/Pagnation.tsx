@@ -7,19 +7,12 @@ interface PagenationProps {
 }
 
 const Pagenation = ({
-  pageSize,
   currentPage,
   handlePageChange,
   totalPages,
-  totalElements,
 }: PagenationProps) => {
   return (
-    <div className="flex items-center justify-between pt-4">
-      {/* 페이지 정보 */}
-      <div className="typo-label-2 text-gray-500">
-        총 {totalElements}개 중 {currentPage * pageSize + 1}-
-        {Math.min((currentPage + 1) * pageSize, totalElements)}개 표시
-      </div>
+    <div className="flex items-center justify-center pt-4">
 
       {/* 페이지 버튼들 */}
       <div className="flex items-center gap-2">
@@ -72,7 +65,7 @@ const Pagenation = ({
         <button
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage >= totalPages - 1}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50"
         >
           다음
         </button>
