@@ -5,10 +5,12 @@ const useModal = () => {
 
   const openModal = () => {
     modalRef.current?.showModal();
+    document.body.style.overflow = "hidden";
   };
 
   const closeModal = () => {
     modalRef.current?.close();
+    document.body.style.overflow = "";
   };
 
   return {
