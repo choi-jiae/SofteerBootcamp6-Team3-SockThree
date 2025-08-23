@@ -2,19 +2,19 @@ import {
   useRecommendedLectures,
   type RecommendedLectureResponse,
 } from "@/domain/student/api/lectures";
+import { useMyInfo } from "@/domain/student/api/students";
 import RecommendedCourseListCarousel from "@/domain/student/component/homepage/RecommendedCourseListCarousel";
 import { getDayValue } from "@/shared/utils/mapperEnum";
 
-const userName = "홍길동";
-
 const RecommendedCourseListView = () => {
   const { data: recommendedLectures } = useRecommendedLectures();
+  const { data: myInfoData } = useMyInfo();
 
   return (
     <div className="flex flex-col items-start gap-[3.9375rem]">
       <div className="flex flex-row items-end justify-end gap-[1.0625rem]">
         <p className="typo-title-0">
-          {userName}님을 위한 <br /> 추천 강좌 리스트예요
+          {myInfoData?.name}님을 위한 <br /> 추천 강좌 리스트예요
         </p>
         <span className="typo-body-1 text-gray-500">
           추천 강좌 TOP{recommendedLectures?.length}
