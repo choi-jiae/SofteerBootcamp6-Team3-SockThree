@@ -228,26 +228,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/assignments/submissions/{submissionId}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * 과제 제출 피드백 업데이트 (강사)
-         * @description 강사가 학생의 과제 제출에 대한 피드백을 작성하거나 수정합니다. TEACHER 권한 필요.
-         */
-        put: operations["updateFeedback"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/reviews": {
         parameters: {
             query?: never;
@@ -358,7 +338,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 동영상 스트리밍 쿠키 리프레시 요청 (학생)
+         * 동영상 스트리밍 쿠키 리프레시 요청 (강사, 학생)
          * @description 동영상을 스트리밍하는 도중 쿠키를 리프레시하는 요청입니다. 타이머로 자동 호출되어야 합니다.
          */
         post: operations["refreshVideoSignedCookie"];
@@ -603,6 +583,26 @@ export interface paths {
          * @description 학생이 파일을 업로드하여 과제를 제출합니다.
          */
         post: operations["createSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/submissions/{submissionId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 과제 제출 피드백 업데이트 (강사)
+         * @description 강사가 학생의 과제 제출에 대한 피드백을 작성하거나 수정합니다. TEACHER 권한 필요.
+         */
+        post: operations["updateFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1007,26 +1007,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/lectures/{lectureId}/widgets/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 모든 위젯 데이터 통합 조회
-         * @description 강의와 관련된 모든 위젯 데이터를 한 번에 조회합니다.
-         */
-        get: operations["getAllWidgets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/lectures/{lectureId}/side-widget/my-lecture-status": {
         parameters: {
             query?: never;
@@ -1099,6 +1079,46 @@ export interface paths {
          * @description 강좌의 대략적인 정보를 포함하여 이미지 링크를 포함하는 배너 정보를 받습니다.
          */
         get: operations["getLectureBanner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/teacher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 강좌 리스트 조회 (강사)
+         * @description 강사가 본인의 모든 강좌 리스트를 조회합니다.
+         */
+        get: operations["getTeacherLectures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 추천 강좌 목록 조회 (학생)
+         * @description 학생의 활동(북마크 등)을 기반으로 개인화된 강좌를 15개 조회합니다.
+         */
+        get: operations["getRecommendedLectures"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2009,19 +2029,16 @@ export interface components {
              */
             content: string;
             /**
+             * @description 피드백
+             * @example 잘 작성된 과제입니다.
+             */
+            feedback?: string;
+            /**
              * Format: date-time
              * @description 제출일시
              * @example 2023-12-01T10:00:00
              */
             submittedAt: string;
-        };
-        /** @description 피드백 업데이트 요청 */
-        FeedbackUpdateRequest: {
-            /**
-             * @description 피드백 내용
-             * @example 잘 작성된 과제입니다. 다음에는 더 자세한 설명을 추가해보세요.
-             */
-            feedback: string;
         };
         /** @description 리뷰 작성 요청 */
         ReviewCreateRequest: {
@@ -2547,6 +2564,12 @@ export interface components {
              */
             dueDateTime: string;
         };
+        /** @description 과제 내용 */
+        AssignmentSubmissionCreateRequest: {
+            /** Format: int64 */
+            assignmentId: number;
+            content: string;
+        };
         /** @description 챕터 수정 요청 DTO */
         ChapterUpdateRequest: {
             /**
@@ -2573,11 +2596,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         PageableObject: {
@@ -2742,11 +2765,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         /** @description 수강률을 포함한 리뷰 응답 */
@@ -2791,9 +2814,9 @@ export interface components {
              */
             studentName: string;
             /**
-             * Format: double
+             * Format: int32
              * @description 수강생의 해당 강좌 수강률 (%)
-             * @example 75.5
+             * @example 76
              */
             studentProgressRate: number;
             /**
@@ -2835,11 +2858,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         /** @description 강사 위젯 응답 */
@@ -2986,6 +3009,16 @@ export interface components {
         ReviewWidgetResponse: {
             /** @description 상위 리뷰 목록 */
             topReviews: components["schemas"]["ReviewItem"][];
+            /**
+             * Format: double
+             * @description 강좌 전체 평균 평점
+             */
+            averageRating: number;
+            /**
+             * Format: int32
+             * @description 강좌 전체 리뷰 개수
+             */
+            totalReviewCount: number;
         };
         /** @description QnA 항목 */
         QnaItem: {
@@ -3024,6 +3057,11 @@ export interface components {
              * @description 다음 강좌 ID
              */
             nextVideoId: number;
+            /**
+             * Format: int64
+             * @description 챕터 ID
+             */
+            chapterId: number;
             /** @description 다음 강좌 제목 */
             nextVideoTitle: string;
             /** @description 다음 강좌 설명 */
@@ -3068,56 +3106,6 @@ export interface components {
              * @description 최근 제출일
              */
             recentSubmissionDateTime: string;
-        };
-        AllWidgetsResponse: {
-            /** @description 강좌 통계 위젯 응답 */
-            statistics: components["schemas"]["WidgetWithSettingResponseLectureStatisticsResponse"];
-            /** @description 과제 위젯 응답 */
-            assignment: components["schemas"]["WidgetWithSettingResponseAssignmentWidgetResponse"];
-            /** @description 리뷰 위젯 응답 */
-            review: components["schemas"]["WidgetWithSettingResponseReviewWidgetResponse"];
-            /** @description Q&A 위젯 응답 */
-            qna: components["schemas"]["WidgetWithSettingResponseQnaWidgetResponse"];
-            /** @description 강사 위젯 응답 */
-            teacher: components["schemas"]["WidgetWithSettingResponseTeacherWidgetResponse"];
-            /** @description 다음 비디오 위젯 응답 */
-            nextVideo: components["schemas"]["WidgetWithSettingResponseNextVideoWidgetResponse"];
-        };
-        WidgetWithSettingResponseAssignmentWidgetResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["AssignmentWidgetResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
-        };
-        WidgetWithSettingResponseLectureStatisticsResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["LectureStatisticsResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
-        };
-        WidgetWithSettingResponseNextVideoWidgetResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["NextVideoWidgetResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
-        };
-        WidgetWithSettingResponseQnaWidgetResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["QnaWidgetResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
-        };
-        WidgetWithSettingResponseReviewWidgetResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["ReviewWidgetResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
-        };
-        WidgetWithSettingResponseTeacherWidgetResponse: {
-            /** @description 위젯 데이터 */
-            data: components["schemas"]["TeacherWidgetResponse"];
-            /** @description 위젯 설정 정보 */
-            setting: components["schemas"]["WidgetSettingResponse"];
         };
         /** @description 내 강의 현황 위젯 응답 */
         MyLectureStatusWidgetResponse: {
@@ -3341,6 +3329,102 @@ export interface components {
              */
             lectureDuration: number;
         };
+        /** @description 강의 간단 카드 응답 */
+        LectureSimpleCardResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            LectureId: number;
+            /**
+             * @description 미리 서명된 이미지 URL
+             * @example https://s3.ap-northeast-2.amazonaws.com/...
+             */
+            presignedImageURL: string;
+            /**
+             * @description 강사명
+             * @example 김선생
+             */
+            teacherName: string;
+            /**
+             * @description 강의명
+             * @example 자바 기초
+             */
+            lectureName: string;
+            /**
+             * @description 업로드 요일 목록
+             * @example [
+             *       "MONDAY",
+             *       "WEDNESDAY"
+             *     ]
+             */
+            uploadDateList: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /**
+             * Format: double
+             * @description 평균 평점
+             * @example 4.5
+             */
+            averageRating: number;
+            /**
+             * Format: int32
+             * @description 리뷰 수
+             * @example 120
+             */
+            reviewCount: number;
+            /**
+             * Format: int32
+             * @description 수강료
+             * @example 550000
+             */
+            fee: number;
+            /**
+             * Format: date
+             * @description 강좌 시작일
+             * @example 2025-01-01
+             */
+            startDate: string;
+            /**
+             * Format: date
+             * @description 강좌 종료일
+             * @example 2025-06-30
+             */
+            endDate: string;
+        };
+        /** @description 추천 강좌 응답 */
+        RecommendedLectureResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             */
+            lectureId: number;
+            /** @description 강의명 */
+            name: string;
+            /** @description 강사명 */
+            teacherName: string;
+            /**
+             * Format: int64
+             * @description 강사 Id
+             */
+            teacherId: number;
+            /** @description 업로드 요일 */
+            uploadDayOfWeekList: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /**
+             * Format: int32
+             * @description 현재 수강 인원
+             */
+            currentEnrollmentStudentCount: number;
+            /**
+             * Format: int32
+             * @description 최대 수강 인원
+             */
+            maxStudentCount: number;
+            /**
+             * Format: date
+             * @description 강좌 시작 일자
+             */
+            lectureStartDate: string;
+        };
         PageLectureBannerResponse: {
             /** Format: int64 */
             totalElements?: number;
@@ -3352,11 +3436,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         PageLectureEnrollmentResponse: {
@@ -3370,11 +3454,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         /** @description 카테고리 응답 */
@@ -3421,11 +3505,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
         ValidateResponse: {
@@ -3479,11 +3563,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            first?: boolean;
-            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
             empty?: boolean;
         };
     };
@@ -4030,33 +4114,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    updateFeedback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 제출 ID */
-                submissionId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["FeedbackUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AssignmentSubmissionResponse"];
-                };
             };
         };
     };
@@ -4624,24 +4681,49 @@ export interface operations {
     };
     createSubmission: {
         parameters: {
-            query: {
-                /** @description 과제 ID */
-                assignmentId: number;
-                /** @description 과제 설명 */
-                content?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: {
             content: {
-                "multipart/form-data": string;
+                "multipart/form-data": {
+                    createRequest: components["schemas"]["AssignmentSubmissionCreateRequest"];
+                    /**
+                     * Format: binary
+                     * @description 과제 파일
+                     */
+                    file: string;
+                };
             };
         };
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignmentSubmissionResponse"];
+                };
+            };
+        };
+    };
+    updateFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 제출 ID */
+                submissionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5126,29 +5208,6 @@ export interface operations {
             };
         };
     };
-    getAllWidgets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 강좌 ID */
-                lectureId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AllWidgetsResponse"];
-                };
-            };
-        };
-    };
     getMyLectureStatusWidget: {
         parameters: {
             query?: never;
@@ -5237,6 +5296,46 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LectureBannerResponse"];
+                };
+            };
+        };
+    };
+    getTeacherLectures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LectureSimpleCardResponse"][];
+                };
+            };
+        };
+    };
+    getRecommendedLectures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecommendedLectureResponse"][];
                 };
             };
         };
