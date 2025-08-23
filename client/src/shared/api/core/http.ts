@@ -58,9 +58,9 @@ const _request = async <TRes, TBody = unknown>(
   return payload?.data as TRes;
 };
 
-// 외부 노출: 자동 재발급 포함
+// 외부 노출: reissue 포함
 export const request = async <TRes, TBody = unknown>(
   opts: RequestOptions<TBody>
 ) => {
-  return withAutoRefresh(() => _request<TRes, TBody>(opts));
+  return withReIssue(() => _request<TRes, TBody>(opts));
 };

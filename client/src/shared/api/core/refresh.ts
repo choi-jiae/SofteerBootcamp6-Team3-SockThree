@@ -23,33 +23,29 @@ const refreshAccessToken = async () => {
         message: "Failed to refresh token",
       });
     }
-    const data: { accessToken: string } = await res.json();
+    const data = await res.json();
     token.clear();
-    token.set(data.accessToken);
-    return data.accessToken;
+    token.set(data.data.accessToken);
+    return data.data.accessToken;
   })().finally(() => {
     refreshingPromise = null;
   });
   return refreshingPromise;
 };
 
-export const withAutoRefresh = async <T>(fn: () => Promise<T>) => {
+export const withReIssue = async <T>(fn: () => Promise<T>) => {
   try {
     return await fn();
   } catch (err) {
     const e = err as ApiError;
-    if (
-      e instanceof ApiError &&
-      e.status === 401 &&
-      e.errorClassName === "ACCESS_TOKEN_EXPIRED"
-    ) {
+    if (e.status === 401 && e.errorClassName === "ACCESS_TOKEN_EXPIRED") {
       try {
         await refreshAccessToken();
         return fn();
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (_refreshError) {
         // 재발급 실패시 login 페이지로 리다이렉트
         token.clear();
+        console.error("Token refresh failed:", _refreshError);
         throw redirect("/login");
       }
     }
