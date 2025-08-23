@@ -168,6 +168,7 @@ export const useCheckBookmark = (lectureId: number) => {
   return useQuery({
     queryKey: ["bookmark-check", lectureId],
     queryFn: () => checkBookmark(lectureId),
+    select: (data) => data.isBookmarked,
     enabled: !!lectureId,
   });
 };

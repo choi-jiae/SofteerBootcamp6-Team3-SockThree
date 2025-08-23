@@ -4,6 +4,7 @@ import HeartIcon from "@/assets/icons/default/heart.svg?react";
 import CircleButton from "@/shared/components/CircleButton";
 import YellowStartIcon from "@/assets/icons/default/yellow-star.svg?react";
 import {
+  useAddBookmark,
   useCheckBookmark,
   useRemoveBookmark,
 } from "@/domain/student/api/bookmarks";
@@ -36,15 +37,15 @@ const CourseDetailGridItem = ({
   isHeartButton = true,
   onClick = () => {},
 }: CourseDetailGridItemProps) => {
-  const checkBookmark = useCheckBookmark(lectureId ?? 0);
+  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0);
 
-  const removeBookmark = useRemoveBookmark(lectureId ?? 0);
+  const { mutate: addBookmark } = useAddBookmark(lectureId ?? 0);
+  const { mutate: removeBookmark } = useRemoveBookmark(lectureId ?? 0);
 
-  const handleDeleteFavorite = () => {
-    if (checkBookmark.data?.isBookmarked) {
-      removeBookmark.mutate();
-    }
-  };
+  const handleHeartClick = () =>
+    isBookmarked
+      ? removeBookmark()
+      : addBookmark({ lectureId: lectureId ?? 0 });
 
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:shadow-main">
@@ -78,9 +79,9 @@ const CourseDetailGridItem = ({
           <div className="absolute top-[1.4375rem] right-[1.4375rem] z-10">
             <CircleButton
               variant="ghost"
-              onClick={() => handleDeleteFavorite()}
+              onClick={handleHeartClick}
               icon={
-                checkBookmark.data?.isBookmarked ? (
+                isBookmarked ? (
                   <HeartIcon className="w-[2.375rem] text-main-500" /> // 채워진 하트 아이콘
                 ) : (
                   <HeartIcon className="w-[2.375rem] text-white/50" />
