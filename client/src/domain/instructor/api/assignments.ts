@@ -8,7 +8,8 @@ const assignmentsApi = createApi("/assignments");
 /* Assignment 관련 타입 정의 */
 type Pageable = Components["schemas"]["Pageable"];
 type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
-export type AssignmentCreateRequest = Components["schemas"]["AssignmentCreateRequest"];
+export type AssignmentCreateRequest =
+  Components["schemas"]["AssignmentCreateRequest"];
 // type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 type AssignmentSubmissionResponse =
   Components["schemas"]["AssignmentSubmissionResponse"];
@@ -32,8 +33,8 @@ const getSubmissionsByAssignment = (
   assignmentId: number
 ) => {
   return assignmentsApi.get<PageAssignmentSubmissionResponse>(
-    `/assignments/${assignmentId}/submissions`,
-     pageable 
+    `/${assignmentId}/submissions`,
+    pageable
   );
 };
 
@@ -110,7 +111,10 @@ export const useCreateAssignment = (lectureId: number) => {
     mutationFn: ({
       request,
       file,
-    }: { request: AssignmentCreateRequest; file: File }) => {
+    }: {
+      request: AssignmentCreateRequest;
+      file: File;
+    }) => {
       return createAssignment(request, file);
     },
     onSuccess: () => {
