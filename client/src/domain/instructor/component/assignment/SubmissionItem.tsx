@@ -1,5 +1,5 @@
-import FeedBackField from "@/domain/instructor/page/course/FeedBackField";
-import type { SubmittedAssignment } from "@/domain/instructor/page/course/SubmittedAssignment";
+import FeedBackField from "@/domain/instructor/component/assignment/FeedBackField";
+import type { SubmittedAssignment } from "@/domain/instructor/component/assignment/SubmittedAssignment";
 
 interface SubmissionItemProps {
   assignment: SubmittedAssignment;
@@ -14,7 +14,6 @@ const SubmissionItem = ({
   onToggle,
   onDownload,
 }: SubmissionItemProps) => {
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString("ko-KR", {
       year: "numeric",
@@ -99,8 +98,8 @@ const SubmissionItem = ({
                 </span>
               </div>
             </div>
-        
-          <FeedBackField />
+
+            <FeedBackField />
           </div>
         </div>
       )}
