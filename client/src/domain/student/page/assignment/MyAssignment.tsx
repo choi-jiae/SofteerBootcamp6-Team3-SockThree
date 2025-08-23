@@ -69,6 +69,17 @@ const MyAssignment = ({
             </div>
           </div>
         </div>
+        <hr className="border-t border-gray-200" />
+      
+        {mySubmission.feedback && (
+          <div className="space-y-4">
+          <h4 className="typo-title-5 mb-2 text-gray-700">강사 피드백</h4>
+        
+          <p className="w-full resize-none rounded-[1.25rem] bg-gray-100 p-5 focus:outline-gray-400">
+            {mySubmission.feedback}
+          </p>
+        </div>
+        )}
       </div>
     );
   }
@@ -78,7 +89,7 @@ const MyAssignment = ({
       <>
         <div className="rounded-xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
           <div className="mb-6">
-            <h3 className="typo-body-1 mb-2 font-medium text-gray-900">
+            <h3 className="typo-body-1 mb-2 text-gray-900">
               아직 과제를 제출하지 않았습니다
             </h3>
             <p className="typo-body-5 text-gray-500">
