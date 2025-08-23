@@ -10,7 +10,10 @@ import {
   useVideoProgressByVideoId,
 } from "@/domain/student/api/videos";
 
-const VideoPlayer = () => {
+interface VideoPlayerProps {
+  thumbnail?: string;
+}
+const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoDuration, setVideoDuration] = useState(0);
   const {
@@ -213,8 +216,9 @@ const VideoPlayer = () => {
     <div className="w-full">
       <video
         ref={videoRef}
+        poster={thumbnail}
         controls
-        className="aspect-video h-auto w-full bg-black"
+        className=" h-auto w-[62.5rem]"
       />
     </div>
   );

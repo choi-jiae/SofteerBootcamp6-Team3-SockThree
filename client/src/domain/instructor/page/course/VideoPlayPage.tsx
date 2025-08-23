@@ -34,7 +34,7 @@ const VideoPlayPage = () => {
           {video?.videoDescription}
         </p>
 
-        <VideoPlayer />
+        <VideoPlayer thumbnail={video?.thumbnailUrl}/>
       </div>
       <SideMenu />
     </div>
