@@ -14,10 +14,10 @@ const VideoPlayPage = () => {
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
   const navigate = useNavigate();
   const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
-  
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-  }, []); 
+  }, []);
 
   const video = curriculumData?.chapters
     .find((chapter) => chapter.chapterId === chapterId)
@@ -39,7 +39,7 @@ const VideoPlayPage = () => {
           {video?.videoDescription}
         </p>
 
-        <VideoPlayer thumbnail={video?.thumbnailUrl}/>
+        <VideoPlayer thumbnail={video?.thumbnailUrl} />
       </div>
       <SideMenu />
     </div>
