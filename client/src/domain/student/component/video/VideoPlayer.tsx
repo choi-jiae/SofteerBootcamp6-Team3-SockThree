@@ -13,7 +13,7 @@ import {
 interface VideoPlayerProps {
   thumbnail?: string;
 }
-const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
+const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoDuration, setVideoDuration] = useState(0);
   const {
@@ -41,16 +41,28 @@ const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
 
   const { data: videoProgress } = useVideoProgressByVideoId(videoId ?? 0);
 
-  const initialTime = videoProgress?.playedTime || 0;
+  const savedPlayTime = videoProgress?.playedTime || 0;
+
+  const handleStartFrom = (seconds: number) => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = seconds;
+    }
+  };
+
+  const isPossibleToUpdate = () => {
+    if (
+      videoDuration !== 0 &&
+      videoDuration <= savedPlayTime &&
+      videoRef.current?.currentTime &&
+      videoRef.current?.currentTime <= savedPlayTime
+    )
+      return false;
+    else return true;
+  };
 
   const handleTimeUpdate = () => {
-    if (videoDuration !== 0 && videoDuration <= initialTime) return;
-    console.log(
-      "handleTimeUpdate - initialTime:",
-      initialTime,
-      "videoDuration:",
-      videoDuration
-    );
+    if (!isPossibleToUpdate()) return;
+
     debouncedUpdate({
       videoId: videoId ?? 0,
       playedTime: Math.floor(videoRef.current?.currentTime ?? 0),
@@ -58,13 +70,8 @@ const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
   };
 
   const handleEnded = () => {
-    if (videoDuration !== 0 && videoDuration <= initialTime) return;
-    console.log(
-      "handleEnded - initialTime:",
-      initialTime,
-      "videoDuration:",
-      videoDuration
-    );
+    if (!isPossibleToUpdate()) return;
+
     immediateUpdate({
       videoId: videoId ?? 0,
       playedTime: Math.floor(videoRef.current?.currentTime ?? 0),
@@ -114,8 +121,15 @@ const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
       hls.loadSource(streamUrl);
       hls.attachMedia(videoRef.current);
 
-      // 비디오 이벤트 리스너 추가
       const video = videoRef.current;
+
+      const onParsed = () => {
+        const dur = Number.isFinite(video.duration) ? video.duration : 0;
+        video.currentTime = dur
+          ? Math.min(savedPlayTime, dur - 0.5)
+          : savedPlayTime;
+      };
+      hls.on(Hls.Events.MANIFEST_PARSED, onParsed);
 
       video.addEventListener("pause", handleTimeUpdate);
       video.addEventListener("ended", handleEnded);
@@ -128,16 +142,16 @@ const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
     }
   };
 
+  const handleLoadedMetadata = () => {
+    if (videoRef.current && !isNaN(videoRef.current.duration)) {
+      setVideoDuration(videoRef.current.duration);
+    }
+  };
+
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-
-    const handleLoadedMetadata = () => {
-      if (!isNaN(v.duration)) {
-        setVideoDuration(v.duration);
-      }
-    };
-
+    handleStartFrom(savedPlayTime);
     v.addEventListener("loadedmetadata", handleLoadedMetadata);
     return () => {
       v.removeEventListener("loadedmetadata", handleLoadedMetadata);
@@ -218,7 +232,7 @@ const VideoPlayer = ({thumbnail}:VideoPlayerProps) => {
         ref={videoRef}
         poster={thumbnail}
         controls
-        className=" h-auto w-[62.5rem]"
+        className="h-auto w-[62.5rem]"
       />
     </div>
   );
