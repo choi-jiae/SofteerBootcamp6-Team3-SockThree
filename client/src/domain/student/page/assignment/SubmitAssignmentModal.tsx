@@ -28,7 +28,7 @@ const SubmitAssignmentModal = ({
   const [errors, setErrors] = useState({
     title: "",
     content: "",
-    dueDate: "",
+    file: "",
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,7 +41,7 @@ const SubmitAssignmentModal = ({
     const newErrors = {
       title: "",
       content: "",
-      dueDate: "",
+      file: "",
     };
 
     // 내용 검사
@@ -51,10 +51,10 @@ const SubmitAssignmentModal = ({
 
     // 파일 검사
     if (!file) {
-      newErrors.content = "과제 파일을 업로드해주세요.";
+      newErrors.file = "과제 파일을 업로드해주세요.";
     }
     setErrors(newErrors);
-    return !newErrors.title && !newErrors.content && !newErrors.dueDate;
+    return !newErrors.title && !newErrors.content && !newErrors.file;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,7 +79,7 @@ const SubmitAssignmentModal = ({
     setContent("");
     setFile(null);
 
-    setErrors({ title: "", content: "", dueDate: "" });
+    setErrors({ title: "", content: "", file: "" });
   };
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -89,107 +89,142 @@ const SubmitAssignmentModal = ({
     }
   };
 
+  const handleCancel = () => {
+    closeModal();
+    // 폼 초기화
+    setContent("");
+    setFile(null);
+    setErrors({ title: "", content: "", file: "" });
+  };
+
+  const handleFileRemove = () => {
+    setFile(null);
+    const fileInput = document.getElementById("file");
+    if (fileInput && fileInput instanceof HTMLInputElement) {
+      fileInput.value = "";
+    }
+  };
+
   return (
     <Modal ref={modalRef}>
-      <div className="flex w-[31.25rem] flex-col gap-5 p-6">
-        <h2 className="typo-label-1 text-gray-900">과제 업로드 하기</h2>
-        <hr className="mb-4 h-[.0625rem] w-full text-gray-300" />
-        {/* 제출해야 할 과제에 대한 설명 */}
-        <div>
-          <div className="mb-2">
-            <h2 className="typo-body-2 mb-2 font-medium text-gray-700">
-              {assignmentTitle || "과제 제목이 없습니다."}
-            </h2>
-            <p className="typo-label-2 text-gray-500">
-              마감일: {assignmentDueDate || "마감일이 설정되지 않았습니다."}
-            </p>
+      <div className="w-[36rem] max-w-[90vw] rounded-xl border border-gray-100 bg-white shadow-xl">
+        {/* 헤더 */}
+        <div className="border-b border-gray-100 p-6">
+          <div className="mb-2 flex items-center gap-3">
+            <h2 className="typo-title-5 text-gray-900">과제 제출 하기</h2>
           </div>
-          <p className="typo-body-3 text-gray-600">
-            {assignmentContent || "과제 내용이 없습니다."}
+          <p className="typo-label-2 text-gray-600">
+            과제에 대한 간단한 설명과 함께 파일을 첨부하세요.
           </p>
         </div>
-        <hr className="my-4 h-[.0625rem] w-full text-gray-400" />
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          {/* 제출할 과제 */}
-          <div>
-            <label
-              htmlFor="content"
-              className="typo-body-3 mb-2 block font-medium text-gray-700"
-            >
-              과제 설명
-            </label>
-            <textarea
-              id="content"
-              value={content}
-              onChange={handleContentChange}
-              rows={4}
-              className={`w-full resize-none rounded-md border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-main-500 focus:outline-none ${
-                errors.content ? "border-red-500" : "border-gray-300"
-              }`}
-              placeholder="과제에 대한 설명을 입력하세요"
-              required
-            />
-            {errors.content && (
-              <p className="mt-1 text-sm text-red-500">{errors.content}</p>
-            )}
-          </div>
 
-          {/* 파일 업로드 */}
-          <div>
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="file"
-                className="typo-body-2 mb-2 block font-medium text-gray-700"
-              >
-                과제 파일
-              </label>
-              <div className="relative">
-                <input
-                  type="file"
-                  id="file"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  accept=".pdf,.doc,.docx,.hwp,.zip,.rar"
-                />
-                <button
-                  type="button"
-                  onClick={() => document.getElementById("file")?.click()}
-                  className="cursor-pointer rounded-md border bg-white px-3 py-2 text-gray-700 outline-main-400 hover:bg-gray-50"
-                >
-                  파일 선택하기
-                </button>
-              </div>
+        {/* 과제 정보 */}
+        <div className="bg-gray-50 p-6">
+          <div className="rounded-lg border-gray-200 bg-white p-5">
+            <div className="mb-3">
+              <h3 className="typo-body-1 mb-2 font-medium text-gray-900">
+                {assignmentTitle || "과제 제목이 없습니다."}
+              </h3>
+              <p className="typo-label-2 text-gray-500">
+                마감일: {assignmentDueDate || "마감일이 설정되지 않았습니다."}
+              </p>
             </div>
-            {file && (
-              <div className="mt-2 flex items-center justify-between rounded-md bg-gray-50 p-2">
-                <span className="typo-label-2 text-gray-700">{file.name}</span>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  className="typo-label-2 text-red-500 hover:text-red-700"
+            <p className="typo-body-5 leading-relaxed text-gray-600">
+              {assignmentContent || "과제 내용이 없습니다."}
+            </p>
+          </div>
+        </div>
+        <form onSubmit={handleSubmit} className="p-6">
+          <div className="space-y-6">
+            {/* 제출할 과제 */}
+            <div>
+              <label
+                htmlFor="content"
+                className="typo-body-3 mb-2 block font-medium text-gray-700"
+              >
+                과제 설명 *
+              </label>
+              <textarea
+                id="content"
+                value={content}
+                onChange={handleContentChange}
+                rows={4}
+                className={`w-full resize-none rounded-lg border px-4 py-3 transition-all focus:border-main-500 focus:outline-none ${
+                  errors.content
+                    ? "border-red-300"
+                    : "border-gray-200 hover:border-gray-300 focus:bg-white"
+                }`}
+                placeholder="과제에 대한 설명을 입력하세요"
+              />
+              {errors.content && (
+                <p className="typo-caption text-red-600">{errors.content}</p>
+              )}
+            </div>
+
+            {/* 파일 업로드 */}
+            <div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="file"
+                  className="typo-body-3 mb-2 block font-medium text-gray-700"
                 >
-                  제거
-                </button>
+                  과제 파일 *
+                </label>
+                <div className="relative">
+                  <input
+                    type="file"
+                    id="file"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    accept=".pdf,.doc,.docx,.hwp,.zip,.rar"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("file")?.click()}
+                    className="cursor-pointer rounded-lg border border-gray-200 bg-white px-4 py-2 text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50"
+                  >
+                    파일 선택하기
+                  </button>
+                </div>
+                {errors.file && (
+                  <p className="typo-caption text-red-600">{errors.file}</p>
+                )}
               </div>
-            )}
+              {file && (
+                <div className="mt-2 flex items-center justify-between rounded-lg bg-gray-50 p-3">
+                  <span className="typo-label-2 text-gray-700">
+                    {file.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleFileRemove}
+                    className="typo-label-2 text-red-500 transition-colors hover:text-red-700"
+                  >
+                    제거
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* 버튼 */}
-          <div className="flex justify-end gap-3 pt-4">
-            <button
-              type="button"
-              onClick={closeModal}
-              className="typo-body-2 rounded-md bg-gray-200 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-300"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="typo-body-2 rounded-md bg-main-600 px-4 py-2 text-white transition-colors hover:bg-main-700"
-              onClick={handleSubmit}
-            >
-              업로드
-            </button>
+          {/* 버튼 영역 */}
+          <div className="border-t border-gray-100 p-6">
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="typo-body-3 rounded-lg border border-gray-200 bg-white px-6 py-3 text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50"
+              >
+                취소
+              </button>
+              <button
+                type="submit"
+                disabled={createSubmission.isPending}
+                className="typo-body-3 inline-flex items-center gap-2 rounded-lg bg-main-600 px-6 py-3 text-white transition-colors hover:bg-main-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {createSubmission.isPending ? "업로드 중..." : "업로드"}
+              </button>
+            </div>
           </div>
         </form>
       </div>
