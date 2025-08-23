@@ -240,6 +240,7 @@ class WidgetServiceImplTest {
             // Then
             assertThat(response).isNotNull();
             assertThat(response.nextVideoId()).isEqualTo(1L);
+            assertThat(response.chapterId()).isEqualTo(1L);
             assertThat(response.nextVideoTitle()).isEqualTo("Test Video");
             assertThat(response.thumbnailUrl()).isEqualTo("https://thumbnail-url.com");
         }
@@ -450,6 +451,7 @@ class WidgetServiceImplTest {
             // Then
             assertThat(response).isNotNull();
             assertThat(response.nextVideoId()).isEqualTo(1L);
+            assertThat(response.chapterId()).isEqualTo(1L);
             assertThat(response.nextVideoTitle()).isEqualTo("Test Video");
         }
     }
@@ -476,6 +478,7 @@ class WidgetServiceImplTest {
             // Then
             assertThat(response).isNotNull();
             assertThat(response.nextVideoId()).isNull();
+            assertThat(response.chapterId()).isNull();
             assertThat(response.nextVideoTitle()).isNull();
             assertThat(response.nextVideoDescription()).isNull();
             assertThat(response.thumbnailUrl()).isNull();
@@ -510,6 +513,7 @@ class WidgetServiceImplTest {
             // Then
             assertThat(response).isNotNull();
             assertThat(response.nextVideoId()).isNull();
+            assertThat(response.chapterId()).isNull();
             assertThat(response.nextVideoTitle()).isNull();
             assertThat(response.nextVideoDescription()).isNull();
             assertThat(response.thumbnailUrl()).isNull();
@@ -594,6 +598,7 @@ class WidgetServiceImplTest {
                 .when(video.getPublicationDateTime())
                 .thenReturn(LocalDateTime.now().minusHours(1)); // 1시간 전 공개
         lenient().when(video.getChapter()).thenReturn(chapter);
+        lenient().when(chapter.getId()).thenReturn(1L);
 
         return video;
     }

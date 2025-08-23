@@ -294,7 +294,7 @@ public class WidgetServiceImpl implements WidgetService {
         // 해당 강의에 동영상이 존재하는지 조회
         if (!videoRepository.existsByChapterLectureId(lectureId)) {
             // 비디오가 없으면 null 값으로 응답 반환
-            return NextVideoWidgetResponse.of(null, null, null, null);
+            return NextVideoWidgetResponse.of(null, null, null, null, null);
         }
 
         Video video = null;
@@ -308,7 +308,7 @@ public class WidgetServiceImpl implements WidgetService {
             Optional<Video> nextTeacherVideo = teacherVideos.stream().findFirst();
             if (nextTeacherVideo.isEmpty()) {
                 // 비디오가 없으면 null 값으로 응답 반환
-                return NextVideoWidgetResponse.of(null, null, null, null);
+                return NextVideoWidgetResponse.of(null, null, null, null, null);
             }
 
             video = nextTeacherVideo.get();
@@ -323,7 +323,7 @@ public class WidgetServiceImpl implements WidgetService {
 
             if (nextVideo.isEmpty()) {
                 // 다음 비디오가 없으면 null 값으로 응답 반환
-                return NextVideoWidgetResponse.of(null, null, null, null);
+                return NextVideoWidgetResponse.of(null, null, null, null, null);
             }
 
             video = nextVideo.get();
@@ -334,7 +334,11 @@ public class WidgetServiceImpl implements WidgetService {
         }
 
         return NextVideoWidgetResponse.of(
-                video.getId(), video.getName(), video.getDescription(), thumbnailUrl);
+                video.getId(),
+                video.getChapter().getId(),
+                video.getName(),
+                video.getDescription(),
+                thumbnailUrl);
     }
 
     /** 사용자가 해당 질문의 작성자인지 확인합니다. */
