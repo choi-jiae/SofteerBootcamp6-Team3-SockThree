@@ -23,7 +23,6 @@ const StudentAssignment = () => {
   const { data: assignmentsByLectureId } = useAssignmentsByLectureId(courseId!);
 
   const handleDownload = (fileUrl: string) => {
-    // TODO: 실제 파일 다운로드 구현
     window.open(fileUrl, "_blank");
   };
 

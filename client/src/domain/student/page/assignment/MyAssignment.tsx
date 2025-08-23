@@ -9,7 +9,7 @@ interface MyAssignmentProps {
   assignmentDueDate?: string;
   assignmentId: number;
   isOverdue?: boolean;
-  isSubmitted?: boolean;
+  isSubmitted: boolean;
 }
 const MyAssignment = ({
   assignmentTitle,
@@ -20,7 +20,10 @@ const MyAssignment = ({
   isSubmitted,
 }: MyAssignmentProps) => {
   const { modalRef, closeModal, openModal } = useModal();
-  const { data: mySubmission } = useMySubmissionByAssignment(assignmentId);
+  const { data: mySubmission } = useMySubmissionByAssignment(
+    assignmentId,
+    isSubmitted
+  );
 
   const handleDownload = (fileUrl: string) => {
     window.open(fileUrl, "_blank");
