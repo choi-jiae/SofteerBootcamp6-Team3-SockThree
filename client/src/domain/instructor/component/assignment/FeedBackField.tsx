@@ -10,6 +10,7 @@ const FeedBackField = ({
   submittedFeedBack,
 }: FeedBackFieldProps) => {
   const [feedback, setFeedback] = useState("");
+  const [newSubmittedFeedBack, setNewSubmittedFeedBack] = useState(submittedFeedBack || "");
   const updateFeedback = useUpdateFeedback(assignmentId!);
 
   const handleFeedbackChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -21,15 +22,16 @@ const FeedBackField = ({
     if (feedback.trim() === "") {
       return;
     }
-    console.log("Submitting feedback:", feedback);
+
     updateFeedback.mutate({ feedback: feedback });
     setFeedback(""); // 제출 후 입력 필드 초기화
+    setNewSubmittedFeedBack(feedback); // 새로 제출한 피드백 상태 업데이트
   };
 
-  if (submittedFeedBack) {
+  if (newSubmittedFeedBack) {
     return (
-      <p className="h-[12.5rem] w-full resize-none rounded-[1.25rem] bg-gray-100 p-5 focus:outline-gray-400">
-        {submittedFeedBack}
+      <p className="w-full resize-none rounded-[1.25rem] bg-gray-100 p-5 focus:outline-gray-400">
+        {newSubmittedFeedBack}
       </p>
     );
   }
