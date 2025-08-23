@@ -1127,26 +1127,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/lectures/average-info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 동일한 서브 카테고리에 속한 강좌의 평균 정보 (강사)
-         * @description 동일한 서브 카테고리에 속한 강좌의 평균 정보를 조회합니다. 강좌 생성 화면에서 사용됩니다.
-         */
-        get: operations["getLectureAverageInfo"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/enrollments/lecture/{lectureId}": {
         parameters: {
             query?: never;
@@ -2593,11 +2573,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         PageableObject: {
@@ -2762,11 +2742,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         /** @description 수강률을 포함한 리뷰 응답 */
@@ -2855,11 +2835,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         /** @description 강사 위젯 응답 */
@@ -3372,38 +3352,12 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
-        };
-        /** @description 강의 평균 정보 응답 */
-        LectureAverageInfoResponse: {
-            /**
-             * Format: int64
-             * @description 하위 카테고리 ID
-             * @example 1
-             */
-            subCategoryId: number;
-            /**
-             * @description 하위 카테고리명
-             * @example 골프
-             */
-            subCategoryName: string;
-            /**
-             * Format: int32
-             * @description 평균 최대 수강생
-             * @example 50
-             */
-            averageMaxStudent: number;
-            /**
-             * Format: int32
-             * @description 평균 수강료
-             * @example 100000
-             */
-            averageFee: number;
         };
         PageLectureEnrollmentResponse: {
             /** Format: int64 */
@@ -3416,11 +3370,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         /** @description 카테고리 응답 */
@@ -3432,10 +3386,29 @@ export interface components {
         };
         /** @description 서브 카테고리 응답 */
         SubCategoryResponse: {
-            /** @description 서브 카테고리 ID */
-            id: string;
-            /** @description 서브 카테고리명 */
+            /**
+             * Format: int64
+             * @description 서브 카테고리 ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description 서브 카테고리명
+             * @example Java
+             */
             name: string;
+            /**
+             * Format: int32
+             * @description 평균 수강료
+             * @example 550000
+             */
+            averageFee: number;
+            /**
+             * Format: int32
+             * @description 평균 최대 수강생 수
+             * @example 50
+             */
+            averageMaxStudent: number;
         };
         PageLectureBookmarkResponse: {
             /** Format: int64 */
@@ -3448,11 +3421,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
         ValidateResponse: {
@@ -3506,11 +3479,11 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
+            first?: boolean;
+            last?: boolean;
             /** Format: int32 */
             numberOfElements?: number;
             pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
             empty?: boolean;
         };
     };
@@ -5286,29 +5259,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageLectureBannerResponse"];
-                };
-            };
-        };
-    };
-    getLectureAverageInfo: {
-        parameters: {
-            query: {
-                /** @description 조회할 서브 카테고리 ID */
-                subCategoryId: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["LectureAverageInfoResponse"];
                 };
             };
         };

@@ -17,7 +17,7 @@ const RecommendedCourseListItem = ({
 }: RecommendedCourseListItemProps) => {
   return (
     <li
-      className="flex h-[3.5rem] w-[51.6875rem] cursor-pointer items-center justify-between"
+      className="flex h-[3.5rem] w-[62.5rem] cursor-pointer items-center justify-between"
       onClick={onClick}
     >
       {/* 프로필 + 제목 */}
@@ -35,7 +35,7 @@ const RecommendedCourseListItem = ({
           <span className="typo-title-6 text-black">
             {listItemData.teacherName}
           </span>
-          <span className="typo-title-5 w-[10.625rem] overflow-hidden text-ellipsis whitespace-nowrap text-black">
+          <span className="typo-title-5 w-[18.75rem] overflow-hidden text-ellipsis whitespace-nowrap text-black">
             {listItemData.courseTitle}
           </span>
         </div>

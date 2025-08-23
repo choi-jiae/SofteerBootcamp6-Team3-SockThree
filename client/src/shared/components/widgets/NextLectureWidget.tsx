@@ -1,33 +1,46 @@
 import PlayIcon from "@/assets/icons/gradient/video-play.svg?react";
 import { useState } from "react";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { useNextVideoWidget } from "@/shared/api/lectures.ts";
+import { useNavigate } from "react-router";
 
 export interface NextLectureWidgetProps {
   size: "small" | "large";
-  title?: string; // 섹션 타이틀 (ex. "다음 강좌")
-  lessonTitle?: string; // 마지막으로 시청하던 강좌명
-  description?: string; // 요약/소개
-  thumbnailUrl?: string; // hover 시 교체될 실제 썸네일
-  onClickVideo?: () => void; // 비디오 영역 클릭
 }
 
-const NextLectureWidget = ({
-  size = "small",
-  title = "다음 강좌",
-  lessonTitle = "골프의 기초: 두번째 레슨",
-  description = `강좌 개요입니다. 개행합니다. \n 텍스트 더미 입니다. 강좌 개요입니다. 강좌 개요입니다. 골프에 대해서 배우는 두번째 시간입니다. 이번에 정말 중요합니다.`,
-  thumbnailUrl,
-  onClickVideo,
-}: NextLectureWidgetProps) => {
+const NextLectureWidget = ({ size = "small" }: NextLectureWidgetProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  const navigate = useNavigate();
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: lectureInfo } = useNextVideoWidget(lectureId);
+  const {
+    nextVideoId,
+    nextVideoTitle: title,
+    nextVideoDescription: description,
+    thumbnailUrl,
+  } = lectureInfo || {};
+
+  console.log(lectureInfo);
+
+  const onClickVideo = () => {
+    navigate(`/course/${lectureId}/video/${nextVideoId}`);
+  };
+
   if (size === "small") {
     return (
-      <div className="flex h-[20.5rem] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
+      <div className="flex h-[20.5rem] w-[20.5rem] flex-col justify-between gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
         {/* 제목 */}
-        <h3 className="typo-title-5 text-gray-900">{title}</h3>
-        <h4 className="typo-label-0 text-gray-900">{lessonTitle}</h4>
-        {/* 간단 설명 */}
-        <p className="typo-body-6 line-clamp-2 text-gray-600">{`${description}`}</p>
-        {/* 비디오 프리뷰 */}
-
+        <div className="flex flex-col gap-[0.8rem]">
+          <h3 className="typo-title-5 text-gray-800">다음 강의</h3>
+          <p className="typo-body- line-clamp-3 text-gray-800">
+            {title || "강좌 제목"}
+          </p>
+          <p className="typo-body-6 line-clamp-3 text-gray-600">
+            {description || "강의에 대한 설명이 여기에 표시됩니다."}
+          </p>
+        </div>
         <VideoPreview thumbnailUrl={thumbnailUrl} onClick={onClickVideo} />
       </div>
     );
@@ -43,8 +56,7 @@ const NextLectureWidget = ({
 
         {/* 우측 텍스트 */}
         <div className="flex min-w-0 flex-1 flex-col gap-[1rem]">
-          <h3 className="typo-title-5 text-gray-900">{title}</h3>
-          <h4 className="typo-title-3 text-gray-900">{lessonTitle}</h4>
+          <h3 className="typo-title-1 text-gray-800">{title}</h3>
           <p className="typo-body-6 line-clamp-5 leading-5 whitespace-pre-line text-gray-600">
             {description}
           </p>

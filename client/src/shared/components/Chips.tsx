@@ -23,7 +23,8 @@ const chipsVariant = tv({
       level: {
         border: "rounded-[var(--radius-10)]",
         base: "rounded-[calc(var(--radius-10)-1px)]",
-        textContainer: "px-[1.25rem] py-[1rem]",
+        textContainer:
+          "px-[1.25rem] py-[1.25rem] w-[180px] flex flex-col justify-between h-[130px]",
       },
       field: {
         border: "rounded-[var(--radius-20)]",

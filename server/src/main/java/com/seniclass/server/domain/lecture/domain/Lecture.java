@@ -66,8 +66,7 @@ public class Lecture extends BaseTimeEntity {
     @Column(nullable = false)
     private String instruction;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
     private String imageKey;

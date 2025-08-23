@@ -2,45 +2,58 @@ import Chips from "@/shared/components/Chips";
 import PersonIcon from "@/assets/icons/default/person.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar";
 import RoundTooltip from "@/shared/components/RoundTooltip";
+import { useNavigate } from "react-router";
 
-type HoverExpandCourseCardProps = {
-  cardData: {
-    id: number;
-    title: string;
-    description?: string;
-    tags: string[];
-    teacherName: string;
-    teacherImg: string;
-    nowStudents: number;
-    maxStudents: number;
-    courseImg: string;
-  };
+export interface HoverExpandCourseCardProps {
+  cardData: CardData;
   isActive: boolean;
-};
+}
 
-type CardData = HoverExpandCourseCardProps["cardData"];
+export interface CardData {
+  id?: number;
+  title?: string;
+  mainCategoryName?: string;
+  subCategoryName?: string;
+  teacherName?: string;
+  teacherImg?: string;
+  nowStudents?: number;
+  maxStudents?: number;
+  courseImg?: string;
+}
 
 const HoverExpandCourseCard = ({
   cardData,
   isActive,
 }: HoverExpandCourseCardProps) => {
+  const navigate = useNavigate();
+  const handleCard = (lectureId: number) => {
+    console.log("handleCard", lectureId);
+    navigate(`/course/${lectureId}`);
+  };
+
   const resultCard = isActive
-    ? expandedCardContainer(cardData)
+    ? expandedCardContainer(cardData, handleCard)
     : closedCardContainer(cardData);
   return resultCard;
 };
 
-const expandedCardContainer = (cardData: CardData) => {
+const expandedCardContainer = (
+  cardData: CardData,
+  handleCard: (lectureId: number) => void
+) => {
   return (
     <div
-      className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer rounded-[1.875rem] bg-cover bg-center transition-all duration-600"
-      style={{ backgroundImage: `url(${cardData.courseImg})` }}
+      className="relative mx-[.8125rem] h-[21.3125rem] w-[54.375rem] cursor-pointer overflow-hidden rounded-[1.875rem] bg-cover bg-center px-[1.4375rem] py-[1.5rem] transition-all duration-600"
+      style={{
+        backgroundImage: `url(${cardData.courseImg})`,
+        backgroundBlendMode: "multiply",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+      }}
+      onClick={() => handleCard(cardData.id!)}
     >
-      <div className="absolute inset-0 overflow-hidden rounded-[1.875rem] bg-gradient-to-t from-black to-transparent px-[1.4375rem] py-[1.5rem]">
-        <div className="flex h-full w-full flex-col justify-between text-white">
-          {cardTopContainer(cardData)}
-          {cardBottomContainer(cardData)}
-        </div>
+      <div className="flex h-full w-full flex-col justify-between text-white">
+        {cardTopContainer(cardData)}
+        {cardBottomContainer(cardData)}
       </div>
     </div>
   );
@@ -49,15 +62,17 @@ const expandedCardContainer = (cardData: CardData) => {
 const closedCardContainer = (cardData: CardData) => {
   return (
     <div
-      className="relative h-[21.3125rem] w-[5rem] rounded-[3.125rem] bg-cover bg-center opacity-60 transition-all duration-600"
-      style={{ backgroundImage: `url(${cardData.courseImg})` }}
+      className="relative h-[21.3125rem] w-[5rem] rounded-[3.125rem] bg-cover bg-center py-[1.375rem] opacity-60 transition-all duration-600"
+      style={{
+        backgroundImage: `url(${cardData.courseImg})`,
+        backgroundBlendMode: "multiply",
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+      }}
     >
-      <div className="absolute inset-0 rounded-[3.125rem] bg-black/50 py-[1.375rem]">
-        <div className="flex h-full flex-col items-center justify-end gap-[1rem]">
-          <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />
-          <div className="typo-body-5 h-[1.5rem] text-white/70">
-            {cardData.nowStudents}/{cardData.maxStudents}
-          </div>
+      <div className="flex h-full flex-col items-center justify-end gap-[1rem]">
+        <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />
+        <div className="typo-body-5 h-[1.5rem] text-white/70">
+          {cardData.nowStudents}/{cardData.maxStudents}
         </div>
       </div>
     </div>
@@ -76,9 +91,11 @@ const cardTopContainer = (cardData: CardData) => {
         <span className="typo-body-6">{cardData.teacherName}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">
-        {cardData.tags?.map((tag, index) => (
-          <Chips key={index} type="field" title={tag} interactive={false} />
-        ))}
+        {[cardData.mainCategoryName, cardData.subCategoryName]?.map(
+          (tag, index) => (
+            <Chips key={index} type="field" title={tag!} interactive={false} />
+          )
+        )}
       </div>
     </div>
   );
@@ -88,14 +105,11 @@ const cardBottomContainer = (cardData: CardData) => {
   return (
     <div className="flex w-full flex-row items-end justify-between gap-2">
       <div className="flex w-full flex-col gap-[.5rem]">
-        <p className="typo-body-6 truncate text-white/60">
-          {cardData.description}
-        </p>
         <p className="typo-title-1 truncate">{cardData.title}</p>
       </div>
       <div className="W-[32.0625rem] flex flex-col items-center gap-y-[.25rem]">
         <RoundTooltip
-          text={`${cardData.maxStudents - cardData.nowStudents}명 남았어요`}
+          text={`${cardData.maxStudents! - cardData.nowStudents!}명 남았어요`}
         />
         <div className="flex flex-row gap-[.9375rem]">
           <PersonIcon className="h-[1.5625rem] w-[1.625rem]" />

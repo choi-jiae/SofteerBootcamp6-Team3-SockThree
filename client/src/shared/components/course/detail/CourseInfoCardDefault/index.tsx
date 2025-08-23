@@ -34,27 +34,33 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   };
 
   return (
-    <article className="flex h-fit w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
-      <CohortBadge cohort={lectureInfo?.cohort} />
-      <h3 className="text-xl font-extrabold text-gray-900">
-        {lectureInfo?.name}
-      </h3>
-      <CourseUploadTimesList uploadTimesList={sideBarInfo?.uploadTimesList} />
-      <div className="h-px w-full bg-gray-200" />
-      <CourseDuration
-        startDate={lectureInfo?.startDate}
-        endDate={lectureInfo?.endDate}
-      />
-      <div className="h-px w-full bg-gray-200" />
-      <Level level={sideBarInfo?.level}></Level>
-      <div className="h-px w-full bg-gray-200" />
-      <Fee fee={sideBarInfo?.fee} />
-      <ApplyButton
-        isEnrolled={isEnrolled}
-        startDate={lectureInfo?.startDate}
-        endDate={lectureInfo?.endDate}
-        onClick={handleApply}
-      />
+    <article className="flex min-h-[486px] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
+      {lectureInfo && (
+        <>
+          <CohortBadge cohort={lectureInfo?.cohort} />
+          <h3 className="h-[1rem] text-xl font-extrabold text-gray-900">
+            {lectureInfo?.name}
+          </h3>
+          <CourseUploadTimesList
+            uploadTimesList={sideBarInfo?.uploadTimesList || []}
+          />
+          <div className="h-px w-full bg-gray-200" />
+          <CourseDuration
+            startDate={lectureInfo?.startDate || " "}
+            endDate={lectureInfo?.endDate || " "}
+          />
+          <div className="h-px w-full bg-gray-200" />
+          <Level level={sideBarInfo?.level}></Level>
+          <div className="h-px w-full bg-gray-200" />
+          <Fee fee={sideBarInfo?.fee} />
+          <ApplyButton
+            isEnrolled={isEnrolled}
+            startDate={lectureInfo?.startDate}
+            endDate={lectureInfo?.endDate}
+            onClick={handleApply}
+          />
+        </>
+      )}
     </article>
   );
 };

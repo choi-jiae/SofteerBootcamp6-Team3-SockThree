@@ -1,12 +1,17 @@
 import SearchBar from "@/domain/student/component/search/SearchBar";
 import FilterBar from "@/domain/student/component/search/FilterBar";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import SortBar from "@/domain/student/component/search/SortBar";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
 import {
   parseFilterState,
   serializeFilterState,
 } from "@/shared/utils/filterQuery";
+import { useHeartPageData } from "@/domain/student/page/mypage/HeartPage";
+import { useRef } from "react";
+import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
+import type { CourseWithDetail } from "@/shared/types/courseCard";
+import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 
 export type FilterState = {
   query?: string;
@@ -17,6 +22,42 @@ export type FilterState = {
 
 const SearchResultPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  // 임시로 북마크 데이터 사용
+  const { courseDetailData, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useHeartPageData();
+
+  const loadMoreDiv = useRef<HTMLDivElement>(null);
+
+  useInterSectionObserver({
+    ref: loadMoreDiv,
+    onIntersect: () => {
+      fetchNextPage();
+    },
+    threshold: 0.3,
+    enabled: hasNextPage && !isFetchingNextPage,
+  });
+
+  const handleCardClick = (id: number) => {
+    navigate(`/course/${id}`);
+  };
+
+  const renderCourseCards = (course: CourseWithDetail) => (
+    <CourseDetailGridItem
+      key={course.courseId}
+      courseId={course.courseId}
+      imageUrl={course.imageUrl}
+      teacherName={course.teacherName}
+      title={course.title}
+      rating={course.rating}
+      reviews={course.reviews}
+      price={course.price}
+      days={course.days}
+      isEnded={course.isEnded}
+      isHearted={true}
+      onClick={() => handleCardClick(course.courseId)}
+    />
+  );
 
   const filterState: FilterState = parseFilterState<FilterState>(searchParams, [
     "subCategories",
@@ -30,7 +71,7 @@ const SearchResultPage = () => {
   };
 
   return (
-    <div className="mt-[4rem] flex w-full max-w-[1290px] flex-col gap-[2rem]">
+    <div className="mt-[4rem] flex w-full max-w-[1290px] flex-col gap-[2rem] overflow-scroll">
       <SearchBar
         value={filterState.query || ""}
         onChange={(q) => handleFilterChange({ ...filterState, query: q })}
@@ -49,11 +90,17 @@ const SearchResultPage = () => {
         />
       </div>
       {/*    검색 결과 */}
-      <div className="grid grid-cols-3 gap-[2rem]">
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-          <CourseDetailGridItem key={i} />
-        ))}
-      </div>
+      <CourseCardGrid
+        data={courseDetailData}
+        renderCard={renderCourseCards}
+        emptyMessage="검색 결과가 없습니다."
+      />
+      {!isFetchingNextPage && hasNextPage && (
+        <div
+          ref={loadMoreDiv}
+          className="flex h-[3rem] w-full items-center justify-center"
+        />
+      )}
     </div>
   );
 };

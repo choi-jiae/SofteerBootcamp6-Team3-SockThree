@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 const progressBarVariant = tv({
   slots: {
-    root: "flex items-center justify-between gap-1",
+    root: "flex items-center justify-between ",
     track: "relative w-full h-[.5625rem] rounded-[50px] overflow-hidden",
     fill: "rounded-[50px] absolute top-0 left-0 h-full transition-all duration-500",
     label: "text-right",
@@ -11,16 +11,16 @@ const progressBarVariant = tv({
   variants: {
     size: {
       xs: {
-        root: "w-[6.25rem]",
+        root: "w-[6.25rem] gap-2",
       },
       sm: {
-        root: "w-[18.75rem]",
+        root: "w-[18.75rem] gap-2",
       },
       md: {
-        root: "w-[20rem]",
+        root: "w-[20rem] gap-2",
       },
       lg: {
-        root: "w-[39rem]",
+        root: "w-[39rem] gap-[1rem]",
       },
     },
     type: {
@@ -35,6 +35,9 @@ const progressBarVariant = tv({
       },
       smallPercent: {
         label: "typo-label-1",
+      },
+      createRatio: {
+        label: "typo-title-5 text-gray-700",
       },
     },
     color: {
@@ -57,7 +60,7 @@ interface ProgressBarProps {
   current?: number;
   max?: number;
   labelText?: string;
-  type?: "percent" | "ratio" | "smallRatio" | "smallPercent";
+  type?: "percent" | "ratio" | "smallRatio" | "smallPercent" | "createRatio";
   size?: "md" | "lg" | "xs" | "sm";
   color?: "gradient" | "mono";
 }
@@ -86,7 +89,7 @@ const ProgressBar = ({
   }, [computedValue]);
 
   const defaultLabel =
-    (type === "ratio" || type === "smallRatio") &&
+    (type === "ratio" || type === "smallRatio" || type === "createRatio") &&
     current !== undefined &&
     max !== undefined
       ? `${current}/${max}`

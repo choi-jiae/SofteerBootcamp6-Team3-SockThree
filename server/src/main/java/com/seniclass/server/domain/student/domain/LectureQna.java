@@ -32,11 +32,11 @@ public class LectureQna extends BaseTimeEntity {
     @Column(nullable = false)
     private String questionTitle;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String questionContent;
 
-    @Lob private String answer;
+    @Column(columnDefinition = "TEXT")
+    private String answer;
 
     private LocalDateTime answeredAt;
 

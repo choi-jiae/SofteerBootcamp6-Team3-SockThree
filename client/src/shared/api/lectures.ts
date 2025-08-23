@@ -48,7 +48,7 @@ const getLectureInfoSideBar = (lectureId: number) =>
 
 /* Widget  */
 // 강사 정보 위젯 데이터 조회 (수강생, 강사)
-const getTeacherWidget = (lectureId: number) =>
+export const getTeacherWidget = (lectureId: number) =>
   lectureApi.get<TeacherWidgetResponse>(`/${lectureId}/widgets/teacher`);
 
 // 강좌 수강생 통계 조회 (강사, 수강생)
@@ -66,6 +66,11 @@ const getQnaWidget = (lectureId: number) =>
 // 과제 위젯 데이터 조회 (수강생, 강사)
 const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
+
+const getNextVideoWidget = (lectureId: number) =>
+  lectureApi.get<Components["schemas"]["NextVideoWidgetResponse"]>(
+    `/${lectureId}/widgets/next-video`
+  );
 
 // 강좌의 커리큘럼
 export const getLectureCurriculum = (lectureId: number) =>
@@ -158,6 +163,14 @@ export const useAssignmentWidget = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "widget", "assignment"],
     queryFn: () => getAssignmentWidget(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+export const useNextVideoWidget = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "widget", "next-video"],
+    queryFn: () => getNextVideoWidget(lectureId),
     enabled: !!lectureId,
   });
 };

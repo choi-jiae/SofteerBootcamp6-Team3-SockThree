@@ -69,7 +69,7 @@ const LargeQuestionWidget = ({
       title="질문있어요!"
       subtitle={`총 ${recentQuestionList.length}개`}
     >
-      <ul className="flex flex-1 flex-col gap-[.75rem] overflow-y-auto">
+      <ul className="flex flex-1 flex-col gap-[.75rem] overflow-hidden">
         {renderBullets(
           recentQuestionList.map((item) => ({
             id: item.qnaId,
@@ -82,7 +82,7 @@ const LargeQuestionWidget = ({
 
     {/** 내가 한 질문 */}
     <QuestionSection title="내가 한 질문" subtitle="내가 했던 질문이에요">
-      <ul className="flex flex-1 flex-col gap-[.75rem] overflow-y-auto">
+      <ul className="flex flex-1 flex-col gap-[.75rem] overflow-hidden">
         {renderBullets(
           myQuestionList.map((item) => ({
             id: item.qnaId,

@@ -4,19 +4,16 @@ import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.*;
-import com.seniclass.server.domain.lecture.dto.response.WidgetSettingResponse;
-import com.seniclass.server.domain.lecture.enums.WidgetType;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
-import com.seniclass.server.domain.lecture.exception.errorcode.VideoErrorCode;
 import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
 import com.seniclass.server.domain.lecture.repository.ReviewRepository;
 import com.seniclass.server.domain.lecture.repository.VideoRepository;
-import com.seniclass.server.domain.lecture.repository.WidgetSettingRepository;
 import com.seniclass.server.domain.student.domain.AssignmentSubmission;
 import com.seniclass.server.domain.student.domain.LectureQna;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
+import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.AssignmentSubmissionRepository;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.LectureQnaRepository;
@@ -24,15 +21,12 @@ import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.domain.teacher.domain.Teacher;
 import com.seniclass.server.domain.teacher.enums.Type;
 import com.seniclass.server.domain.teacher.repository.CareerRepository;
-import com.seniclass.server.domain.user.domain.User;
-import com.seniclass.server.domain.user.repository.UserRepository;
 import com.seniclass.server.domain.widget.dto.response.*;
 import com.seniclass.server.global.exception.CommonException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -46,6 +40,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class WidgetServiceImpl implements WidgetService {
 
+    // 페이징 상수
+    private static final int QNA_RECENT_LIMIT = 7;
+    private static final int QNA_MY_LIMIT = 7;
+    private static final int REVIEW_TOP_LIMIT = 3;
+    private static final int ASSIGNMENT_RECENT_LIMIT = 1;
+    private static final int VIDEO_LIMIT = 1;
+
     private final AssignmentRepository assignmentRepository;
     private final AssignmentSubmissionRepository assignmentSubmissionRepository;
     private final ReviewRepository reviewRepository;
@@ -55,56 +56,98 @@ public class WidgetServiceImpl implements WidgetService {
     private final CareerRepository careerRepository;
     private final LectureEnrollmentRepository lectureEnrollmentRepository;
     private final S3Service s3Service;
-    private final UserRepository userRepository;
     private final VideoRepository videoRepository;
-    private final LectureStatisticsService lectureStatisticsService;
-    private final WidgetSettingRepository widgetSettingRepository;
 
     @Override
     public AssignmentWidgetResponse getAssignmentWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
+        UserRole currentUserRole = AuthContext.getCurrentUserRole();
 
-        // 현재 사용자가 학생인지 확인
-        Student student =
-                studentRepository
-                        .findById(currentUserId)
-                        .orElseThrow(() -> new IllegalArgumentException("학생 정보를 찾을 수 없습니다."));
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
-        // 해당 강의의 마감 기한이 가장 빠른 과제 조회
-        Optional<Assignment> upcomingAssignment =
-                assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
-                        lectureId, java.time.LocalDateTime.now());
+        if (currentUserRole == UserRole.TEACHER) {
+            // 강사는 과제 조회만 가능하고, 제출 관련 정보는 null
+            Optional<Assignment> upcomingAssignment =
+                    assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
+                            lectureId, LocalDateTime.now());
 
-        // 해당 강의에서 가장 최근 제출한 과제 조회
-        Pageable recentPageable = PageRequest.of(0, 1);
-        Page<AssignmentSubmission> recentSubmissions =
-                assignmentSubmissionRepository
-                        .findByStudentIdAndAssignmentLectureIdOrderByCreatedDtDesc(
-                                student.getId(), lectureId, recentPageable);
-        Optional<AssignmentSubmission> recentSubmission =
-                recentSubmissions.hasContent()
-                        ? Optional.of(recentSubmissions.getContent().get(0))
-                        : Optional.empty();
+            if (upcomingAssignment.isPresent()) {
+                Assignment assignment = upcomingAssignment.get();
+                return AssignmentWidgetResponse.of(
+                        assignment.getId(),
+                        assignment.getName(),
+                        assignment.getInstruction(),
+                        assignment.getDueDateTime(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null);
+            } else {
+                return AssignmentWidgetResponse.of(
+                        null, null, null, null, null, null, null, null, null, null);
+            }
+        } else {
+            // 현재 사용자가 학생인지 확인
+            Student student =
+                    studentRepository
+                            .findById(currentUserId)
+                            .orElseThrow(
+                                    () -> new CommonException(StudentErrorCode.STUDENT_NOT_FOUND));
 
-        return AssignmentWidgetResponse.of(
-                upcomingAssignment.map(Assignment::getId).orElse(null),
-                upcomingAssignment.map(Assignment::getName).orElse(null),
-                upcomingAssignment.map(Assignment::getInstruction).orElse(null),
-                upcomingAssignment.map(Assignment::getDueDateTime).orElse(null),
-                recentSubmission.map(AssignmentSubmission::getId).orElse(null),
-                recentSubmission.map(sub -> sub.getAssignment().getName()).orElse(null),
-                recentSubmission.map(AssignmentSubmission::getContent).orElse(null),
-                recentSubmission.map(AssignmentSubmission::getFileUrl).orElse(null),
-                recentSubmission.map(AssignmentSubmission::getFeedback).orElse(null),
-                recentSubmission.map(AssignmentSubmission::getCreatedDt).orElse(null));
+            // 해당 강의의 마감 기한이 가장 빠른 과제 조회
+            Optional<Assignment> upcomingAssignment =
+                    assignmentRepository.findTopByLectureIdAndDueDateTimeAfterOrderByDueDateTimeAsc(
+                            lectureId, LocalDateTime.now());
+
+            // 해당 강의에서 가장 최근 제출한 과제 조회
+            Pageable recentPageable = PageRequest.of(0, ASSIGNMENT_RECENT_LIMIT);
+            Page<AssignmentSubmission> recentSubmissions =
+                    assignmentSubmissionRepository
+                            .findByStudentIdAndAssignmentLectureIdOrderByCreatedDtDesc(
+                                    student.getId(), lectureId, recentPageable);
+
+            Optional<AssignmentSubmission> recentSubmission =
+                    recentSubmissions.getContent().stream().findFirst();
+
+            // 응답 생성
+            Assignment assignment = upcomingAssignment.orElse(null);
+            AssignmentSubmission submission = recentSubmission.orElse(null);
+
+            return AssignmentWidgetResponse.of(
+                    assignment != null ? assignment.getId() : null,
+                    assignment != null ? assignment.getName() : null,
+                    assignment != null ? assignment.getInstruction() : null,
+                    assignment != null ? assignment.getDueDateTime() : null,
+                    submission != null ? submission.getId() : null,
+                    submission != null ? submission.getAssignment().getName() : null,
+                    submission != null ? submission.getContent() : null,
+                    submission != null ? submission.getFileUrl() : null,
+                    submission != null ? submission.getFeedback() : null,
+                    submission != null ? submission.getCreatedDt() : null);
+        }
     }
 
     @Override
     public ReviewWidgetResponse getReviewWidget(Long lectureId) {
+        Long currentUserId = AuthContext.getCurrentUserId();
+        UserRole currentUserRole = AuthContext.getCurrentUserRole();
+
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
+
         // 해당 강의의 평점이 높은 리뷰 3개 조회
-        Pageable pageable = PageRequest.of(0, 3);
+        Pageable pageable = PageRequest.of(0, REVIEW_TOP_LIMIT);
         List<Review> topReviews =
                 reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(lectureId, pageable);
+
+        // 강좌의 전체 평균 평점 조회
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lectureId);
+
+        // 강좌의 전체 리뷰 개수 조회
+        Integer totalReviewCount = reviewRepository.countByLectureId(lectureId);
 
         List<ReviewWidgetResponse.ReviewItem> reviewItems =
                 topReviews.stream()
@@ -124,21 +167,22 @@ public class WidgetServiceImpl implements WidgetService {
                                 })
                         .collect(Collectors.toList());
 
-        return ReviewWidgetResponse.of(reviewItems);
+        return ReviewWidgetResponse.of(
+                reviewItems,
+                averageRating != null ? averageRating : 0.0,
+                totalReviewCount != null ? totalReviewCount : 0);
     }
 
     @Override
     public QnaWidgetResponse getQnaWidget(Long lectureId) {
         Long currentUserId = AuthContext.getCurrentUserId();
+        UserRole currentUserRole = AuthContext.getCurrentUserRole();
 
-        // 현재 사용자가 학생인지 확인
-        Student student =
-                studentRepository
-                        .findById(currentUserId)
-                        .orElseThrow(() -> new IllegalArgumentException("학생 정보를 찾을 수 없습니다."));
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
         // 해당 강의의 최근 질문 7개 조회
-        Pageable recentPageable = PageRequest.of(0, 7);
+        Pageable recentPageable = PageRequest.of(0, QNA_RECENT_LIMIT);
         Page<LectureQna> recentQuestions =
                 lectureQnaRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, recentPageable);
 
@@ -153,32 +197,34 @@ public class WidgetServiceImpl implements WidgetService {
                                                 qna.getStudent().getName(),
                                                 qna.getLecture().getName(),
                                                 qna.getCreatedDt(),
-                                                qna.getStudent()
-                                                        .getId()
-                                                        .equals(student.getId()) // 본인 질문인지 확인
-                                                ))
+                                                isOwnQuestion(currentUserRole, qna, currentUserId)))
                         .collect(Collectors.toList());
 
-        // 해당 강의에서 내 질문 최대 7개 조회
-        Pageable myPageable = PageRequest.of(0, 7);
-        Page<LectureQna> myQuestions =
-                lectureQnaRepository.findByStudentIdAndLectureIdOrderByCreatedDtDesc(
-                        student.getId(), lectureId, myPageable);
+        List<QnaWidgetResponse.QnaItem> myQnaItems = new ArrayList<>();
 
-        List<QnaWidgetResponse.QnaItem> myQnaItems =
-                myQuestions.getContent().stream()
-                        .map(
-                                qna ->
-                                        new QnaWidgetResponse.QnaItem(
-                                                qna.getId(),
-                                                qna.getQuestionTitle(),
-                                                qna.getAnswer(),
-                                                qna.getStudent().getName(),
-                                                qna.getLecture().getName(),
-                                                qna.getCreatedDt(),
-                                                true // 내 질문임
-                                                ))
-                        .collect(Collectors.toList());
+        // 학생인 경우에만 내 질문 조회
+        if (currentUserRole == UserRole.STUDENT) {
+            // 해당 강의에서 내 질문 최대 7개 조회
+            Pageable myPageable = PageRequest.of(0, QNA_MY_LIMIT);
+            Page<LectureQna> myQuestions =
+                    lectureQnaRepository.findByStudentIdAndLectureIdOrderByCreatedDtDesc(
+                            currentUserId, lectureId, myPageable);
+
+            myQnaItems =
+                    myQuestions.getContent().stream()
+                            .map(
+                                    qna ->
+                                            new QnaWidgetResponse.QnaItem(
+                                                    qna.getId(),
+                                                    qna.getQuestionTitle(),
+                                                    qna.getAnswer(),
+                                                    qna.getStudent().getName(),
+                                                    qna.getLecture().getName(),
+                                                    qna.getCreatedDt(),
+                                                    true // 내 질문임
+                                                    ))
+                            .collect(Collectors.toList());
+        }
 
         return QnaWidgetResponse.of(recentQnaItems, myQnaItems);
     }
@@ -238,58 +284,50 @@ public class WidgetServiceImpl implements WidgetService {
     }
 
     @Override
-    public NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId) {
+    public NextVideoWidgetResponse getNextVideoWidget(Long lectureId) {
+        Long userId = AuthContext.getCurrentUserId();
+        UserRole userRole = AuthContext.getCurrentUserRole();
 
-        User user = userRepository.getReferenceById(userId);
-
-        Lecture lecture =
-                lectureRepository
-                        .findById(lectureId)
-                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+        // 강의 접근 권한 검증
+        validateLectureAccess(lectureId, userId, userRole);
 
         // 해당 강의에 동영상이 존재하는지 조회
         if (!videoRepository.existsByChapterLectureId(lectureId)) {
-            throw new CommonException(VideoErrorCode.VIDEO_NOT_FOUND);
+            // 비디오가 없으면 null 값으로 응답 반환
+            return NextVideoWidgetResponse.of(null, null, null, null);
         }
 
         Video video = null;
 
-        if (user.getRole() == UserRole.TEACHER) {
-            // 강사가 해당 강의의 동영상을 조회할 수 있는지 확인
-            if (!lecture.getTeacher().getId().equals(userId)) {
-                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        if (userRole == UserRole.TEACHER) {
+
+            List<Video> teacherVideos =
+                    videoRepository.findLatestUploadedForLectureByTeacher(
+                            userId, lectureId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
+
+            Optional<Video> nextTeacherVideo = teacherVideos.stream().findFirst();
+            if (nextTeacherVideo.isEmpty()) {
+                // 비디오가 없으면 null 값으로 응답 반환
+                return NextVideoWidgetResponse.of(null, null, null, null);
             }
 
-            video =
-                    videoRepository
-                            .findLatestUploadedForLectureByTeacher(
-                                    userId, lectureId, LocalDateTime.now(), PageRequest.of(0, 1))
-                            .get(1);
+            video = nextTeacherVideo.get();
 
         } else {
-            // 수강중인 강좌인지 확인
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(userId, lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-
             // 다음 동영상 조회 로직 (예시: 현재 시청 중인 동영상 이후의 첫 번째 동영상)
             List<Video> videoList =
                     videoRepository.findNextVideo(
-                            lectureId, userId, java.time.LocalDateTime.now(), PageRequest.of(0, 1));
+                            lectureId, userId, LocalDateTime.now(), PageRequest.of(0, VIDEO_LIMIT));
 
             Optional<Video> nextVideo = videoList.stream().findFirst();
 
             if (nextVideo.isEmpty()) {
-                throw new CommonException(VideoErrorCode.VIDEO_NOT_FOUND);
+                // 다음 비디오가 없으면 null 값으로 응답 반환
+                return NextVideoWidgetResponse.of(null, null, null, null);
             }
 
             video = nextVideo.get();
         }
-
         String thumbnailUrl = null;
         if (video.getThumbnailKey() != null) {
             thumbnailUrl = s3Service.generatePresignedUrl(video.getThumbnailKey());
@@ -299,56 +337,33 @@ public class WidgetServiceImpl implements WidgetService {
                 video.getId(), video.getName(), video.getDescription(), thumbnailUrl);
     }
 
-    private Map<WidgetType, WidgetSettingResponse> getWidgetSettingsMap(Long lectureId) {
-        return widgetSettingRepository.findAllByLectureId(lectureId).stream()
-                .collect(
-                        Collectors.toMap(
-                                WidgetSetting::getWidgetType, WidgetSettingResponse::from));
+    /** 사용자가 해당 질문의 작성자인지 확인합니다. */
+    private boolean isOwnQuestion(UserRole userRole, LectureQna qna, Long userId) {
+        return userRole == UserRole.STUDENT && qna.getStudent().getId().equals(userId);
     }
 
-    @Override
-    public AllWidgetsResponse getAllWidgets(Long userId, Long lectureId) {
-        CompletableFuture<LectureStatisticsResponse> statisticsFuture =
-                CompletableFuture.supplyAsync(
-                        () -> lectureStatisticsService.getLectureStatistics(lectureId));
-        CompletableFuture<AssignmentWidgetResponse> assignmentFuture =
-                CompletableFuture.supplyAsync(() -> getAssignmentWidget(lectureId));
-        CompletableFuture<ReviewWidgetResponse> reviewFuture =
-                CompletableFuture.supplyAsync(() -> getReviewWidget(lectureId));
-        CompletableFuture<QnaWidgetResponse> qnaFuture =
-                CompletableFuture.supplyAsync(() -> getQnaWidget(lectureId));
-        CompletableFuture<TeacherWidgetResponse> teacherFuture =
-                CompletableFuture.supplyAsync(() -> getTeacherWidget(lectureId));
-        CompletableFuture<NextVideoWidgetResponse> nextVideoFuture =
-                CompletableFuture.supplyAsync(() -> getNextVideoWidget(userId, lectureId));
+    /** 강사와 학생의 강좌 접근 권한을 검증합니다. */
+    private void validateLectureAccess(
+            Long lectureId, Long currentUserId, UserRole currentUserRole) {
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
 
-        // 위젯 세팅들을 한 번에 조회
-        CompletableFuture<Map<WidgetType, WidgetSettingResponse>> widgetSettingsFuture =
-                CompletableFuture.supplyAsync(() -> getWidgetSettingsMap(lectureId));
-
-        CompletableFuture.allOf(
-                        statisticsFuture,
-                        assignmentFuture,
-                        reviewFuture,
-                        qnaFuture,
-                        teacherFuture,
-                        nextVideoFuture,
-                        widgetSettingsFuture)
-                .join();
-
-        Map<WidgetType, WidgetSettingResponse> widgetSettings = widgetSettingsFuture.join();
-
-        return new AllWidgetsResponse(
-                WidgetWithSettingResponse.of(
-                        statisticsFuture.join(), widgetSettings.get(WidgetType.STUDENTS_STATUS)),
-                WidgetWithSettingResponse.of(
-                        assignmentFuture.join(), widgetSettings.get(WidgetType.SUBMISSION)),
-                WidgetWithSettingResponse.of(
-                        reviewFuture.join(), widgetSettings.get(WidgetType.REVIEW)),
-                WidgetWithSettingResponse.of(qnaFuture.join(), widgetSettings.get(WidgetType.QNA)),
-                WidgetWithSettingResponse.of(
-                        teacherFuture.join(), widgetSettings.get(WidgetType.TEACHER_INFO)),
-                WidgetWithSettingResponse.of(
-                        nextVideoFuture.join(), widgetSettings.get(WidgetType.NEXT_LECTURE)));
+        if (currentUserRole == UserRole.TEACHER) {
+            // 강사인 경우 자신의 강좌인지 확인
+            if (!lecture.getTeacher().getId().equals(currentUserId)) {
+                throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+            }
+        } else {
+            // 학생인 경우 수강 강좌인지 확인
+            lectureEnrollmentRepository
+                    .findByStudentIdAndLectureId(currentUserId, lectureId)
+                    .orElseThrow(
+                            () ->
+                                    new CommonException(
+                                            LectureEnrollmentErrorCode
+                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
+        }
     }
 }
