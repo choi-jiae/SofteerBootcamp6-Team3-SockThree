@@ -50,7 +50,7 @@ const createSubmission = (
   formData.append("file", file);
 
   return assignmentsApi.post<AssignmentSubmissionResponse, FormData>(
-    `/assignments/submissions`,
+    `/submissions`,
     formData,
     { assignmentId, content }
   );
@@ -59,7 +59,7 @@ const createSubmission = (
 // 특정 과제 제출 조회
 const getMySubmissionByAssignment = (assignmentId: number) => {
   return assignmentsApi.get<AssignmentSubmissionResponse>(
-    `/assignments/${assignmentId}/submissions/my`
+    `/${assignmentId}/submissions/my`
   );
 };
 
@@ -105,14 +105,11 @@ export const useCurrentStudentSubmissions = (pagable: Pageable) => {
   });
 };
 
-export const useCreateSubmission = (
-  assignmentId: number,
-  content: string,
-  file: File
-) => {
+export const useCreateSubmission = (assignmentId: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => createSubmission(assignmentId, content, file),
+    mutationFn: ({ content, file }: { content: string; file: File }) =>
+      createSubmission(assignmentId, content, file),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["currentStudentSubmissions"],
