@@ -19,12 +19,15 @@ const updateSubmission = (
   file: File
 ) => {
   const formData = new FormData();
+  formData.append(
+    "createRequest",
+    new Blob([JSON.stringify({ content })], { type: "application/json" })
+  );
   formData.append("file", file);
 
   return assignmentsApi.put<AssignmentSubmissionResponse, FormData>(
     `/submissions/${submissionId}`,
-    formData,
-    { content }
+    formData
   );
 };
 
@@ -47,12 +50,15 @@ const createSubmission = (
   file: File
 ) => {
   const formData = new FormData();
+  formData.append(
+    "createRequest",
+    new Blob([JSON.stringify({ assignmentId, content })], { type: "application/json" })
+  );
   formData.append("file", file);
 
   return assignmentsApi.post<AssignmentSubmissionResponse, FormData>(
     `/submissions`,
     formData,
-    { assignmentId, content }
   );
 };
 
