@@ -17,9 +17,7 @@ const CourseDetailWrapper = ({
     return (
       <>
         <div className="flex w-full flex-row items-start justify-between gap-[1rem] pt-[1.5rem]">
-          <section className="mb-[1rem] flex w-full flex-col items-start justify-start gap-[1rem]">
-            <CourseDetailHeader />
-          </section>
+          <CourseDetailHeader />
           {sidebarContent && <div>{sidebarContent}</div>}
         </div>
         <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
@@ -33,7 +31,7 @@ const CourseDetailWrapper = ({
   return (
     <>
       <div className="flex w-full flex-row gap-[1rem] py-6">
-        <section className="flex flex-1 flex-col gap-[1rem]">
+        <section className="flex flex-1 flex-col">
           <CourseDetailHeader />
           <CourseDetailRoutingTabBar isEnrolled={isEnrolled} />
           <div className="flex-1">

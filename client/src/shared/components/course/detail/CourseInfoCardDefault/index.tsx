@@ -34,7 +34,7 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
   };
 
   return (
-    <article className="flex min-h-[486px] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
+    <article className="flex min-h-[500px] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
       {lectureInfo && (
         <>
           <CohortBadge cohort={lectureInfo?.cohort} />
