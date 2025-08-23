@@ -2,6 +2,7 @@ package com.seniclass.server.domain.lecture.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.List;
 
 @Schema(description = "강의 간단 카드 응답")
@@ -17,7 +18,9 @@ public record LectureSimpleCardResponse(
                 List<DayOfWeek> uploadDateList,
         @Schema(description = "평균 평점", example = "4.5") Double averageRating,
         @Schema(description = "리뷰 수", example = "120") Integer reviewCount,
-        @Schema(description = "수강료", example = "550000") Integer fee) {
+        @Schema(description = "수강료", example = "550000") Integer fee,
+        @Schema(description = "강좌 시작일", example = "2025-01-01") LocalDate startDate,
+        @Schema(description = "강좌 종료일", example = "2025-06-30") LocalDate endDate) {
     public static LectureSimpleCardResponse of(
             Long lectureId,
             String presignedImageURL,
@@ -26,7 +29,9 @@ public record LectureSimpleCardResponse(
             List<DayOfWeek> uploadDateList,
             Double averageRating,
             Integer reviewCount,
-            Integer fee) {
+            Integer fee,
+            LocalDate startDate,
+            LocalDate endDate) {
         return new LectureSimpleCardResponse(
                 lectureId,
                 presignedImageURL,
@@ -35,6 +40,8 @@ public record LectureSimpleCardResponse(
                 uploadDateList,
                 averageRating,
                 reviewCount,
-                fee);
+                fee,
+                startDate,
+                endDate);
     }
 }
