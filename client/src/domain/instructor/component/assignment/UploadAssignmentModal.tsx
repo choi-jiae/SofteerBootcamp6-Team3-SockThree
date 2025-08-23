@@ -35,6 +35,16 @@ const UploadAssignmentModal = ({
     file: "",
   });
 
+  const handleCancel = () => {
+    closeModal();
+    // 폼 초기화
+    setTitle("");
+    setContent("");
+    setFile(null);
+    setDueDate("");
+    setErrors({ title: "", content: "", dueDate: "", file: "" });
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0] || null;
     setFile(selectedFile);
@@ -324,7 +334,7 @@ const UploadAssignmentModal = ({
             <div className="flex justify-end gap-3">
               <button
                 type="button"
-                onClick={closeModal}
+                onClick={handleCancel}
                 className="typo-body-3 rounded-lg border border-gray-200 bg-white px-6 py-3 text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50"
               >
                 취소
