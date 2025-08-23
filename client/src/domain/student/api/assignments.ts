@@ -64,11 +64,11 @@ const getMySubmissionByAssignment = (assignmentId: number) => {
 };
 
 // 과제 제출 여부 확인
-// const checkSubmissionStatus = (assignmentId: number) => {
-//   return assignmentsApi.get<boolean>(
-//     `/assignments/${assignmentId}/submissions/check`
-//   );
-// }
+const checkSubmissionStatus = (assignmentId: number) => {
+  return assignmentsApi.get<{ [key: string]: boolean }>(
+    `/${assignmentId}/submissions/check`
+  );
+};
 
 export const useUpdateSubmission = (
   submissionId: number,
@@ -125,6 +125,14 @@ export const useMySubmissionByAssignment = (assignmentId: number) => {
   return useQuery({
     queryKey: ["mySubmissionByAssignment", assignmentId],
     queryFn: () => getMySubmissionByAssignment(assignmentId),
+    enabled: !!assignmentId,
+  });
+};
+
+export const useCheckSubmissionStatus = (assignmentId: number) => {
+  return useQuery({
+    queryKey: ["submission-check", assignmentId],
+    queryFn: () => checkSubmissionStatus(assignmentId),
     enabled: !!assignmentId,
   });
 };

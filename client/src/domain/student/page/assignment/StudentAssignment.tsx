@@ -1,7 +1,6 @@
 
 import StudentAssignmentItem from "@/domain/student/page/assignment/StudentAssignmentItem";
 import {
-
   useAssignmentsByLectureId,
 } from "@/shared/api/assignments";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
@@ -36,7 +35,7 @@ const StudentAssignment = () => {
       </div>
 
       {/* 과제 목록 */}
-      <div className="space-y-6">
+      <div className="space-y-4">
         {assignmentsByLectureId?.map((assignment) => (
           <StudentAssignmentItem
             key={assignment.id}
