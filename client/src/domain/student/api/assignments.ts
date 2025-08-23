@@ -195,7 +195,10 @@ export const useCreateSubmission = (assignmentId: number) => {
   });
 };
 
-export const useMySubmissionByAssignment = (assignmentId: number, isSubmitted: boolean) => {
+export const useMySubmissionByAssignment = (
+  assignmentId: number,
+  isSubmitted: boolean
+) => {
   return useQuery({
     queryKey: ["mySubmissionByAssignment", assignmentId],
     queryFn: () => getMySubmissionByAssignment(assignmentId),

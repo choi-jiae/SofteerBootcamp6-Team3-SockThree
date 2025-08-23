@@ -128,7 +128,7 @@ const UploadAssignmentModal = ({
     if (!file) return;
     try {
       createAssignment.mutateAsync({
-        request:{
+        request: {
           lectureId,
           title,
           content,

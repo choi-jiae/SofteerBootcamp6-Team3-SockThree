@@ -79,11 +79,11 @@ const SubmittedAssignment = () => {
           >
             {/* 과제 헤더 - 클릭 가능 */}
             <div
-              className="cursor-pointer p-6 flex flex-col gap-5"
+              className="flex cursor-pointer flex-col gap-5 p-6"
               onClick={() => toggleAssignment(assignment.id)}
             >
               <div className="flex items-start justify-between">
-                <div className="flex-1 flex flex-col gap-3">
+                <div className="flex flex-1 flex-col gap-3">
                   {/* 과제 제목과 마감일 */}
                   <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <h2 className="typo-title-5 text-gray-900">
@@ -102,7 +102,7 @@ const SubmittedAssignment = () => {
                   {/* 과제 파일 다운로드 */}
                   <div className="flex items-center gap-2">
                     <button
-                      className="typo-label-2 items-center cursor-pointer gap-2 rounded-lg bg-main-100 p-2 text-main-700 transition-colors hover:bg-main-200"
+                      className="typo-label-2 cursor-pointer items-center gap-2 rounded-lg bg-main-100 p-2 text-main-700 transition-colors hover:bg-main-200"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDownload(assignment.fileDownloadLink);
@@ -139,7 +139,7 @@ const SubmittedAssignment = () => {
 
             {/* 제출 목록 - 확장 시에만 표시 */}
             {expandedAssignment === assignment.id && (
-              <div className="border-gray-100 bg-gray-50 rounded-xl">
+              <div className="rounded-xl border-gray-100 bg-gray-50">
                 <div className="p-6">
                   <div className="mb-4 flex items-center gap-2">
                     <h3 className="typo-body-1 font-semibold text-gray-700">
@@ -153,7 +153,7 @@ const SubmittedAssignment = () => {
           </div>
         ))}
 
-        {(!isLoading && assignmentsByLectureId?.length === 0) && (
+        {!isLoading && assignmentsByLectureId?.length === 0 && (
           <div className="rounded-xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
             <h3 className="typo-body-1 mb-2 font-medium text-gray-900">
               아직 과제가 없습니다

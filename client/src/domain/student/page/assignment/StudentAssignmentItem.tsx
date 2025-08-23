@@ -147,7 +147,7 @@ const StudentAssignmentItem = ({
 
             {/* 내 과제 제출 현황 */}
             <div className="rounded-lg bg-white p-5">
-              <h4 className="typo-title-5 mb-3 flex items-center gap-2  text-gray-700">
+              <h4 className="typo-title-5 mb-3 flex items-center gap-2 text-gray-700">
                 내 제출 현황
               </h4>
               <MyAssignment

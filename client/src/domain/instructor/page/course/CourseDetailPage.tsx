@@ -34,7 +34,7 @@ const CourseDetailPage = () => {
         <Route path="curriculum" element={<VideoUploadPage />} />
         <Route path="reviews" element={<CourseDetailReviewPage />} />
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
-        <Route path="assignments" element={<CourseDetailAssignmentPage/>} />
+        <Route path="assignments" element={<CourseDetailAssignmentPage />} />
         <Route path="questions" element={<CourseDetailQuestionPage />} />
       </Route>
       <Route

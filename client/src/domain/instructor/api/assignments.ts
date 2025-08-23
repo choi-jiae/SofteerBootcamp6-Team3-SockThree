@@ -61,7 +61,7 @@ export const createAssignment = (
   formData.append("file", file);
   formData.append(
     "request",
-    new Blob([JSON.stringify( request )], {
+    new Blob([JSON.stringify(request)], {
       type: "application/json",
     })
   );

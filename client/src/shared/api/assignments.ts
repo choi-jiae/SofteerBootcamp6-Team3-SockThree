@@ -14,8 +14,10 @@ const getAssignment = (assignmentId: number) => {
 };
 
 const getAssignmentsByLectureId = (lectureId: number) => {
-  return assignmentsApi.get<AssignmentResponse[]>(`/lectures/${lectureId}/assignments`);
-}
+  return assignmentsApi.get<AssignmentResponse[]>(
+    `/lectures/${lectureId}/assignments`
+  );
+};
 
 export const useAssignment = (assignmentId: number) => {
   return useQuery({

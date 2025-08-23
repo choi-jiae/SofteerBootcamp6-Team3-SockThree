@@ -1,12 +1,11 @@
 import StudentAssignment from "@/domain/student/page/assignment/StudentAssignment";
 
-
 const CourseDetailAssignmentPage = () => {
   return (
     <div>
-      <StudentAssignment/>
+      <StudentAssignment />
     </div>
   );
-}
+};
 
 export default CourseDetailAssignmentPage;

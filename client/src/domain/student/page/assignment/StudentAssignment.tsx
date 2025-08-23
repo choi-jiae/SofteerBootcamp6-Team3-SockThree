@@ -1,8 +1,5 @@
-
 import StudentAssignmentItem from "@/domain/student/page/assignment/StudentAssignmentItem";
-import {
-  useAssignmentsByLectureId,
-} from "@/shared/api/assignments";
+import { useAssignmentsByLectureId } from "@/shared/api/assignments";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useState } from "react";
 
