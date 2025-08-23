@@ -17,15 +17,14 @@ const NextLectureWidget = ({ size = "small" }: NextLectureWidgetProps) => {
   const { data: lectureInfo } = useNextVideoWidget(lectureId);
   const {
     nextVideoId,
+    chapterId,
     nextVideoTitle: title,
     nextVideoDescription: description,
     thumbnailUrl,
   } = lectureInfo || {};
 
-  console.log(lectureInfo);
-
   const onClickVideo = () => {
-    navigate(`/course/${lectureId}/video/${nextVideoId}`);
+    navigate(`/course/${lectureId}/chapter/${chapterId}/video/${nextVideoId}`);
   };
 
   if (size === "small") {
