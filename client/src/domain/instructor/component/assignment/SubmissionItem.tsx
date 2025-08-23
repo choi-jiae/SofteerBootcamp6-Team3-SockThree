@@ -1,5 +1,6 @@
 import FeedBackField from "@/domain/instructor/component/assignment/FeedBackField";
 import type { SubmittedAssignment } from "@/domain/instructor/component/assignment/SubmittedAssignment";
+import { formatDate } from "@/shared/utils/dateUtils";
 import { useEffect, useRef } from "react";
 
 interface SubmissionItemProps {
@@ -16,15 +17,6 @@ const SubmissionItem = ({
   onDownload,
 }: SubmissionItemProps) => {
   const itemRef = useRef<HTMLDivElement>(null);
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString("ko-KR", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   useEffect(() => {
     if (isExpanded && itemRef.current) {
@@ -39,38 +31,42 @@ const SubmissionItem = ({
   }, [isExpanded]);
 
   return (
-    <div ref={itemRef} className="rounded-md border border-gray-200 transition-all hover:border-gray-300">
+    <div
+      ref={itemRef}
+      className="rounded-lg border border-gray-200 bg-white transition-all hover:border-gray-300 hover:shadow-sm"
+    >
       {/* 기본 정보 */}
       <div
-        className="flex cursor-pointer items-center justify-between p-4"
+        className="flex cursor-pointer items-center justify-between p-5"
         onClick={onToggle}
       >
         <div className="flex items-center gap-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-main-100">
-            <span className="typo-label-1 text-main-700">
-              {assignment.studentName.charAt(0)}
-            </span>
-          </div>
           <div>
-            <h3 className="typo-body-1 font-medium text-gray-900">
+            <h3 className="typo-body-1 mb-1 font-medium text-gray-900">
               {assignment.studentName}
             </h3>
             <p className="typo-label-2 text-gray-500">
-              {assignment.submittedAt}
+              제출일: {formatDate(assignment.submittedAt, ".", true)}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
+          {/* 제출 상태 배지 */}
+          <span className="typo-caption rounded-full bg-green-100 px-3 py-1 text-green-700">
+            제출완료
+          </span>
+
           <button
             onClick={(e) => {
               e.stopPropagation();
               onDownload(assignment.fileUrl, assignment.studentName);
             }}
-            className="typo-label-2 rounded-md bg-gray-100 px-3 py-1 text-gray-700 transition-colors hover:bg-gray-200"
+            className="typo-label-2 rounded-md bg-main-100 px-3 py-2 text-main-700 transition-colors hover:bg-main-200"
           >
-            파일 다운로드
+            📎 파일 다운로드
           </button>
+
           <svg
             className={`h-5 w-5 text-gray-400 transition-transform ${
               isExpanded ? "rotate-180" : ""
@@ -91,29 +87,25 @@ const SubmissionItem = ({
 
       {/* 상세 정보 */}
       {isExpanded && (
-        <div className="border-t border-gray-200 p-4">
-          <div className="space-y-3">
-            <div>
-              <h4 className="typo-body-2 mb-1 font-medium text-gray-700">
+        <div className="border-t border-gray-100 bg-gray-50">
+          <div className="space-y-4 p-5">
+            {/* 제출 내용 */}
+            <div className="rounded-lg bg-white p-5">
+              <h4 className="typo-body-3 mb-2 flex items-center gap-2 font-medium text-gray-700">
                 제출 내용
               </h4>
-              <p className="typo-body-3 leading-relaxed text-gray-600">
+              <p className="typo-label-2 leading-relaxed whitespace-pre-wrap text-gray-600">
                 {assignment.content}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="typo-label-2 font-medium text-gray-700">
-                  제출 시간:
-                </span>
-                <span className="typo-label-2 ml-2 text-gray-600">
-                  {formatDate(assignment.submittedAt)}
-                </span>
-              </div>
+            {/* 피드백 섹션 */}
+            <div className="rounded-lg bg-white p-5">
+              <h4 className="typo-body-3 mb-3 flex items-center gap-2 font-medium text-gray-700">
+                피드백 작성
+              </h4>
+              <FeedBackField assignmentId={assignment.id} />
             </div>
-
-            <FeedBackField assignmentId={assignment.id} />
           </div>
         </div>
       )}

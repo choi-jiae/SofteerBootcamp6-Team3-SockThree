@@ -44,7 +44,7 @@ const FeedBackField = ({
       <button
         type="submit"
         disabled={feedback === ""}
-        className="rounded-[.625rem] bg-main-500 px-4 py-2 text-white hover:bg-main-600 disabled:opacity-50"
+        className="rounded-[.625rem] bg-main-500 px-5 py-3 text-white hover:bg-main-600 disabled:opacity-50"
         onClick={handleSubmit}
       >
         제출

@@ -7,6 +7,8 @@ import {
 } from "@/shared/api/assignments";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useEffect, useRef, useState } from "react";
+import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
+import TriangleDown from "@/assets/icons/default/triangle-down.svg?react";
 
 export interface SubmittedAssignment {
   id: number;
@@ -23,7 +25,7 @@ export interface SubmittedAssignment {
 
 const SubmittedAssignment = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
-  const { data: assignmentsByLectureId } = useAssignmentsByLectureId(
+  const { data: assignmentsByLectureId, isLoading } = useAssignmentsByLectureId(
     lectureId!
   );
   const [expandedAssignment, setExpandedAssignment] = useState<number | null>(
@@ -57,75 +59,92 @@ const SubmittedAssignment = () => {
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex items-center justify-between">
-        <h1 className="typo-heading-1 text-gray-900">제출된 과제</h1>
+      <div className="mb-8 flex items-center justify-start">
+        {assignmentsByLectureId && assignmentsByLectureId.length > 0 && (
+          <div className="rounded-lg bg-main-50 px-4 py-2">
+            <span className="typo-label-1 text-main-700">
+              총 {assignmentsByLectureId.length}개의 과제
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 과제 목록 */}
-      <div ref={itemRef} className="space-y-6">
+      <div ref={itemRef} className="space-y-4">
         {assignmentsByLectureId?.map((assignment: AssignmentResponse) => (
           <div
             key={assignment.id}
-            className="rounded-lg bg-white shadow-sm transition-all hover:shadow-md"
+            className="rounded-xl border border-gray-100 bg-white shadow-sm transition-all hover:border-gray-200 hover:shadow-md"
           >
             {/* 과제 헤더 - 클릭 가능 */}
             <div
-              className="cursor-pointer p-6"
+              className="cursor-pointer p-6 flex flex-col gap-5"
               onClick={() => toggleAssignment(assignment.id)}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="mb-2 flex flex-row items-center gap-3">
-                    <h2 className="typo-title-3 text-gray-900">
+              <div className="flex items-start justify-between">
+                <div className="flex-1 flex flex-col gap-3">
+                  {/* 과제 제목과 마감일 */}
+                  <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <h2 className="typo-title-5 text-gray-900">
                       {assignment.title}
                     </h2>
-                    <p className="typo-label-1 text-gray-600">
-                      마감일:{" "}
-                      {new Date(assignment.dueDate).toLocaleDateString()}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-3 py-1">
+                        <span className="typo-caption text-gray-900">
+                          마감일:{" "}
+                          {new Date(assignment.dueDate).toLocaleDateString()}
+                        </span>
+                      </span>
+                    </div>
                   </div>
-                  <p className="typo-body-2 mb-3 text-gray-600">
+
+                  {/* 과제 파일 다운로드 */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      className="typo-label-2 items-center cursor-pointer gap-2 rounded-lg bg-main-100 p-2 text-main-700 transition-colors hover:bg-main-200"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownload(assignment.fileDownloadLink);
+                      }}
+                    >
+                      과제 파일 보기
+                    </button>
+                  </div>
+
+                  {/* 과제 설명 */}
+                  <p className="typo-label-2 leading-relaxed text-gray-600">
                     {assignment.content}
                   </p>
-                  <button
-                    className="typo-body-2 text-main-600 hover:text-main-700"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownload(assignment.fileDownloadLink);
-                    }}
-                  >
-                    파일 보기
-                  </button>
                 </div>
 
                 {/* 확장/축소 아이콘 */}
-                <div className="ml-4">
-                  <svg
-                    className={`h-6 w-6 text-gray-400 transition-transform ${
-                      expandedAssignment === assignment.id ? "rotate-180" : ""
+                <div className="ml-6 flex items-center">
+                  <div
+                    className={`rounded-full p-2 transition-colors ${
+                      expandedAssignment === assignment.id
+                        ? "bg-main-100"
+                        : "bg-gray-100"
                     }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
+                    {expandedAssignment === assignment.id ? (
+                      <TriangleUpIcon className="h-5 w-5 text-main-600" />
+                    ) : (
+                      <TriangleDown className="h-5 w-5 text-gray-400" />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* 제출 목록 - 확장 시에만 표시 */}
             {expandedAssignment === assignment.id && (
-              <div className="border-t border-gray-200">
-                <div className="p-6 pt-4">
-                  <h3 className="typo-body-1 mb-4 font-medium text-gray-700">
-                    제출된 과제 목록
-                  </h3>
+              <div className="border-gray-100 bg-gray-50 rounded-xl">
+                <div className="p-6">
+                  <div className="mb-4 flex items-center gap-2">
+                    <h3 className="typo-body-1 font-semibold text-gray-700">
+                      제출된 과제 목록
+                    </h3>
+                  </div>
                   <SubmissionList assignmentId={assignment.id} />
                 </div>
               </div>
@@ -133,10 +152,13 @@ const SubmittedAssignment = () => {
           </div>
         ))}
 
-        {(!assignmentsByLectureId || assignmentsByLectureId.length === 0) && (
-          <div className="rounded-lg bg-gray-50 p-8 text-center">
-            <p className="typo-body-2 text-gray-500">
-              아직 과제가 생성되지 않았습니다.
+        {(!isLoading && assignmentsByLectureId?.length === 0) && (
+          <div className="rounded-xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
+            <h3 className="typo-body-1 mb-2 font-medium text-gray-900">
+              아직 과제가 없습니다
+            </h3>
+            <p className="typo-body-3 mb-6 text-gray-500">
+              강의에 과제를 추가하면 학생들의 제출 현황을 확인할 수 있습니다.
             </p>
           </div>
         )}
@@ -167,13 +189,13 @@ const SubmissionList = ({ assignmentId }: SubmissionListProps) => {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    setSelectedAssignment(null); // 페이지 변경 시 선택된 항목 초기화
+    setSelectedAssignment(null);
   };
 
   if (!submissionsByAssignment?.content?.length) {
     return (
       <div className="rounded-lg bg-gray-50 p-4 text-center">
-        <p className="typo-body-3 text-gray-500">
+        <p className="typo-body-5 text-gray-500">
           아직 제출된 과제가 없습니다.
         </p>
       </div>

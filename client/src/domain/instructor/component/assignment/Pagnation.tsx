@@ -12,15 +12,14 @@ const Pagenation = ({
   totalPages,
 }: PagenationProps) => {
   return (
-    <div className="flex items-center justify-center pt-4">
-
+    <div className="flex items-center justify-center pt-6">
       {/* 페이지 버튼들 */}
       <div className="flex items-center gap-2">
         {/* 이전 페이지 버튼 */}
         <button
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage === 0}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="typo-label-2 flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2 text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           이전
         </button>
@@ -33,7 +32,7 @@ const Pagenation = ({
             index === 0 ||
             index === totalPages - 1;
 
-          if (!showPage && Math.abs(index - currentPage) === 3) {
+          if (!showPage && index - currentPage === 3) {
             return (
               <span
                 key={`ellipsis-${index}`}
@@ -50,10 +49,10 @@ const Pagenation = ({
             <button
               key={index}
               onClick={() => handlePageChange(index)}
-              className={`typo-label-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              className={`typo-label-2 flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
                 currentPage === index
-                  ? "bg-main-600 text-white"
-                  : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                  ? "bg-main-600 text-white shadow-sm"
+                  : "border border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50"
               }`}
             >
               {index + 1}
@@ -65,7 +64,7 @@ const Pagenation = ({
         <button
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage >= totalPages - 1}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+          className="typo-label-2 flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2 text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           다음
         </button>
