@@ -10,6 +10,7 @@ import VideoPlayPage from "@/domain/student/page/course/VideoPlayPage";
 import { useCheckEnrollment } from "@/domain/student/api/enrollments";
 import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailReviewPage.tsx";
 import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
+import CourseDetailOverviewPage from "@/domain/student/page/course/CourseDetailOverviewPage.tsx";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -46,7 +47,7 @@ const CourseDetailPage = () => {
               )
             }
           />
-          <Route path="overview" element={<div>개요</div>} />
+          <Route path="overview" element={<CourseDetailOverviewPage />} />
           <Route path="curriculum" element={<CourseDetailVideoListPage />} />
           <Route path="reviews" element={<CourseDetailReviewPage />} />
           <Route path="dashboard" element={<CourseDetailDashboardPage />} />
