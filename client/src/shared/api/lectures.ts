@@ -152,7 +152,7 @@ export const useReviewWidget = (lectureId: number) => {
 // QNA 위젯 조회
 export const useQnaWidget = (lectureId: number) => {
   return useQuery({
-    queryKey: ["lecture", lectureId, "widget", "qna"],
+    queryKey: [lectureId, "qna", "my", "widget"],
     queryFn: () => getQnaWidget(lectureId),
     enabled: !!lectureId,
   });
