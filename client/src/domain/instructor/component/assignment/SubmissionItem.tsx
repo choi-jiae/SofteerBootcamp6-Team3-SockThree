@@ -1,5 +1,6 @@
 import FeedBackField from "@/domain/instructor/component/assignment/FeedBackField";
 import type { SubmittedAssignment } from "@/domain/instructor/component/assignment/SubmittedAssignment";
+import { useEffect, useRef } from "react";
 
 interface SubmissionItemProps {
   assignment: SubmittedAssignment;
@@ -14,6 +15,7 @@ const SubmissionItem = ({
   onToggle,
   onDownload,
 }: SubmissionItemProps) => {
+  const itemRef = useRef<HTMLDivElement>(null);
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString("ko-KR", {
       year: "numeric",
@@ -24,8 +26,20 @@ const SubmissionItem = ({
     });
   };
 
+  useEffect(() => {
+    if (isExpanded && itemRef.current) {
+      setTimeout(() => {
+        itemRef.current?.scrollIntoView({
+          behavior: "smooth", // 부드러운 스크롤
+          block: "nearest", // 전체 항목이 보이도록
+          inline: "nearest",
+        });
+      }, 100);
+    }
+  }, [isExpanded]);
+
   return (
-    <div className="rounded-md border border-gray-200 transition-all hover:border-gray-300">
+    <div ref={itemRef} className="rounded-md border border-gray-200 transition-all hover:border-gray-300">
       {/* 기본 정보 */}
       <div
         className="flex cursor-pointer items-center justify-between p-4"
@@ -99,7 +113,7 @@ const SubmissionItem = ({
               </div>
             </div>
 
-            <FeedBackField />
+            <FeedBackField assignmentId={assignment.id} />
           </div>
         </div>
       )}
