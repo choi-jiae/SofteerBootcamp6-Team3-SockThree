@@ -38,7 +38,7 @@ export const withReIssue = async <T>(fn: () => Promise<T>) => {
     return await fn();
   } catch (err) {
     const e = err as ApiError;
-    if (e.status === 401 && e.errorClassName === "ACCESS_TOKEN_EXPIRED") {
+    if (e.status === 401) {
       try {
         await refreshAccessToken();
         return fn();
