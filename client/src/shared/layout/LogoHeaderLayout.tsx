@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
 import Header from "@/shared/components/Header.tsx";
+import Footer from "@/shared/components/Footer.tsx";
 
 const LogoHeaderLayout = () => {
   return (
@@ -9,6 +10,7 @@ const LogoHeaderLayout = () => {
         <main className="mx-auto flex w-[1280px] flex-col items-center justify-center">
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );
