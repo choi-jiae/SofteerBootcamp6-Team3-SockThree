@@ -118,7 +118,7 @@ const CourseDetailGridItem = ({
                 <span className="typo-title-3 text-right">
                   {price.toLocaleString()}
                 </span>
-                <span className="typo-body-5">/ 시간</span>
+                <span className="typo-title-3">원</span>
               </>
             )}
           </div>
