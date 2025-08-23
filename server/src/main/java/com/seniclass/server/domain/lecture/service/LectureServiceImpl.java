@@ -486,6 +486,35 @@ public class LectureServiceImpl implements LectureService {
         }
     }
 
+    public List<LectureSimpleCardResponse> getTeacherLectures(Long userId) {
+        List<Lecture> lectures = lectureRepository.findAllByTeacherId(userId);
+        return lectures.stream()
+                .map(this::mapToLectureSimpleCardResponse)
+                .collect(Collectors.toList());
+    }
+
+    private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
+        String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lecture.getId());
+        Integer reviewCount = reviewRepository.countByLectureId(lecture.getId());
+
+        return new LectureSimpleCardResponse(
+                lecture.getId(),
+                presignedImageUrl,
+                lecture.getTeacher().getName(),
+                lecture.getName(),
+                uploadDays,
+                averageRating,
+                reviewCount,
+                lecture.getFee(),
+                lecture.getStartDate(),
+                lecture.getEndDate());
+    }
+
     private RecommendedLectureResponse mapToRecommendedLectureResponse(Lecture lecture) {
         List<DayOfWeek> uploadDays =
                 uploadTimeService.getAllUploadTimesEntity(lecture).stream()

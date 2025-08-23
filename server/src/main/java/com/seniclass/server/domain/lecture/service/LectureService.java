@@ -30,4 +30,6 @@ public interface LectureService {
     public Page<LectureBannerResponse> getNearlyFullLectures(Pageable pageable);
 
     List<RecommendedLectureResponse> getRecommendedLectures(Long userId);
+
+    public List<LectureSimpleCardResponse> getTeacherLectures(Long userId);
 }

@@ -178,4 +178,12 @@ public class LectureController {
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
         return lectureService.getRecommendedLectures(userId);
     }
+
+    @Operation(summary = "내 강좌 리스트 조회 (강사)", description = "강사가 본인의 모든 강좌 리스트를 조회합니다.")
+    @GetMapping("/teacher")
+    @RequireAuth(roles = {UserRole.TEACHER})
+    public List<LectureSimpleCardResponse> getTeacherLectures(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
+        return lectureService.getTeacherLectures(userId);
+    }
 }
