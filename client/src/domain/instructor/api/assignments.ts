@@ -7,7 +7,7 @@ const assignmentsApi = createApi("/assignments");
 
 /* Assignment 관련 타입 정의 */
 type Pageable = Components["schemas"]["Pageable"];
-type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
+type FeedbackUpdateRequest = { feedback: string }; // 스웨거 오류로 직접 정의
 export type AssignmentCreateRequest =
   Components["schemas"]["AssignmentCreateRequest"];
 // type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
@@ -21,7 +21,7 @@ const updateFeedback = (
   submissionId: number,
   request: FeedbackUpdateRequest
 ) => {
-  return assignmentsApi.put<
+  return assignmentsApi.post<
     AssignmentSubmissionResponse,
     FeedbackUpdateRequest
   >(`/submissions/${submissionId}/feedback`, request, {
@@ -43,14 +43,6 @@ const getSubmissionsByAssignment = (
 };
 
 /* Assignment */
-// 과제 수정 - 백엔드 수정 요청
-// const updateAssignment = (
-//   assignmentId: number,
-// ) => {
-//   return assignmentsApi.put<AssignmentResponse, void>(
-//     `/${assignmentId}`,
-//   );
-// }
 
 // 과제 삭제
 export const deleteAssignment = (assignmentId: number) => {
@@ -67,15 +59,20 @@ export const createAssignment = (
     throw new Error("File is required for assignment creation");
   }
   formData.append("file", file);
-  formData.append("request", JSON.stringify(request));
+  formData.append(
+    "request",
+    new Blob([JSON.stringify( request )], {
+      type: "application/json",
+    })
+  );
   return assignmentsApi.post<void, FormData>("", formData);
 };
 
 export const useUpdateFeedback = (submissionId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (request: FeedbackUpdateRequest) => {
-      return updateFeedback(submissionId, request);
+    mutationFn: (feedback: FeedbackUpdateRequest) => {
+      return updateFeedback(submissionId, feedback);
     },
     onSuccess: () => {
       qc.invalidateQueries({
@@ -90,7 +87,7 @@ export const useSubmissionsByAssignment = (
   pageable: Pageable
 ) => {
   return useQuery({
-    queryKey: ["submissionsByAssignment", assignmentId, pageable],
+    queryKey: ["submissionsByAssignment", assignmentId],
     queryFn: () => getSubmissionsByAssignment(pageable, assignmentId),
     enabled: !!assignmentId,
   });
