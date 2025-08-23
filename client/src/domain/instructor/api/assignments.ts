@@ -24,7 +24,11 @@ const updateFeedback = (
   return assignmentsApi.put<
     AssignmentSubmissionResponse,
     FeedbackUpdateRequest
-  >(`submissions/${submissionId}/feedback`, request);
+  >(`/submissions/${submissionId}/feedback`, request, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 };
 
 // 특정 과제의 모든 제출 조회
@@ -67,13 +71,12 @@ export const createAssignment = (
   return assignmentsApi.post<void, FormData>("", formData);
 };
 
-export const useUpdateFeedback = (
-  submissionId: number,
-  request: FeedbackUpdateRequest
-) => {
+export const useUpdateFeedback = (submissionId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => updateFeedback(submissionId, request),
+    mutationFn: (request: FeedbackUpdateRequest) => {
+      return updateFeedback(submissionId, request);
+    },
     onSuccess: () => {
       qc.invalidateQueries({
         queryKey: ["submissionsByAssignment", submissionId],
