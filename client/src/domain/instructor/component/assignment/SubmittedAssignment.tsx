@@ -21,6 +21,7 @@ export interface SubmittedAssignment {
   fileUrl: string;
   content: string;
   submittedAt: string;
+  feedback?: string;
 }
 
 const SubmittedAssignment = () => {
@@ -48,8 +49,8 @@ const SubmittedAssignment = () => {
     if (expandedAssignment && itemRef.current) {
       setTimeout(() => {
         itemRef.current?.scrollIntoView({
-          behavior: "smooth", // 부드러운 스크롤
-          block: "nearest", // 전체 항목이 보이도록
+          behavior: "smooth",
+          block: "nearest",
           inline: "nearest",
         });
       }, 100);
