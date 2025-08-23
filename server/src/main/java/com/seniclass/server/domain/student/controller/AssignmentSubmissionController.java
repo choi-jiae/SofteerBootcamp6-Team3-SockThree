@@ -1,7 +1,9 @@
 package com.seniclass.server.domain.student.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
+import com.seniclass.server.domain.lecture.dto.request.AssignmentSubmissionCreateRequest;
 import com.seniclass.server.domain.student.dto.request.AssignmentSubmissionFileRequest;
 import com.seniclass.server.domain.student.dto.request.FeedbackUpdateRequest;
 import com.seniclass.server.domain.student.dto.response.AssignmentSubmissionResponse;
@@ -13,8 +15,10 @@ import io.swagger.v3.oas.annotations.media.Encoding;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
 import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,11 +47,9 @@ public class AssignmentSubmissionController {
                                             mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
                                             encoding = {
                                                 @Encoding(
-                                                        name = "assignmentId",
-                                                        contentType = MediaType.TEXT_PLAIN_VALUE),
-                                                @Encoding(
-                                                        name = "content",
-                                                        contentType = MediaType.TEXT_PLAIN_VALUE),
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
                                                 @Encoding(
                                                         name = "file",
                                                         contentType =
@@ -58,8 +60,8 @@ public class AssignmentSubmissionController {
     @RequireAuth(roles = {UserRole.STUDENT})
     @ResponseStatus(HttpStatus.CREATED)
     public AssignmentSubmissionResponse createSubmission(
-            @Parameter(description = "과제 ID") @RequestParam Long assignmentId,
-            @Parameter(description = "과제 설명") @RequestParam(required = false) String content,
+            @Parameter(description = "과제 내용") @RequestPart
+                    AssignmentSubmissionCreateRequest createRequest,
             @Parameter(
                             description = "과제 제출 파일 (PDF, DOC, DOCX, TXT, ZIP, HWP 등)",
                             schema =
@@ -70,7 +72,8 @@ public class AssignmentSubmissionController {
                     @RequestParam("file")
                     MultipartFile file) {
         AssignmentSubmissionFileRequest request =
-                new AssignmentSubmissionFileRequest(assignmentId, content, file);
+                new AssignmentSubmissionFileRequest(
+                        createRequest.assignmentId(), createRequest.content(), file);
         return assignmentSubmissionService.createSubmission(request);
     }
 
@@ -168,12 +171,19 @@ public class AssignmentSubmissionController {
     @Operation(
             summary = "과제 제출 피드백 업데이트 (강사)",
             description = "강사가 학생의 과제 제출에 대한 피드백을 작성하거나 수정합니다. TEACHER 권한 필요.")
-    @PutMapping("/submissions/{submissionId}/feedback")
+    @PostMapping("/submissions/{submissionId}/feedback")
     @RequireAuth(roles = {UserRole.TEACHER})
     public AssignmentSubmissionResponse updateFeedback(
             @Parameter(description = "제출 ID") @PathVariable Long submissionId,
-            @Parameter(description = "피드백 업데이트 요청") @Valid @RequestBody
-                    FeedbackUpdateRequest request) {
-        return assignmentSubmissionService.updateFeedback(submissionId, request);
+            HttpServletRequest request // 임시로 생 바디 확인
+            ) throws IOException {
+
+        // 원문 바디 읽기 (ContentCachingRequestWrapper 에서 읽는게 가장 안전)
+        String raw = request.getReader().lines().collect(Collectors.joining("\n"));
+        // 로컬 ObjectMapper 로 직접 역직렬화
+        ObjectMapper om = new ObjectMapper();
+        FeedbackUpdateRequest req = om.readValue(raw, FeedbackUpdateRequest.class);
+
+        return assignmentSubmissionService.updateFeedback(submissionId, req);
     }
 }
