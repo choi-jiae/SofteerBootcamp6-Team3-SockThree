@@ -1,13 +1,18 @@
 import Hls from "hls.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useStreamVideo,
   useRefreshVideoSignedCookie,
 } from "@/shared/api/lectures";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
+import {
+  useDebouncedUpdateVideoProgress,
+  useVideoProgressByVideoId,
+} from "@/domain/student/api/videos";
 
 const VideoPlayer = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoDuration, setVideoDuration] = useState(0);
   const {
     courseId: lectureId,
     chapterId,
@@ -27,6 +32,41 @@ const VideoPlayer = () => {
     60000,
     streamVideo.isSuccess
   );
+
+  const { debouncedUpdate, immediateUpdate, cleanup } =
+    useDebouncedUpdateVideoProgress(2000, videoId ?? 0);
+
+  const { data: videoProgress } = useVideoProgressByVideoId(videoId ?? 0);
+
+  const initialTime = videoProgress?.playedTime || 0;
+
+  const handleTimeUpdate = () => {
+    if (videoDuration !== 0 && videoDuration <= initialTime) return;
+    console.log(
+      "handleTimeUpdate - initialTime:",
+      initialTime,
+      "videoDuration:",
+      videoDuration
+    );
+    debouncedUpdate({
+      videoId: videoId ?? 0,
+      playedTime: Math.floor(videoRef.current?.currentTime ?? 0),
+    });
+  };
+
+  const handleEnded = () => {
+    if (videoDuration !== 0 && videoDuration <= initialTime) return;
+    console.log(
+      "handleEnded - initialTime:",
+      initialTime,
+      "videoDuration:",
+      videoDuration
+    );
+    immediateUpdate({
+      videoId: videoId ?? 0,
+      playedTime: Math.floor(videoRef.current?.currentTime ?? 0),
+    });
+  };
 
   const validateHlsManifest = async (url: string): Promise<boolean> => {
     try {
@@ -61,7 +101,6 @@ const VideoPlayer = () => {
     }
 
     // HLS.js를 사용하여 스트리밍 설정
-
     if (streamUrl && videoRef.current && Hls.isSupported()) {
       const hls = new Hls({
         xhrSetup: (xhr) => {
@@ -71,12 +110,77 @@ const VideoPlayer = () => {
 
       hls.loadSource(streamUrl);
       hls.attachMedia(videoRef.current);
+
+      // 비디오 이벤트 리스너 추가
+      const video = videoRef.current;
+
+      video.addEventListener("pause", handleTimeUpdate);
+      video.addEventListener("ended", handleEnded);
+
+      // cleanup 함수에서 이벤트 리스너 제거하도록 반환
+      return () => {
+        video.removeEventListener("pause", handleTimeUpdate);
+        video.removeEventListener("ended", handleEnded);
+      };
     }
   };
 
   useEffect(() => {
-    initializeHls();
-  }, [streamVideo.data]);
+    const v = videoRef.current;
+    if (!v) return;
+
+    const handleLoadedMetadata = () => {
+      if (!isNaN(v.duration)) {
+        setVideoDuration(v.duration);
+      }
+    };
+
+    v.addEventListener("loadedmetadata", handleLoadedMetadata);
+    return () => {
+      v.removeEventListener("loadedmetadata", handleLoadedMetadata);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cleanupVideoEvents: (() => void) | undefined;
+
+    const setupVideo = async () => {
+      cleanupVideoEvents = await initializeHls();
+    };
+
+    setupVideo();
+
+    return () => {
+      if (cleanupVideoEvents) {
+        cleanupVideoEvents();
+      }
+    };
+  }, [streamVideo.data, videoDuration]);
+
+  // 페이지 이탈 시 비디오 재생 정보 전송
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (videoRef.current && !videoRef.current.paused) {
+        handleEnded();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden && videoRef.current && !videoRef.current.paused) {
+        handleEnded();
+      }
+    };
+
+    // 페이지 이탈 이벤트 리스너 추가
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      cleanup();
+    };
+  }, [cleanup, handleEnded, videoDuration]);
 
   if (streamVideo.isPending) {
     return (
@@ -106,8 +210,12 @@ const VideoPlayer = () => {
   }
 
   return (
-    <div>
-      <video ref={videoRef} controls className="h-auto w-[62.5rem]" />
+    <div className="w-full">
+      <video
+        ref={videoRef}
+        controls
+        className="aspect-video h-auto w-full bg-black"
+      />
     </div>
   );
 };
