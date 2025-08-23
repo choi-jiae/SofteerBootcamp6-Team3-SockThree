@@ -1,6 +1,5 @@
 import TriangleRightIcon from "@/assets/icons/default/triangle-right.svg?react";
 import ClockIcon from "@/assets/icons/default/clock.svg?react";
-import DeleteIcon from "@/assets/icons/default/delete.svg?react";
 
 import { formatDate } from "@/shared/utils/dateUtils";
 import ProgressBar from "@/shared/components/ProgressBar";
@@ -149,9 +148,6 @@ const VideoListItem = ({
               <span className="typo-label-1 cursor-default text-gray-700">
                 공개 일정 : {formattedReleaseDate}
               </span>
-              <button className="cursor-pointer">
-                <DeleteIcon className="w-[1.4375rem] text-gray-400 hover:text-gray-600" />
-              </button>
             </>
           )}
       </div>

@@ -4,7 +4,6 @@ import VideoListItem from "@/domain/instructor/component/video/VideoListItem";
 import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import EditIcon from "@/assets/icons/default/edit.svg?react";
-import DeleteIcon from "@/assets/icons/default/delete.svg?react";
 
 interface VideoData {
   id: number;
@@ -66,9 +65,6 @@ const VideoList = ({
           <div className="flex items-center gap-[3.625rem]">
             <button onClick={onEditClick}>
               <EditIcon className="w-[1.4375rem] cursor-pointer text-gray-600" />
-            </button>
-            <button>
-              <DeleteIcon className="w-[1.4375rem] cursor-pointer text-gray-600" />
             </button>
           </div>
         </div>
