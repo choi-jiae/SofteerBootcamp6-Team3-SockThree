@@ -1,7 +1,5 @@
 package com.seniclass.server.domain.lecture.service;
 
-import com.seniclass.server.domain.auth.enums.UserRole;
-import com.seniclass.server.domain.auth.service.AuthContext;
 import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.category.domain.SubCategory;
 import com.seniclass.server.domain.category.repository.SubCategoryRepository;
@@ -287,28 +285,12 @@ public class LectureServiceImpl implements LectureService {
     public LectureCurriculumResponse getLectureCurriculum(Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);
 
-        // 1) 권한 체크 (원래 로직 유지)
-        UserRole currentUserRole = AuthContext.getCurrentUserRole();
-        if (currentUserRole == UserRole.STUDENT) {
-            lectureEnrollmentRepository
-                    .findByStudentIdAndLectureId(AuthContext.getCurrentUserId(), lectureId)
-                    .orElseThrow(
-                            () ->
-                                    new CommonException(
-                                            LectureEnrollmentErrorCode
-                                                    .LECTURE_ENROLLMENT_NOT_FOUND));
-        } else if (currentUserRole == UserRole.TEACHER) {
-            if (!lecture.getTeacher().getId().equals(AuthContext.getCurrentUserId())) {
-                throw new CommonException(UserErrorCode.USER_NOT_AUTHORIZED);
-            }
-        }
-
-        // 2) 챕터/비디오 한 번에 로드
+        // 1) 챕터/비디오 한 번에 로드
         List<Chapter> chapters = chapterRepository.findAllByLectureIdOrderByCreatedDtAsc(lectureId);
 
         List<Video> videos = videoRepository.findAllWithChapterByLectureId(lectureId);
 
-        // 3) chapterId -> List<Video> 로 그룹핑
+        // 2) chapterId -> List<Video> 로 그룹핑
         Map<Long, List<Video>> videosByChapterId =
                 videos.stream()
                         .collect(
@@ -318,7 +300,7 @@ public class LectureServiceImpl implements LectureService {
                                         Collectors.toCollection(ArrayList::new) // 값(비디오)도 만난 순서 보존
                                         ));
 
-        // 4) 챕터별로 해당 비디오만 DTO 변환
+        // 3) 챕터별로 해당 비디오만 DTO 변환
         List<LectureCurriculumResponse.ChapterCurriculumResponse> chapterResponses =
                 chapters.stream()
                         .map(
