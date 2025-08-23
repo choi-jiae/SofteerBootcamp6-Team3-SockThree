@@ -17,8 +17,10 @@ const UploadTimeItem = ({
   scheduledAt: string;
 }) => (
   <li key={key} className="flex items-center gap-2 text-sm text-gray-700">
-    <span>{dayOfWeek}</span>
-    <span className="text-gray-500">{scheduledAt}</span>
+    <div className="flex items-center rounded-10 border border-gray-400 p-[0.5rem]">
+      <span className="typo-label-3 text-gray-800">{dayOfWeek}</span>
+    </div>
+    <span className="text-gray-800">{scheduledAt.substring(0, 5)}</span>
   </li>
 );
 

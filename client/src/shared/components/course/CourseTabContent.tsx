@@ -23,7 +23,7 @@ const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
   const navigate = useNavigate();
 
   const handleCardClick = (courseId: number) => {
-    navigate(`/instructor/course/${courseId}/dashboard`);
+    navigate(`/course/${courseId}`);
   };
 
   const renderCourseCards = (course: CourseDetailGridItemProps) => (
@@ -43,12 +43,16 @@ const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
   );
 
   return (
-    <div className="flex w-full flex-col gap-[2.4375rem]">
+    <div className="flex flex-col gap-[2.4375rem]">
       <span className="typo-title-4 pt-[1.25rem] text-gray-600">
         총 {cardItems.length}건
       </span>
 
-      <CourseCardGrid data={cardItems} renderCard={renderCourseCards} />
+      <CourseCardGrid
+        data={cardItems}
+        renderCard={renderCourseCards}
+        emptyMessage="강좌가 없습니다."
+      />
     </div>
   );
 };

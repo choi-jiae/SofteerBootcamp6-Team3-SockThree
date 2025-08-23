@@ -29,8 +29,8 @@ public record ReviewWithProgressResponse(
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "수강생의 해당 강좌 수강률 (%)",
-                        example = "75.5")
-                Double studentProgressRate,
+                        example = "76")
+                Integer studentProgressRate,
         @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "생성일시",
@@ -42,7 +42,7 @@ public record ReviewWithProgressResponse(
                         example = "2024-01-01T10:00:00")
                 LocalDateTime updatedDt) {
 
-    public static ReviewWithProgressResponse from(Review review, Double studentProgressRate) {
+    public static ReviewWithProgressResponse from(Review review, Integer studentProgressRate) {
         return new ReviewWithProgressResponse(
                 review.getId(),
                 review.getContent(),

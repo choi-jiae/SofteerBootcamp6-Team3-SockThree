@@ -346,4 +346,11 @@
     background-origin: border-box;
     background-clip: padding-box, border-box;
   }
+
+  .scrollbar-hide {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    scrollbar-width: none;
+  }
 }

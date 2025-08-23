@@ -17,8 +17,5 @@ public interface WidgetService {
     TeacherWidgetResponse getTeacherWidget(Long lectureId);
 
     /** 다음 동영상 위젯 데이터 조회 - 다음 동영상의 ID, 제목, 설명 */
-    NextVideoWidgetResponse getNextVideoWidget(Long userId, Long lectureId);
-
-    /** 모든 위젯 데이터 통합 조회 */
-    AllWidgetsResponse getAllWidgets(Long userId, Long lectureId);
+    NextVideoWidgetResponse getNextVideoWidget(Long lectureId);
 }

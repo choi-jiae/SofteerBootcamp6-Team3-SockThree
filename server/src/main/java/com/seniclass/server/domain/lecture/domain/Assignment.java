@@ -22,8 +22,7 @@ public class Assignment extends BaseTimeEntity {
     @Column(nullable = false)
     private String name;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String instruction;
 
     private String fileKey;

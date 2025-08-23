@@ -10,11 +10,8 @@ import com.seniclass.server.domain.lecture.dto.request.LectureCreateRequest;
 import com.seniclass.server.domain.lecture.dto.request.LectureUpdateRequest;
 import com.seniclass.server.domain.lecture.dto.response.*;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
-import com.seniclass.server.domain.lecture.repository.AssignmentRepository;
-import com.seniclass.server.domain.lecture.repository.ChapterRepository;
-import com.seniclass.server.domain.lecture.repository.LectureRepository;
-import com.seniclass.server.domain.lecture.repository.LectureStatsRepository;
-import com.seniclass.server.domain.lecture.repository.VideoRepository;
+import com.seniclass.server.domain.lecture.repository.*;
+import com.seniclass.server.domain.student.domain.LectureBookmark;
 import com.seniclass.server.domain.student.exception.errorcode.LectureEnrollmentErrorCode;
 import com.seniclass.server.domain.student.repository.AssignmentSubmissionRepository;
 import com.seniclass.server.domain.student.repository.LectureBookmarkRepository;
@@ -25,6 +22,7 @@ import com.seniclass.server.domain.teacher.repository.TeacherRepository;
 import com.seniclass.server.domain.user.exception.errorcode.UserErrorCode;
 import com.seniclass.server.global.exception.CommonException;
 import com.seniclass.server.global.service.FileStorageService;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -64,6 +62,7 @@ public class LectureServiceImpl implements LectureService {
     private final VideoRepository videoRepository;
     private final LectureBookmarkRepository lectureBookmarkRepository;
     private final ChapterRepository chapterRepository;
+    private final ReviewRepository reviewRepository;
 
     @Override
     public LectureResponse createLecture(
@@ -422,5 +421,107 @@ public class LectureServiceImpl implements LectureService {
         return lectureRepository
                 .findById(lectureId)
                 .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecommendedLectureResponse> getRecommendedLectures(Long userId) {
+        List<LectureBookmark> bookmarks =
+                lectureBookmarkRepository
+                        .findByStudentIdOrderByCreatedDtDesc(userId, Pageable.unpaged())
+                        .getContent();
+
+        if (bookmarks.isEmpty()) {
+            // 북마크가 없으면 인기 강좌를 추천
+            return lectureRepository.findPopularLectures(PageRequest.of(0, 15)).stream()
+                    .map(this::mapToRecommendedLectureResponse)
+                    .collect(Collectors.toList());
+        } else {
+            // 북마크가 있으면, 북마크 기반으로 추천
+            Map<Long, Long> mainCategoryFrequency =
+                    bookmarks.stream()
+                            .map(
+                                    bookmark ->
+                                            bookmark.getLecture()
+                                                    .getSubCategory()
+                                                    .getMainCategory()
+                                                    .getId())
+                            .collect(Collectors.groupingBy(id -> id, Collectors.counting()));
+
+            Long mostFrequentMainCategoryId =
+                    mainCategoryFrequency.entrySet().stream()
+                            .max(Map.Entry.comparingByValue())
+                            .map(Map.Entry::getKey)
+                            .orElse(null);
+
+            // 가장 많이 북마크한 메인 카테고리 내에서 추천
+            List<Lecture> candidateLectures =
+                    lectureRepository.findAllBySubCategoryMainCategoryId(
+                            mostFrequentMainCategoryId);
+
+            return candidateLectures.stream()
+                    .filter(
+                            lecture ->
+                                    bookmarks.stream()
+                                            .noneMatch(
+                                                    bookmark ->
+                                                            bookmark.getLecture()
+                                                                    .getId()
+                                                                    .equals(lecture.getId())))
+                    .map(
+                            lecture -> {
+                                double rating =
+                                        reviewRepository.findAverageRatingByLectureId(
+                                                lecture.getId());
+                                int bookmarkCount =
+                                        lectureBookmarkRepository.countByLectureId(lecture.getId());
+                                double score =
+                                        (rating * 2) + bookmarkCount; // 평균 별점 * 2 + 북마크 개수 = 추천 점수
+                                return new Object[] {lecture, score};
+                            })
+                    .sorted((o1, o2) -> Double.compare((double) o2[1], (double) o1[1]))
+                    .limit(15)
+                    .map(obj -> mapToRecommendedLectureResponse((Lecture) obj[0]))
+                    .collect(Collectors.toList());
+        }
+    }
+
+    public List<LectureSimpleCardResponse> getTeacherLectures(Long userId) {
+        List<Lecture> lectures = lectureRepository.findAllByTeacherId(userId);
+        return lectures.stream()
+                .map(this::mapToLectureSimpleCardResponse)
+                .collect(Collectors.toList());
+    }
+
+    private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
+        String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lecture.getId());
+        Integer reviewCount = reviewRepository.countByLectureId(lecture.getId());
+
+        return new LectureSimpleCardResponse(
+                lecture.getId(),
+                presignedImageUrl,
+                lecture.getTeacher().getName(),
+                lecture.getName(),
+                uploadDays,
+                averageRating,
+                reviewCount,
+                lecture.getFee(),
+                lecture.getStartDate(),
+                lecture.getEndDate());
+    }
+
+    private RecommendedLectureResponse mapToRecommendedLectureResponse(Lecture lecture) {
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Integer enrollmentCount = lectureEnrollmentRepository.countByLectureId(lecture.getId());
+
+        return RecommendedLectureResponse.of(lecture, uploadDays, enrollmentCount);
     }
 }

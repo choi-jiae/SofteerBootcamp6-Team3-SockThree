@@ -7,7 +7,6 @@ import * as I from "@/domain/instructor/page/index";
 /* Layout */
 import RootLayout, { rootLoader } from "@/shared/layout/RootLayout";
 import StudentLayout from "@/shared/layout/StudentLayout";
-import InstructorLayout from "@/shared/layout/InstructorLayout";
 import LogoHeaderLayout from "@/shared/layout/LogoHeaderLayout";
 
 /* Sub Routes */
@@ -21,6 +20,7 @@ import LoginPage from "@/shared/page/login/LoginPage";
 
 /* 권한에 따른 라우팅 */
 import { RouteByRole } from "@/routes/RouteByRole";
+import CreateCoursePage from "@/domain/instructor/page/course/newform/CreateCoursePage.tsx";
 
 export const router = createBrowserRouter([
   {
@@ -38,7 +38,7 @@ export const router = createBrowserRouter([
           <RouteByRole
             components={{
               student: StudentLayout,
-              instructor: InstructorLayout,
+              instructor: LogoHeaderLayout,
             }}
           />
         ),
@@ -89,9 +89,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/course/create",
-        element: (
-          <RouteByRole components={{ instructor: I.CreateCoursePage }} />
-        ),
+        element: <RouteByRole components={{ instructor: CreateCoursePage }} />,
       },
       {
         path: "*", // 모든 잘못된 경로

@@ -37,6 +37,11 @@ public record AssignmentSubmissionResponse(
                         example = "과제 설명입니다.")
                 String content,
         @Schema(
+                        requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+                        description = "피드백",
+                        example = "잘 작성된 과제입니다.")
+                String feedback,
+        @Schema(
                         requiredMode = Schema.RequiredMode.REQUIRED,
                         description = "제출일시",
                         example = "2023-12-01T10:00:00")
@@ -52,6 +57,7 @@ public record AssignmentSubmissionResponse(
                 submission.getAssignment().getLecture().getName(),
                 null, // fileUrl은 서비스 레이어에서 설정
                 submission.getContent(),
+                submission.getFeedback(),
                 submission.getCreatedDt());
     }
 
@@ -67,6 +73,7 @@ public record AssignmentSubmissionResponse(
                 submission.getAssignment().getLecture().getName(),
                 fileUrl,
                 submission.getContent(),
+                submission.getFeedback(),
                 submission.getCreatedDt());
     }
 }
