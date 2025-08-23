@@ -28,14 +28,13 @@ const SideMenu = ({ isProgress = true }: SideMenuProps) => {
     useCombinedVideoData(lectureId);
 
   return (
-    <aside className="absolute right-0 w-[450px] h-screen flex-col bg-bg shadow-main">
+    <aside className="absolute right-0 h-screen w-[450px] flex-col bg-bg shadow-main">
       {/* 헤더 */}
       <div className="flex items-start gap-3 p-5">
         <div className="flex flex-col gap-3">
           <span className="typo-title-3 truncate">{courseTitle}</span>
           <p className="typo-label-1 text-gray-500">
-            {formatDate(startDate, ".", true)}~
-            {formatDate(endDate, ".", true)}
+            {formatDate(startDate, ".", true)}~{formatDate(endDate, ".", true)}
           </p>
 
           {isProgress && (
