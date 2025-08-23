@@ -1,5 +1,5 @@
 import { useSubmissionsByAssignment } from "@/domain/instructor/api/assignments";
-import SubmissionItem from "@/domain/instructor/page/assignment/SubmissionItem";
+import SubmissionItem from "@/domain/instructor/component/assignment/SubmissionItem";
 import {
   useAssignmentsByLectureId,
   type AssignmentResponse,
