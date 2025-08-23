@@ -161,9 +161,7 @@ const SubmissionList = ({ assignmentId }: SubmissionListProps) => {
     null
   );
 
-  const handleDownload = (fileUrl: string, studentName: string) => {
-    // TODO: 실제 파일 다운로드 구현
-    console.log(`Downloading file for ${studentName}:`, fileUrl);
+  const handleDownload = (fileUrl: string) => {
     window.open(fileUrl, "_blank");
   };
 
