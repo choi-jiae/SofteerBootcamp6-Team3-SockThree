@@ -73,7 +73,7 @@ const VideoListItem = ({
 
   const handlePlayClick = () => {
     if (finalIsUploading || !streamable) {
-      return; // 업로드 중이거나 스트림 불가능한 경우 클릭 무시
+      return;
     }
     navigate(`chapter/${chapterId}/video/${videoId}`); // 비디오 재생 페이지로 이동
   };

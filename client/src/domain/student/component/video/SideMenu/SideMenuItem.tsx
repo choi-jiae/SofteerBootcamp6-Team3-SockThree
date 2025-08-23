@@ -33,7 +33,7 @@ const SideMenuItem = ({ videoLists, isMenuOpen }: SideMenuItemProps) => {
   };
 
   return (
-    <nav>
+    <nav className="overflow-y-auto">
       <ul>
         {videoLists.map((list) => {
           const id = list.contentsId ?? 0;
