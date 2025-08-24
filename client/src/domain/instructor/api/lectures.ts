@@ -83,7 +83,8 @@ const getMyLectureStatusWidget = (lectureId: number) =>
     `/${lectureId}/side-widget/my-lecture-status`
   );
 
-const getTeacherLectures = () => lecturesApi.get<LectureSimpleCardResponse>("/teacher");
+const getTeacherLectures = () =>
+  lecturesApi.get<LectureSimpleCardResponse>("/teacher");
 
 /* Widget Setting */
 // 위젯 설정 수정
