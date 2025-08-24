@@ -8,7 +8,7 @@ import {
   useQueries,
 } from "@tanstack/react-query";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
-import { getLecture, getLectureCurriculum } from "@/shared/api/lectures";
+import { getLectureCurriculum } from "@/shared/api/lectures";
 import { getCurrentStudentProgressByLecture } from "@/domain/student/api/videos";
 
 /* endpoint 정의 */
@@ -125,7 +125,6 @@ export const useInfiniteEnrollments = (size = 6) => {
     enrollmentsQuery.data?.pages.flatMap(
       (page) => page.content?.map((lecture) => lecture.LectureId) || []
     ) || [];
-
 
   // 각 강의의 curriculum 조회
   const lectureCurriculumQueries = useQueries({
