@@ -25,10 +25,7 @@ const StudentAssignment = () => {
 
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="flex items-center justify-between">
-        <h1 className="typo-heading-1 text-gray-900">제출된 과제</h1>
-      </div>
+
 
       {/* 과제 목록 */}
       <div className="space-y-4">
