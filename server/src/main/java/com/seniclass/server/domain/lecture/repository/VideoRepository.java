@@ -98,4 +98,6 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     List<Video> findAllWithChapterByLectureId(@Param("lectureId") Long lectureId);
 
     Integer countByChapterId(Long lectureId);
+
+    List<Video> findTop2ByChapterLectureIdOrderByCreatedDtDesc(Long lectureId);
 }
