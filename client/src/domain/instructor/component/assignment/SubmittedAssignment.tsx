@@ -84,33 +84,28 @@ const SubmittedAssignment = () => {
             >
               <div className="flex items-start justify-between">
                 <div className="flex flex-1 flex-col gap-3">
-                  {/* 과제 제목과 마감일 */}
+                  {/* 과제 제목과 다운로드 */}
                   <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <h2 className="typo-title-5 text-gray-900">
                       {assignment.title}
                     </h2>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-3 py-1">
-                        <span className="typo-caption text-gray-900">
-                          마감일:{" "}
-                          {new Date(assignment.dueDate).toLocaleDateString()}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* 과제 파일 다운로드 */}
-                  <div className="flex items-center gap-2">
                     <button
-                      className="typo-label-2 cursor-pointer items-center gap-2 rounded-lg bg-main-100 p-2 text-main-700 transition-colors hover:bg-main-200"
+                      className="typo-label-2 cursor-pointer rounded-xl bg-gray-100 px-3 py-2 text-gray-800 outline-1 outline-gray-300 transition-colors hover:bg-gray-200"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDownload(assignment.fileDownloadLink);
                       }}
                     >
-                      과제 파일 보기
+                      파일 다운로드
                     </button>
                   </div>
+
+
+
+                  <span className="typo-caption text-gray-900">
+                    마감일: {new Date(assignment.dueDate).toLocaleDateString()}
+                  </span>
 
                   {/* 과제 설명 */}
                   <p className="typo-label-2 leading-relaxed text-gray-600">
