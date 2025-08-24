@@ -14,6 +14,9 @@ public interface CareerRepository extends JpaRepository<Career, Long> {
     @Query("select c.name from Career c where c.teacher.id = :teacherId")
     List<String> findCareerNameByTeacherId(Long teacherId);
 
+    // * 강사 ID로 전체 커리어 조회 */
+    List<Career> findAllByTeacherId(Long teacherId);
+
     // * 강사 ID와 타입으로 커리어 개수 조회 */
     Integer countByTeacherIdAndType(Long id, Type type);
 }

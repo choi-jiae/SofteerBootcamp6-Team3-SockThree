@@ -120,6 +120,7 @@ class WidgetServiceImplTest {
         Student student = createStudent();
         Lecture lecture = createLecture(teacher);
         Review review = createReview(student, lecture);
+        List<Long> lectureIds = List.of(LECTURE_ID);
 
         try (MockedStatic<AuthContext> authContext = mockStatic(AuthContext.class)) {
             authContext.when(AuthContext::getCurrentUserId).thenReturn(STUDENT_ID);
@@ -128,11 +129,12 @@ class WidgetServiceImplTest {
             when(lectureRepository.findById(LECTURE_ID)).thenReturn(Optional.of(lecture));
             when(lectureEnrollmentRepository.findByStudentIdAndLectureId(STUDENT_ID, LECTURE_ID))
                     .thenReturn(Optional.of(mock(LectureEnrollment.class)));
-            when(reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(
-                            eq(LECTURE_ID), any(Pageable.class)))
+            when(lectureRepository.findByName(lecture.getName())).thenReturn(List.of(lecture));
+            when(reviewRepository.findByLectureIdInOrderByRatingDescCreatedDtDesc(
+                            eq(lectureIds), any(Pageable.class)))
                     .thenReturn(List.of(review));
-            when(reviewRepository.findAverageRatingByLectureId(LECTURE_ID)).thenReturn(4.5);
-            when(reviewRepository.countByLectureId(LECTURE_ID)).thenReturn(10);
+            when(reviewRepository.findAverageRatingByLectureIdIn(lectureIds)).thenReturn(4.5);
+            when(reviewRepository.countByLectureIdIn(lectureIds)).thenReturn(10);
             when(reviewRepository.calculateStudentReviewRatio(STUDENT_ID)).thenReturn(0.8);
 
             // When
@@ -341,6 +343,7 @@ class WidgetServiceImplTest {
         // Given
         Teacher teacher = createTeacher();
         Lecture lecture = createLecture(teacher);
+        List<Long> lectureIds = List.of(LECTURE_ID);
 
         try (MockedStatic<AuthContext> authContext = mockStatic(AuthContext.class)) {
             authContext.when(AuthContext::getCurrentUserId).thenReturn(STUDENT_ID);
@@ -349,11 +352,12 @@ class WidgetServiceImplTest {
             when(lectureRepository.findById(LECTURE_ID)).thenReturn(Optional.of(lecture));
             when(lectureEnrollmentRepository.findByStudentIdAndLectureId(STUDENT_ID, LECTURE_ID))
                     .thenReturn(Optional.of(mock(LectureEnrollment.class)));
-            when(reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(
-                            eq(LECTURE_ID), any(Pageable.class)))
+            when(lectureRepository.findByName(lecture.getName())).thenReturn(List.of(lecture));
+            when(reviewRepository.findByLectureIdInOrderByRatingDescCreatedDtDesc(
+                            eq(lectureIds), any(Pageable.class)))
                     .thenReturn(List.of());
-            when(reviewRepository.findAverageRatingByLectureId(LECTURE_ID)).thenReturn(null);
-            when(reviewRepository.countByLectureId(LECTURE_ID)).thenReturn(null);
+            when(reviewRepository.findAverageRatingByLectureIdIn(lectureIds)).thenReturn(null);
+            when(reviewRepository.countByLectureIdIn(lectureIds)).thenReturn(null);
 
             // When
             ReviewWidgetResponse response = widgetService.getReviewWidget(LECTURE_ID);

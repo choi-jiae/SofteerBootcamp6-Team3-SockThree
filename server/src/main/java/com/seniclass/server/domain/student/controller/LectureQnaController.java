@@ -79,6 +79,18 @@ public class LectureQnaController {
         return lectureQnaService.getQuestionsByLecture(lectureId, pageable);
     }
 
+    @Operation(
+            summary = "특정 강의에 대한 내 질문 목록 조회 (수강생)",
+            description = "특정 강의에 대한 현재 학생의 질문 목록을 조회합니다.")
+    @GetMapping("/lectures/{lectureId}/my")
+    @RequireAuth(roles = {UserRole.STUDENT})
+    public Page<LectureQnaResponse> getCurrentStudentQuestionsByLecture(
+            @Parameter(description = "강의 ID") @PathVariable Long lectureId,
+            @PageableDefault(size = 20, sort = "createdDt", direction = Sort.Direction.DESC)
+                    Pageable pageable) {
+        return lectureQnaService.getCurrentStudentQuestionsByLecture(lectureId, pageable);
+    }
+
     @Operation(summary = "QnA 상세 조회 (수강생, 강사)", description = "특정 QnA의 상세 정보를 조회합니다.")
     @GetMapping("/{qnaId}")
     @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})

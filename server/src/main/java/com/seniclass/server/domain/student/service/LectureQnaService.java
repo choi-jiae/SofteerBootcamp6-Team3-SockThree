@@ -31,4 +31,7 @@ public interface LectureQnaService {
 
     /** 현재 학생의 총 질문 수 조회 */
     long getCurrentStudentQuestionCount();
+
+    /** 특정 강의에 대한 현재 학생의 질문 목록 조회 */
+    Page<LectureQnaResponse> getCurrentStudentQuestionsByLecture(Long lectureId, Pageable pageable);
 }
