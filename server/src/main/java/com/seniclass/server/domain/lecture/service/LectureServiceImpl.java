@@ -484,19 +484,26 @@ public class LectureServiceImpl implements LectureService {
 
         Integer studentCount = lectureEnrollmentRepository.countByLectureId(lectureId);
 
-        List<Video> recentVideos = videoRepository.findTop2ByChapterLectureIdOrderByCreatedDtDesc(lectureId);
-        List<MyStudentStatusWidgetResponse.RecentUploadedVideoResponse> recentVideoResponses = recentVideos.stream()
-                .map(video -> new MyStudentStatusWidgetResponse.RecentUploadedVideoResponse(
-                        video.getId(),
-                        video.getName(),
-                        video.getCreatedDt().toLocalDate(),
-                        video.getPublicationDateTime().toLocalDate(),
-                        video.getPublicationDateTime().isBefore(LocalDateTime.now())
-                )).collect(Collectors.toList());
+        List<Video> recentVideos =
+                videoRepository.findTop2ByChapterLectureIdOrderByCreatedDtDesc(lectureId);
+        List<MyStudentStatusWidgetResponse.RecentUploadedVideoResponse> recentVideoResponses =
+                recentVideos.stream()
+                        .map(
+                                video ->
+                                        new MyStudentStatusWidgetResponse
+                                                .RecentUploadedVideoResponse(
+                                                video.getId(),
+                                                video.getName(),
+                                                video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
+                                                video.getPublicationDateTime()
+                                                        .isBefore(LocalDateTime.now())))
+                        .collect(Collectors.toList());
 
-        List<UploadTimeResponse> uploadTimeResponses = uploadTimeService.getAllUploadTimesEntity(lecture).stream()
-                .map(UploadTimeResponse::from)
-                .collect(Collectors.toList());
+        List<UploadTimeResponse> uploadTimeResponses =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTimeResponse::from)
+                        .collect(Collectors.toList());
 
         return new MyStudentStatusWidgetResponse(
                 lecture.getId(),
@@ -505,8 +512,7 @@ public class LectureServiceImpl implements LectureService {
                 recentVideoResponses,
                 uploadTimeResponses,
                 lecture.getStartDate(),
-                lecture.getEndDate()
-        );
+                lecture.getEndDate());
     }
 
     private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
