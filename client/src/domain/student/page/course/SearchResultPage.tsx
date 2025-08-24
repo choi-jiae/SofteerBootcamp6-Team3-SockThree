@@ -12,6 +12,7 @@ import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridIte
 import { isBeforeDay } from "@/shared/utils/dateUtils.ts";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
+import TopButton from "@/domain/student/component/search/TopButton.tsx";
 
 export type FilterState = {
   query?: string;
@@ -111,6 +112,9 @@ const SearchResultPage = () => {
           ></div>
         )}
       </div>
+      <TopButton targetId="search-container" threshold={240} />
+      {/* 하단 여백 */}
+      <div className="min-h-[7rem] w-full bg-bg"></div>
     </div>
   );
 };
