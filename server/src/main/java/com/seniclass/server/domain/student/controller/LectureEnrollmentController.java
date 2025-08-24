@@ -2,6 +2,7 @@ package com.seniclass.server.domain.student.controller;
 
 import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.student.dto.request.LectureEnrollmentRequest;
 import com.seniclass.server.domain.student.dto.response.LectureEnrollmentResponse;
 import com.seniclass.server.domain.student.service.LectureEnrollmentService;
@@ -30,7 +31,7 @@ public class LectureEnrollmentController {
     @Operation(summary = "내 수강 강의 목록 조회 (수강생)", description = "현재 로그인한 학생의 수강 중인 강의 목록을 조회합니다.")
     @GetMapping
     @RequireAuth(roles = {UserRole.STUDENT})
-    public Page<LectureEnrollmentResponse> getMyEnrollments(
+    public Page<LectureSimpleCardResponse> getMyEnrollments(
             @PageableDefault(size = 20, sort = "createdDt", direction = Sort.Direction.DESC)
                     Pageable pageable) {
         return lectureEnrollmentService.getCurrentStudentEnrollments(pageable);

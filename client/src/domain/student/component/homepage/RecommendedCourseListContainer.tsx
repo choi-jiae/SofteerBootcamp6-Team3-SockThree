@@ -4,7 +4,7 @@ import {
 } from "@/domain/student/api/lectures";
 import { useMyInfo } from "@/domain/student/api/students";
 import RecommendedCourseListCarousel from "@/domain/student/component/homepage/RecommendedCourseListCarousel";
-import { getDayValue } from "@/shared/utils/mapperEnum";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 const RecommendedCourseListView = () => {
   const { data: recommendedLectures } = useRecommendedLectures();
@@ -30,19 +30,12 @@ const RecommendedCourseListView = () => {
   );
 };
 
-const order = ["월", "화", "수", "목", "금", "토", "일"];
-
 const toRecommendVM = (data?: RecommendedLectureResponse[]) => {
   return data?.map((item) => ({
     courseId: item.lectureId,
     teacherName: item.teacherName,
     courseTitle: item.name,
-    courseDays: getDayValue(
-      "summary",
-      [...new Set(item.uploadDayOfWeekList)].sort(
-        (a, b) => order.indexOf(a) - order.indexOf(b)
-      )
-    ),
+    courseDays: getOrderedDays(item.uploadDayOfWeekList),
     nowStudents: item.currentEnrollmentStudentCount,
     maxStudents: item.maxStudentCount,
   }));

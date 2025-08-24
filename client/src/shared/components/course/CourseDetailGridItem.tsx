@@ -99,7 +99,7 @@ const CourseDetailGridItem = ({
         </span>
         <span className="typo-title-3 truncate whitespace-nowrap">{title}</span>
 
-        <span className="typo-body-6">{days.join(" ")}</span>
+        <span className="typo-body-6">{days.join(", ")}</span>
 
         {/* 별점 */}
         <div className="flex items-end justify-between">

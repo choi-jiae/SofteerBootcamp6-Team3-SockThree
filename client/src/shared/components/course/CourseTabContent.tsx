@@ -12,7 +12,7 @@ interface CourseDetailGridItemProps {
   reviews: number;
   price: number;
   isHeartButton: boolean;
-  isHearted: boolean;
+  isHearted?: boolean;
 }
 
 interface CourseTabContentProps {

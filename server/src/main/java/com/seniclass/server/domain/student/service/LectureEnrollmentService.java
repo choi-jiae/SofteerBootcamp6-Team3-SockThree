@@ -1,5 +1,6 @@
 package com.seniclass.server.domain.student.service;
 
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.student.dto.request.LectureEnrollmentRequest;
 import com.seniclass.server.domain.student.dto.response.LectureEnrollmentResponse;
 import org.springframework.data.domain.Page;
@@ -8,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 public interface LectureEnrollmentService {
 
     /** 현재 로그인한 학생의 수강 중인 강의 목록 조회 */
-    Page<LectureEnrollmentResponse> getCurrentStudentEnrollments(Pageable pageable);
+    Page<LectureSimpleCardResponse> getCurrentStudentEnrollments(Pageable pageable);
 
     /** 강의 수강 등록 */
     LectureEnrollmentResponse enrollLecture(LectureEnrollmentRequest request);
