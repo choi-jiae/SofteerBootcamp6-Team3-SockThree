@@ -6,9 +6,11 @@ import Navbar from "@/domain/student/component/navbar/Navbar";
 
 import { useState } from "react";
 import { useLocation } from "react-router";
-import { fakerKO as faker } from "@faker-js/faker";
+import { useMyInfo } from "@/domain/student/api/students";
 
 const StudentNavbar = () => {
+  const { data: myInfoData } = useMyInfo();
+
   const navbarMenus = [
     { icon: HomeIcon, label: "홈", routePath: "/" },
     {
@@ -38,7 +40,7 @@ const StudentNavbar = () => {
 
   const myPageItem = (
     <NavbarItem
-      imgUrl={faker.image.avatar()}
+      imgUrl={myInfoData?.imagePresignedURL}
       label="마이페이지"
       routePath="/mypage"
       isSelected={selectedPath === "/mypage"}
