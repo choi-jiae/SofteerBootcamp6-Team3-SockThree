@@ -1,6 +1,6 @@
 import { Route, Routes, useLocation, Navigate } from "react-router";
 import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailWrapper";
-import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
+import CourseDetailDashboardPage from "@/domain/instructor/page/course/CourseDetailDashboardPage";
 import VideoPlayPage from "@/domain/instructor/page/course/VideoPlayPage";
 import CourseDetailAssignmentPage from "@/domain/instructor/page/course/CourseDetailAssignmentPage";
 import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
