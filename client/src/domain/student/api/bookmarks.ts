@@ -124,7 +124,6 @@ export const useAddBookmark = (lectureId: number) => {
           "banner",
         ]);
 
-      // 북마크 여부 확인 데이터 업데이트
       queryClient.setQueryData<{ [key: string]: boolean }>(
         ["bookmark-check", lectureId],
         (oldData) => {
@@ -146,14 +145,6 @@ export const useAddBookmark = (lectureId: number) => {
         previousCheckData,
         previousBannerData,
       };
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["bookmark-check", lectureId],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["lecture", lectureId, "banner"],
-      });
     },
     onError: (_, _variables, context) => {
       if (context) {
@@ -177,6 +168,7 @@ export const useCheckBookmark = (lectureId: number) => {
   return useQuery({
     queryKey: ["bookmark-check", lectureId],
     queryFn: () => checkBookmark(lectureId),
+    select: (data) => data.isBookmarked,
     enabled: !!lectureId,
   });
 };
@@ -251,15 +243,6 @@ export const useRemoveBookmark = (lectureId: number) => {
         previousCheckData,
         previousBannerData,
       };
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
-      await queryClient.invalidateQueries({
-        queryKey: ["bookmark-check", lectureId],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["lecture", lectureId, "banner"],
-      });
     },
     onError: (_, _variables, context) => {
       if (context) {

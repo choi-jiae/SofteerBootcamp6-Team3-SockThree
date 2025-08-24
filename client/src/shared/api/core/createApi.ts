@@ -1,10 +1,10 @@
-import { request } from "@/shared/api/core/http";
+import { type QueryParams, request } from "@/shared/api/core/http";
 
 export function createApi(basePath: string) {
   return {
     get: <TRes>(
       path = "",
-      query?: Record<string, string | number | boolean | undefined | object>,
+      query?: QueryParams,
       opts?: { signal?: AbortSignal; headers?: Record<string, string> }
     ) =>
       request<TRes>({

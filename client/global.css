@@ -353,4 +353,8 @@
     }
     scrollbar-width: none;
   }
+
+  .recharts-surface:focus {
+    outline: none;
+  }
 }

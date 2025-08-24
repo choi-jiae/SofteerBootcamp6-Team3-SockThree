@@ -21,12 +21,12 @@ const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
     throw new Error("lectureId is required");
   }
   const { data: reviewData } = useReviewWidget(lectureId);
-  console.log("reviewData", reviewData);
-  const { topReviews } = reviewData || {
+  const { topReviews, averageRating, totalReviewCount } = reviewData || {
     topReviews: [],
+    averageRating: 0,
+    totalReviewCount: 0,
   };
 
-  const onMoreClick = () => {};
   const onWriteClick = () => {
     navigate(`/course/${lectureId}/reviews`);
   };
@@ -36,10 +36,9 @@ const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
     return (
       <SmallReviewWidgets
         item={item}
-        onMoreClick={onMoreClick}
         onWriteClick={onWriteClick}
-        avgRating={5555}
-        ratingCount={5555}
+        avgRating={averageRating}
+        ratingCount={totalReviewCount}
       />
     );
   }
@@ -49,10 +48,9 @@ const ReviewWidgets = ({ size }: ReviewWidgetsProps) => {
     return (
       <LargeReviewWidgets
         topReviews={list}
-        onMoreClick={onMoreClick}
         onWriteClick={onWriteClick}
-        avgRating={5555}
-        ratingCount={5555}
+        averageRating={averageRating}
+        totalReviewCount={totalReviewCount}
       />
     );
   }
@@ -116,7 +114,7 @@ const SmallReviewWidgets = ({
             size="lgFlexible"
             onClick={onWriteClick}
           >
-            리뷰 작성하기
+            리뷰 작성하러 가기
           </Button>
         </>
       )}
@@ -126,15 +124,14 @@ const SmallReviewWidgets = ({
 
 const LargeReviewWidgets = ({
   topReviews,
-  onMoreClick,
   onWriteClick,
-  avgRating = 5.5,
-  ratingCount = 1111,
+  averageRating,
+  totalReviewCount,
 }: ReviewWidgetResponse & {
-  onMoreClick?: () => void;
-  onWriteClick?: () => void;
-  avgRating?: number;
-  ratingCount?: number;
+  topReviews: ReviewWidgetResponse["topReviews"];
+  onWriteClick: () => void;
+  averageRating: number;
+  totalReviewCount: number;
 }) => {
   return (
     <div className="flex h-[20.5rem] w-[63.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
@@ -144,12 +141,12 @@ const LargeReviewWidgets = ({
           <Header
             title="리뷰"
             subtitle="베스트 리뷰"
-            averageRating={avgRating}
-            ratingCount={ratingCount}
+            averageRating={averageRating}
+            ratingCount={totalReviewCount}
           />
 
           {topReviews.length > 0 ? (
-            <div className="grid grid-cols-3 gap-[1rem]">
+            <div className="grid h-[125px] grid-cols-3 gap-[1rem]">
               {topReviews.slice(0, 3).map((r) => (
                 <ReviewCard
                   key={r.reviewId}
@@ -166,18 +163,8 @@ const LargeReviewWidgets = ({
             </div>
           )}
 
-          <div className="flex w-full justify-end">
-            <button
-              type="button"
-              onClick={onMoreClick}
-              className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
-            >
-              더보기 &gt;
-            </button>
-          </div>
-
           <Button variant="outline" size="lgFlexible" onClick={onWriteClick}>
-            리뷰 작성하기
+            리뷰 작성하러 가기
           </Button>
         </>
       )}
@@ -193,8 +180,8 @@ const Header = ({
 }: {
   title: string;
   subtitle: string;
-  averageRating: number;
-  ratingCount: number;
+  averageRating?: number;
+  ratingCount?: number;
 }) => {
   return (
     <div className="flex w-full items-start justify-between">
@@ -245,7 +232,7 @@ const ReviewCard = ({
       </div>
 
       {/* 본문 */}
-      <p className="typo-body-6 mt-[0.5rem] line-clamp-2 text-gray-700">
+      <p className="typo-body-6 mt-[0.5rem] line-clamp-2 h-fit text-gray-700">
         {text}
       </p>
     </div>

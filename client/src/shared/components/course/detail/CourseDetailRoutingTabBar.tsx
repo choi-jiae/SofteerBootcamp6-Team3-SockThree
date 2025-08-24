@@ -45,7 +45,7 @@ const CourseDetailRoutingTabBar = ({ isEnrolled }: CourseDetailTabBarProps) => {
   };
 
   return (
-    <nav className="sticky top-[5rem] z-100 w-full bg-bg py-[1rem] backdrop-blur">
+    <nav className="sticky top-[5rem] z-100 mb-[1rem] w-full bg-bg py-[1rem] backdrop-blur">
       <div className="mx-auto max-w-screen-2xl border-b border-gray-300 px-4 sm:px-6 lg:px-8">
         <div role="tablist" className="flex h-16 items-end gap-8">
           {tabs.map(({ path, label }) => (

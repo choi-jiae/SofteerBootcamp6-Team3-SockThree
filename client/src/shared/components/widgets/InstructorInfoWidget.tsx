@@ -1,22 +1,23 @@
 import AvatarSrc from "@/assets/logo/default-avatar.svg";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import GradationChip from "@/shared/components/GradationChip";
-import type { TeacherWidgetResponse } from "@/shared/api/lectures";
+import { useTeacherWidget } from "@/shared/api/lectures";
 import { useInstructorWidget } from "@/shared/hook/useInstructorInfoWidget";
 import renderBullets from "@/shared/components/widgets/renderBullet";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
 export interface InstructorInfoWidgetProps {
   size: "small" | "large";
-  instructorInfo?: TeacherWidgetResponse;
-  job?: string;
 }
 
-const InstructorWidget = ({
-  size,
-  instructorInfo,
-  job,
-}: InstructorInfoWidgetProps) => {
-  const data = useInstructorWidget(instructorInfo, job);
+const InstructorWidget = ({ size }: InstructorInfoWidgetProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: instructorInfo } = useTeacherWidget(lectureId);
+
+  const data = useInstructorWidget(instructorInfo);
 
   if (size === "small") {
     return <SmallInfoWidget data={data} />;
@@ -24,7 +25,6 @@ const InstructorWidget = ({
   if (size === "large") {
     return <LargeInfoWidget data={data} />;
   }
-
   return null;
 };
 

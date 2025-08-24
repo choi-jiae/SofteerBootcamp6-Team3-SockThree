@@ -27,8 +27,8 @@ export const useCreateQuestion = () => {
   return useMutation({
     mutationFn: postQna,
     onSuccess: async (res) => {
-      await qc.invalidateQueries({ queryKey: ["qna", res.lectureId] });
-      await qc.invalidateQueries({ queryKey: ["qna", "my", res.lectureId] });
+      await qc.invalidateQueries({ queryKey: [res.lectureId, "qna"] });
+      await qc.invalidateQueries({ queryKey: [res.lectureId, "qna", "my"] });
     },
   });
 };

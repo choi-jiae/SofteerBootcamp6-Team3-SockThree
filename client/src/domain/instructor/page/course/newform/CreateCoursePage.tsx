@@ -23,7 +23,7 @@ const CreateCoursePage = () => {
     <FormProvider>
       <Header />
       <main className="mx-auto flex max-w-[1380px] flex-1 gap-[2rem]">
-        <div className="scroll-snap-y none scrollbar-hide h-[calc(100vh-210px)] w-full snap-mandatory overflow-y-auto scroll-smooth pb-[300px]">
+        <div className="scroll-snap-y none scrollbar-hide h-[calc(100vh-210px)] w-full snap-mandatory overflow-visible scroll-smooth pb-[300px]">
           <StepsOutlet />
         </div>
         <SideBar />
@@ -101,7 +101,7 @@ const StepsOutlet = () => {
 type Opts = {
   activeIndex: number;
   containerId: string;
-  anchorPx?: number; // 컨테이너 상단에서 떨어질 고정 위치
+  anchorPx?: number;
   smooth?: boolean;
 };
 
@@ -110,7 +110,6 @@ function getEffectiveOffset(container: HTMLElement | null, anchorPx: number) {
   const cs = getComputedStyle(container);
   const paddingTop = parseFloat(cs.paddingTop) || 0;
   const borderTop = parseFloat(cs.borderTopWidth) || 0;
-  // react-scroll offset은 "위로 끌어올릴 값" → 음수
   return -(anchorPx + paddingTop + borderTop);
 }
 

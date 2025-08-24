@@ -45,12 +45,12 @@ const BannerTopContainer = ({
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
 
-  const checkBookmark = useCheckBookmark(lectureId ?? 0);
+  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0);
   const removeBookmark = useRemoveBookmark(lectureId ?? 0);
   const addBookmark = useAddBookmark(lectureId ?? 0);
 
   const handleFavorite = (lectureId: number) => {
-    if (checkBookmark.data?.isBookmarked) {
+    if (isBookmarked) {
       removeBookmark.mutate();
     } else {
       addBookmark.mutate({
@@ -66,7 +66,7 @@ const BannerTopContainer = ({
           variant="ghost"
           onClick={() => handleFavorite(lectureId ?? 0)}
           icon={
-            checkBookmark.data?.isBookmarked ? (
+            isBookmarked ? (
               <HeartIcon className="w-[1.75rem] text-main-500" />
             ) : (
               <HeartIcon className="w-[1.75rem] text-white/50" />

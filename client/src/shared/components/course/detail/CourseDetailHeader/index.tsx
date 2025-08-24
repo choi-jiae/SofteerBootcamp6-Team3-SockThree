@@ -13,10 +13,10 @@ const CourseDetailHeader = () => {
   const { description = "" } = courseInfo || {};
 
   return (
-    <>
+    <div className="flex h-[525px] w-full flex-col gap-[1rem]">
       <Banner bannerInfo={bannerInfo} />
       <Description description={description} />
-    </>
+    </div>
   );
 };
 

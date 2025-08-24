@@ -12,9 +12,7 @@ const CourseDetailDashboardPage = () => {
   if (!lectureId) {
     throw new Error("lectureId is required");
   }
-  const { statistics, teacher: instructorData } = useLectureWidgets(
-    Number(lectureId)
-  );
+  const { statistics } = useLectureWidgets(Number(lectureId));
 
   const statisticsData = statistics.data || mockStatisticsData;
   if (!statisticsData) {
@@ -38,10 +36,7 @@ const CourseDetailDashboardPage = () => {
         <NextLectureWidget size="small" />
       </div>
       <div className="flex flex-row gap-[1rem]">
-        <InstructorInfoWidget
-          size="small"
-          instructorInfo={instructorData.data}
-        />
+        <InstructorInfoWidget size="small" />
         <ReviewWidgets size="large" />
       </div>
       <div className="flex flex-row gap-[1rem]">

@@ -26,7 +26,7 @@ const QuestionList = () => {
   const PAGE_SIZE = 4;
 
   const { data, hasNextPage, fetchNextPage } = useInfiniteQuery({
-    queryKey: ["qna", lectureId],
+    queryKey: [lectureId, "qna", "my"],
     queryFn: ({ pageParam = 0 }) =>
       getQnaByLecture(lectureId ?? 0, {
         page: pageParam,
