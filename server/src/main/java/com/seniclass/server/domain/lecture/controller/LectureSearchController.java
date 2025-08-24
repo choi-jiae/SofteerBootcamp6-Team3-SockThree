@@ -14,6 +14,8 @@ import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +49,7 @@ public class LectureSearchController {
                     - START_DATE: 시작일순
                     - RECOMMENDED: 추천순 (recommendCategoryId 필요)
                     """)
-    @GetMapping({"/lectures/search", "/course/search"})
+    @GetMapping("/lectures/search")
     @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     public ResponseEntity<Page<LectureSimpleCardResponse>> searchLectures(
             @Parameter(description = "검색 키워드") @RequestParam(required = false) String query,
@@ -81,8 +83,7 @@ public class LectureSearchController {
             @Parameter(description = "정렬 기준", example = "POPULAR")
                     @RequestParam(defaultValue = "POPULAR")
                     SortType sort,
-            @Parameter(description = "페이지 번호") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "페이지 크기") @RequestParam(defaultValue = "20") int size) {
+            @PageableDefault(size = 20) Pageable pageable) {
 
         LectureSearchRequest request =
                 new LectureSearchRequest(
@@ -98,8 +99,7 @@ public class LectureSearchController {
                         maxFee,
                         recommendCategoryId,
                         sort,
-                        page,
-                        size);
+                        pageable);
 
         Page<LectureSimpleCardResponse> response = lectureSearchService.searchLectures(request);
         return ResponseEntity.ok(response);
