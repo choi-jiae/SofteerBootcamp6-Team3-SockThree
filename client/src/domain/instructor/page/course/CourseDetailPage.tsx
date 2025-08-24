@@ -2,6 +2,7 @@ import { Route, Routes, useLocation, Navigate } from "react-router";
 import CourseDetailWrapper from "@/shared/components/course/detail/CourseDetailWrapper";
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage";
 import VideoPlayPage from "@/domain/instructor/page/course/VideoPlayPage";
+import CourseDetailAssignmentPage from "@/domain/instructor/page/course/CourseDetailAssignmentPage";
 import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
 import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailReviewPage.tsx";
 import VideoUploadPage from "@/domain/instructor/page/course/VideoUploadPage.tsx";
@@ -28,7 +29,7 @@ const CourseDetailPage = () => {
         <Route path="curriculum" element={<VideoUploadPage />} />
         <Route path="reviews" element={<CourseDetailReviewPage />} />
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
-        <Route path="assignments" element={<div></div>} />
+        <Route path="assignments" element={<CourseDetailAssignmentPage />} />
         <Route path="questions" element={<CourseDetailQuestionPage />} />
       </Route>
       <Route

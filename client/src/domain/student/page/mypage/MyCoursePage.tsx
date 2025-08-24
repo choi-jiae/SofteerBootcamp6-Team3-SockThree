@@ -12,10 +12,11 @@ import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 import type { LectureResponse } from "@/shared/api/lectures";
 import { isAfterDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
+import { useMyInfo } from "@/domain/student/api/students";
 
 const MyCoursePage = () => {
   const navigate = useNavigate();
-  const studentName = "홍길동";
+  const { data: myInfoData } = useMyInfo();
   const { data: enrollmentCountData } = useEnrollmentCount();
   const enrollmentCount = enrollmentCountData?.enrollmentCount;
   const loadMoreDiv = useRef<HTMLDivElement>(null);
@@ -32,8 +33,8 @@ const MyCoursePage = () => {
 
   const infoChipText =
     enrollmentCount === 0
-      ? `${studentName}님은 아직 수강한 강의가 없어요`
-      : `${studentName}님은 ${enrollmentCount}개의 강좌를 수강하셨네요!`;
+      ? `${myInfoData?.name}님은 아직 수강한 강의가 없어요`
+      : `${myInfoData?.name}님은 ${enrollmentCount}개의 강좌를 수강하셨네요!`;
 
   useInterSectionObserver({
     ref: loadMoreDiv,

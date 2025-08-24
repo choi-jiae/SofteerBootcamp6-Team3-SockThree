@@ -62,4 +62,6 @@ ORDER BY l.startDate ASC
     Page<Lecture> findPopularLectures(Pageable pageable);
 
     List<Lecture> findAllBySubCategoryMainCategoryId(Long mainCategoryId);
+
+    List<Lecture> findAllByTeacherId(Long teacherId);
 }

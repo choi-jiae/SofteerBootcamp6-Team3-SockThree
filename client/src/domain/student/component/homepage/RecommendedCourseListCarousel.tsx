@@ -3,14 +3,11 @@ import { useCarousel } from "@/domain/student/hook/useCarousel";
 
 interface listItemData {
   courseId: number;
-  teacherImg: string;
   teacherName: string;
   courseTitle: string;
-  courseType: string;
   courseDays: string[];
   nowStudents: number;
   maxStudents: number;
-  courseStatus?: string; // 확인: status 삭제될 수도 있음
 }
 
 const COURSES_PER_PAGE = 3;
@@ -19,11 +16,11 @@ const AUTO_INTERVAL = 3000;
 const TRANSITION_DURATION = 700;
 
 interface RecommendListCarouselProps {
-  originalListItems: listItemData[];
+  recommendedListItems: listItemData[];
 }
 
 const RecommendedCourseListCarousel = ({
-  originalListItems,
+  recommendedListItems,
 }: RecommendListCarouselProps) => {
   const {
     carouselListItems,
@@ -32,7 +29,7 @@ const RecommendedCourseListCarousel = ({
     handleMouseEnter,
     handleMouseLeave,
   } = useCarousel({
-    originalListItems: originalListItems,
+    originalListItems: recommendedListItems || [],
     itemHeight: ITEM_HEIGHT,
     itemsPerPage: COURSES_PER_PAGE,
     autoInterval: AUTO_INTERVAL,

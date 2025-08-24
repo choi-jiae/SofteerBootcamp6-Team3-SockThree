@@ -20,7 +20,7 @@ const HomePage = () => {
         <ExpandSearchBar />
       </div>
       <HoverExpandCourseCardComponent />
-      <hr className="my-[3.375rem] h-[.0625rem] w-full text-gray-500" />
+      <hr className="my-[1.875rem] h-[.0625rem] w-full text-gray-500" />
       <div className="flex h-[21.5rem] w-full flex-row items-end justify-between">
         <RecommendedCourseListComponent />
       </div>

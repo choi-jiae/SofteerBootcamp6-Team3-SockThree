@@ -20,6 +20,9 @@ export type PageLectureBannerResponse =
 
 export type LectureBannerResponse =
   Components["schemas"]["LectureBannerResponse"];
+
+export type RecommendedLectureResponse =
+  Components["schemas"]["RecommendedLectureResponse"];
 /* Lectures */
 
 const getLectureSideInfoMyStatus = (lectureId: number) =>
@@ -29,6 +32,11 @@ const getLectureSideInfoMyStatus = (lectureId: number) =>
 
 const getNearlyFullLectures = (pageable: Pageable) =>
   lecturesApi.get<PageLectureBannerResponse>("/nearly-full", pageable);
+
+// 추천 강좌 목록 조회
+const getRecommendedLectures = () => {
+  return lecturesApi.get<RecommendedLectureResponse[]>("/recommendations");
+};
 
 export const useLectureSideInfoMyStatus = (lectureId: number | undefined) => {
   return useQuery({
@@ -76,4 +84,11 @@ export const useNearlyFullLectureCards = (size: number) => {
       !nearlyFullLecturesData ||
       teacherQueries.some((query: UseQueryResult) => query?.isLoading),
   };
+};
+
+export const useRecommendedLectures = () => {
+  return useQuery({
+    queryKey: ["recommendedLectures"],
+    queryFn: () => getRecommendedLectures(),
+  });
 };

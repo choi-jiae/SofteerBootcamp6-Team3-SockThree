@@ -126,7 +126,7 @@ public class ReviewServiceImpl implements ReviewService {
                 reviewRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, pageable);
         return reviews.map(
                 review -> {
-                    Double progressRate =
+                    Integer progressRate =
                             calculateVideoProgressRate(lectureId, review.getStudent().getId());
                     return ReviewWithProgressResponse.from(review, progressRate);
                 });
@@ -165,15 +165,15 @@ public class ReviewServiceImpl implements ReviewService {
         return LectureRatingResponse.of(lectureId, averageRating);
     }
 
-    private Double calculateVideoProgressRate(Long lectureId, Long studentId) {
+    private Integer calculateVideoProgressRate(Long lectureId, Long studentId) {
         Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
         if (totalDuration == 0L) {
-            return 0.0;
+            return 0;
         }
 
         Long watchedDuration =
                 videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, studentId);
 
-        return (double) watchedDuration / totalDuration * 100;
+        return (int) Math.round((double) watchedDuration / totalDuration * 100);
     }
 }

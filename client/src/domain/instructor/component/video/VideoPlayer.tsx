@@ -6,7 +6,11 @@ import {
 } from "@/shared/api/lectures";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 
-const VideoPlayer = () => {
+interface VideoPlayerProps {
+  thumbnail?: string;
+}
+
+const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const {
     courseId: lectureId,
@@ -107,7 +111,12 @@ const VideoPlayer = () => {
 
   return (
     <div>
-      <video ref={videoRef} controls className="h-auto w-[62.5rem]" />
+      <video
+        ref={videoRef}
+        poster={thumbnail}
+        controls
+        className="h-auto w-[62.5rem]"
+      />
     </div>
   );
 };
