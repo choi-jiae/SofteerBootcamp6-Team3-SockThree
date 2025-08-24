@@ -21,11 +21,15 @@ interface HomeworkWidgetProps {
 const HomeworkWidget = ({ size = "small" }: HomeworkWidgetProps) => {
   const { courseId } = useNumberParams(["courseId"]);
   const { data: assignmentWidget } = useAssignmentWidget(courseId!);
+  const navigate = useNavigate();
+  const handleHomework = () => {
+    navigate(`../assignments`);
+  };
   const toDoHomework = {
     Id: assignmentWidget?.upcomingAssignmentId || 0,
     taskDescription: assignmentWidget?.upcomingAssignmentInstruction || "",
     leftDays: differenceInCalendarDays(
-      assignmentWidget?.upcomingDueDateTime!,
+      assignmentWidget?.upcomingDueDateTime || new Date(),
       new Date()
     ),
   };
@@ -39,7 +43,7 @@ const HomeworkWidget = ({ size = "small" }: HomeworkWidgetProps) => {
           </div>
         )}
         {/* 해야할 과제 */}
-        {renderToDoHomework(toDoHomework)}
+        {renderToDoHomework(toDoHomework, handleHomework)}
       </div>
     );
   }
@@ -84,11 +88,10 @@ const HomeworkWidget = ({ size = "small" }: HomeworkWidgetProps) => {
   // }
 };
 
-const renderToDoHomework = (toDoHomework: Homework) => {
-  const navigate = useNavigate();
-  const handleHomework = () => {
-    navigate(`../assignments`);
-  };
+const renderToDoHomework = (
+  toDoHomework: Homework,
+  handleHomework: () => void
+) => {
   return (
     <div className="flex h-full w-full cursor-default flex-col gap-[1.5rem]">
       <div className="flex items-center justify-between">
