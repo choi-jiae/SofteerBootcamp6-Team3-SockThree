@@ -17,30 +17,27 @@ import {
 } from "@/shared/api/lectures";
 import { useStudentStatsWidget } from "@/shared/hook/useStudentStatsWidget";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { ratioToPercent } from "@/shared/utils/numberUtils.ts";
 
 export interface StudentStatsWidgetProps extends LectureStatisticsResponse {
   size: "small" | "large";
 }
 
-const StudentStatsWidget = ({
-  size,
-  videoStatistics,
-  assignmentStatistics,
-  ageGroupStatistics,
-}: StudentStatsWidgetProps) => {
+const StudentStatsWidget = ({ size }: StudentStatsWidgetProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: statInfo } = useLectureStatistics(lectureId);
+  const { videoStatistics, assignmentStatistics, ageGroupStatistics } =
+    statInfo || {};
+
   const data = useStudentStatsWidget({
     videoStatistics,
     assignmentStatistics,
     ageGroupStatistics,
   });
 
-  const { courseId: lectureId } = useNumberParams(["courseId"]);
-  if (!lectureId) {
-    throw new Error("lectureId is required");
-  }
-  const { data: statInfo } = useLectureStatistics(lectureId);
-
-  console.log(statInfo);
   if (size === "small") {
     return <SmallStatsWidget data={data} />;
   }
@@ -92,14 +89,17 @@ const LargeStatsWidget = ({
     <Header title="전체 수강생 현황" />
     <div className="flex h-full w-full gap-[1rem]">
       <VideoStatsWidget
-        hasData={data.hasVideoData}
+        hasData={data.hasVideoData ?? false}
         metrics={data.videoMetrics}
       />
       <AssignmentStatsWidget
         hasData={data.hasAssignmentData}
         chartData={data.assignmentChartData}
       />
-      <AgeStatsWidget hasData={data.hasAgeData} chartData={data.ageChartData} />
+      <AgeStatsWidget
+        hasData={data.hasAgeData ?? false}
+        chartData={data.ageChartData}
+      />
     </div>
   </div>
 );
@@ -223,7 +223,6 @@ const AgeStatsWidget = ({
 );
 
 // 커스텀 ActiveDot 컴포넌트
-// eslint-disable-next-line
 const CustomActiveDot = (props: any) => {
   const { cx, cy, payload } = props;
   return (
@@ -243,7 +242,7 @@ const CustomActiveDot = (props: any) => {
         y={cy - 10}
         textAnchor="middle"
       >
-        {payload.value}%
+        {ratioToPercent(payload.value)}
       </text>
     </g>
   );

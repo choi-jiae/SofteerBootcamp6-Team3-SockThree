@@ -232,7 +232,7 @@ const ReviewCard = ({
       </div>
 
       {/* 본문 */}
-      <p className="typo-body-6 mt-[0.5rem] line-clamp-2 text-gray-700">
+      <p className="typo-body-6 mt-[0.5rem] line-clamp-2 h-fit text-gray-700">
         {text}
       </p>
     </div>

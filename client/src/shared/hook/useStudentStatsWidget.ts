@@ -5,18 +5,16 @@ export const useStudentStatsWidget = ({
   videoStatistics,
   assignmentStatistics,
   ageGroupStatistics,
-}: Pick<
-  StudentStatsWidgetProps,
-  "videoStatistics" | "assignmentStatistics" | "ageGroupStatistics"
->) => {
+}: Partial<StudentStatsWidgetProps>) => {
   return React.useMemo(() => {
     const hasVideoData =
       videoStatistics &&
       (videoStatistics.averageWatchedVideos > 0 ||
         videoStatistics.completedStudentsCount > 0);
 
-    const hasAssignmentData =
-      assignmentStatistics?.recentAssignments?.length > 0;
+    const hasAssignmentData = assignmentStatistics
+      ? assignmentStatistics.recentAssignments?.length > 0
+      : false;
 
     const hasAgeData = ageGroupStatistics && ageGroupStatistics.length > 0;
 

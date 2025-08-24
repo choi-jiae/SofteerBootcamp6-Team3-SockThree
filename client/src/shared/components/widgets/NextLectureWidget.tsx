@@ -24,7 +24,9 @@ const NextLectureWidget = ({ size = "small" }: NextLectureWidgetProps) => {
   } = lectureInfo || {};
 
   const onClickVideo = () => {
-    navigate(`/course/${lectureId}/chapter/${chapterId}/video/${nextVideoId}`);
+    navigate(
+      `/course/${lectureId}/curriculum/chapter/${chapterId}/video/${nextVideoId}`
+    );
   };
 
   if (size === "small") {
