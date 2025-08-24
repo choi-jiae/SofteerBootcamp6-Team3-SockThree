@@ -115,7 +115,7 @@ const InstructorQuestionItem: React.FC<Props> = ({
                 </time>
               )}
             </header>
-            <div className="typo-label-1 leading-normal text-gray-700">
+            <div className="typo-label-1 leading-normal whitespace-pre-wrap text-gray-700">
               {answer}
             </div>
           </article>
