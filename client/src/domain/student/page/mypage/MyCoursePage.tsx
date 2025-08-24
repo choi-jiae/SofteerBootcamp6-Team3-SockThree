@@ -10,7 +10,7 @@ import {
 } from "@/domain/student/api/enrollments";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 import type { LectureResponse } from "@/shared/api/lectures";
-import { isAfterDay } from "@/shared/utils/dateUtils";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useMyInfo } from "@/domain/student/api/students";
 
@@ -101,7 +101,7 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithProgress => {
     teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
     title: lecture.name,
     days: lecture.uploadTimeList.map((time) => time.dayOfWeek),
-    isEnded: isAfterDay(lecture.startDate),
+    isEnded: isBeforeDay(lecture.endDate),
   };
 };
 

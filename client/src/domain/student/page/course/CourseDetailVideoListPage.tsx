@@ -4,7 +4,7 @@ import type {
   ChapterResponse,
   VideoResponse,
 } from "@/domain/instructor/page/course/VideoUploadPage";
-import { useLectureCurriculum } from "@/shared/api/lectures";
+import { useLecture, useLectureCurriculum } from "@/shared/api/lectures";
 import {
   useVideoProgressByLectureId,
   type VideoProgressResponse,
@@ -12,19 +12,43 @@ import {
 
 import type { VideoListData } from "@/domain/student/component/video/VideoList";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { useCheckEnrollment } from "@/domain/student/api/enrollments";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 
 const CourseDetailVideoListPage = () => {
   const { courseId } = useNumberParams(["courseId"]);
   const { chapters } = useCombinedVideoData(courseId!);
+  const { data: checkEnrollment } = useCheckEnrollment(courseId!);
+  const { data: lectureData } = useLecture(courseId!);
+  const totalVideos = chapters.reduce(
+    (sum, chapter) => sum + (chapter.totalVideos || 0),
+    0
+  );
 
   return (
     <>
-      {chapters.length === 0 ? (
-        <div className="flex h-[6.25rem] w-full items-center justify-center">
-          <p className="typo-body-5 text-gray-500">강의가 없습니다.</p>
-        </div>
+      {totalVideos === 0 ? (
+        <p className="col-span-2 mt-[50px] text-center text-gray-500">
+          아직 업로드된 강의가 없습니다.
+        </p>
       ) : (
         <div className="flex w-full flex-col gap-[1.5rem]">
+          <>
+            {isBeforeDay(new Date(), lectureData?.endDate) &&
+              !checkEnrollment?.isEnrrolled && (
+                <p className="typo-body-5 mb-[0.75rem] text-gray-600">
+                  강좌 수강생만 강의를 시청할 수 있어요.
+                </p>
+              )}
+          </>
+          <>
+            {isBeforeDay(lectureData?.endDate) && (
+              <p className="typo-body-5 mb-[0.75rem] text-gray-600">
+                강좌가 종료되어 더 이상 강의를 시청할 수 없어요.
+              </p>
+            )}
+          </>
+
           {chapters.map((content) => {
             return <VideoList key={content.contentsId} content={content} />;
           })}

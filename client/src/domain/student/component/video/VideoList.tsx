@@ -37,8 +37,7 @@ const VideoList = ({ content }: VideoListProps) => {
     videos?.filter((video) => isBeforeDay(video.releasedDate)).length || 0;
 
   const isVideosAvailable = releasedVideoNum !== 0;
-  console.log("releasedVideoNum", releasedVideoNum);
-  console.log("isVideosAvailable", isVideosAvailable);
+
 
   const handleVideoClick = (videoId: number) => {
     navigate(`chapter/${contentsId}/video/${videoId}`);
