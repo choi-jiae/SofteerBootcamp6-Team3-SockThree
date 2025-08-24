@@ -38,7 +38,7 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
 
   const { data: videoProgress } = useVideoProgressByVideoId(videoId!);
 
-  const savedPlayTime = videoProgress?.playedTime!;
+  const savedPlayTime = videoProgress?.playedTime || 0;
 
   const handleStartFrom = (seconds: number) => {
     if (videoRef.current) {
