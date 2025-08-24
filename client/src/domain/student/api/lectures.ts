@@ -6,7 +6,7 @@ import {
   useQuery,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import type { FilterState } from "@/domain/student/page/course/SearchResultPage.tsx";
+import type { FilterState } from "@/domain/student/page/search/SearchResultPage.tsx";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");

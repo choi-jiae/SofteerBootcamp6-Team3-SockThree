@@ -1,7 +1,7 @@
 import useModal from "@/shared/hook/useModal";
 import FilterModal from "@/domain/student/component/search/FilterModal";
 import FilterButton from "@/domain/student/component/search/FilterButton";
-import type { FilterState } from "@/domain/student/page/course/SearchResultPage";
+import type { FilterState } from "@/domain/student/page/search/SearchResultPage.tsx";
 import ResetButton from "@/domain/student/component/search/ResetButton.tsx";
 
 interface FilterBarProps {

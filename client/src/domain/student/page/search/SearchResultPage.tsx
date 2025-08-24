@@ -1,11 +1,11 @@
-import SearchBar from "@/domain/student/component/search/SearchBar";
-import FilterBar from "@/domain/student/component/search/FilterBar";
+import SearchBar from "@/domain/student/component/search/SearchBar.tsx";
+import FilterBar from "@/domain/student/component/search/FilterBar.tsx";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import SortBar from "@/domain/student/component/search/SortBar";
+import SortBar from "@/domain/student/component/search/SortBar.tsx";
 import {
   parseFilterState,
   serializeFilterState,
-} from "@/shared/utils/filterQuery";
+} from "@/shared/utils/filterQuery.ts";
 import { getSearchLectures } from "@/domain/student/api/lectures.ts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
@@ -25,10 +25,21 @@ const SearchResultPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  // 강의 카드 클릭 시 상세 페이지로 이동
+  const onClickCard = (lectureId?: number) => {
+    if (containerRef.current) {
+      sessionStorage.setItem(
+        "searchContainerScroll",
+        containerRef.current.scrollTop.toString()
+      );
+    }
+    navigate(`/course/${lectureId}`);
+  };
+
+  // 스크롤 복원
   const containerRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
 
-  // 스크롤 위치 저장용 state 또는 ref (예: sessionStorage도 가능)
   useEffect(() => {
     const savedScroll = sessionStorage.getItem("searchContainerScroll");
     if (containerRef.current && savedScroll) {
@@ -38,7 +49,6 @@ const SearchResultPage = () => {
 
   useEffect(() => {
     return () => {
-      // 페이지 벗어날 때 스크롤 위치 저장
       if (containerRef.current) {
         sessionStorage.setItem(
           "searchContainerScroll",
@@ -48,12 +58,21 @@ const SearchResultPage = () => {
     };
   }, [location]);
 
+  // 필터 상태를 URLSearchParams에서 파싱
   const filters: FilterState = parseFilterState<FilterState>(searchParams, [
     "subCategories",
   ]);
 
-  const PAGE_SIZE = 3;
+  // 필터 상태 변경 핸들러
+  const handleFilterChange = (newFilter: FilterState) => {
+    setSearchParams(
+      serializeFilterState<FilterState>(newFilter, ["subCategories"]),
+      { replace: true }
+    );
+  };
 
+  // 무한 스크롤을 위한 useInfiniteQuery
+  const PAGE_SIZE = 6; // 한 페이지에 불러올 아이템 수
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
       queryKey: ["searchLectures", filters],
@@ -73,13 +92,7 @@ const SearchResultPage = () => {
 
   const results = data?.pages.flatMap((page) => page.content) || [];
 
-  const handleFilterChange = (newFilter: FilterState) => {
-    setSearchParams(
-      serializeFilterState<FilterState>(newFilter, ["subCategories"]),
-      { replace: true }
-    );
-  };
-
+  // 무한 스크롤 감지를 위한 useInView
   const { ref, inView } = useInView({
     root: document.getElementById("search-container") ?? null,
     rootMargin: "0px 0px 400px 0px",
@@ -92,15 +105,6 @@ const SearchResultPage = () => {
     }
   }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const onClickCard = (lectureId?: number) => {
-    if (containerRef.current) {
-      sessionStorage.setItem(
-        "searchContainerScroll",
-        containerRef.current.scrollTop.toString()
-      );
-    }
-    navigate(`/course/${lectureId}`);
-  };
   return (
     <div
       id="search-container"
@@ -111,7 +115,6 @@ const SearchResultPage = () => {
         value={filters.query || ""}
         onChange={(q) => handleFilterChange({ ...filters, query: q })}
       />
-
       <div className="flex max-w-[1300px] justify-between">
         <FilterBar filterState={filters} onFilterChange={handleFilterChange} />
         <SortBar
@@ -121,7 +124,6 @@ const SearchResultPage = () => {
           }
         />
       </div>
-
       <div className="grid max-w-[1300px] grid-cols-3 gap-[2.125rem]">
         {results.map((lecture) => (
           <CourseDetailGridItem

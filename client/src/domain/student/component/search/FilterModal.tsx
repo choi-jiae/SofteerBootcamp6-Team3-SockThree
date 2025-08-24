@@ -1,7 +1,7 @@
 import Modal from "@/shared/components/Modal";
 import Chips from "@/shared/components/Chips";
 import { useEffect, useState } from "react";
-import type { FilterState } from "@/domain/student/page/course/SearchResultPage";
+import type { FilterState } from "@/domain/student/page/search/SearchResultPage.tsx";
 import {
   type CategoryOption,
   type SubOption,
