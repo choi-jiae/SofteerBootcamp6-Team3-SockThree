@@ -475,6 +475,13 @@ public class LectureServiceImpl implements LectureService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public Boolean checkLectureTeacher(Long userId, Long lectureId) {
+        Lecture lecture = getLectureEntity(lectureId);
+
+        return lecture.getTeacher().getId().equals(userId);
+    }
+
     @Override
     public MyStudentStatusWidgetResponse getMyStudentsStatusWidget(Long userId, Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);

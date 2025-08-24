@@ -6,6 +6,8 @@ import com.seniclass.server.domain.auth.service.AuthService;
 import com.seniclass.server.global.exception.CommonException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Encoding;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,7 +27,21 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @Operation(summary = "회원가입 (수강생)")
+    @Operation(
+            summary = "회원가입 (수강생)",
+            description = "수강생으로 회원가입을 합니다.",
+            requestBody =
+                    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                            content =
+                                    @Content(
+                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                                            encoding = {
+                                                @Encoding(
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
+                                                @Encoding(name = "file", contentType = "image/*")
+                                            })))
     @PostMapping(value = "/register/student", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterResponse registerStudent(
@@ -35,7 +51,21 @@ public class AuthController {
         return authService.registerStudent(request, file);
     }
 
-    @Operation(summary = "회원가입 (강사)")
+    @Operation(
+            summary = "회원가입 (강사)",
+            description = "강사로 회원가입을 합니다.",
+            requestBody =
+                    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                            content =
+                                    @Content(
+                                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                                            encoding = {
+                                                @Encoding(
+                                                        name = "request",
+                                                        contentType =
+                                                                MediaType.APPLICATION_JSON_VALUE),
+                                                @Encoding(name = "file", contentType = "image/*")
+                                            })))
     @PostMapping(value = "/register/teacher", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterResponse registerTeacher(
