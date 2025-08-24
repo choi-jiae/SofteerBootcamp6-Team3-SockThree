@@ -2,16 +2,14 @@ import SearchBar from "@/domain/student/component/search/SearchBar";
 import FilterBar from "@/domain/student/component/search/FilterBar";
 import { useNavigate, useSearchParams } from "react-router";
 import SortBar from "@/domain/student/component/search/SortBar";
-import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
 import {
   parseFilterState,
   serializeFilterState,
 } from "@/shared/utils/filterQuery";
-import { useHeartPageData } from "@/domain/student/page/mypage/HeartPage";
-import { useRef } from "react";
-import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
-import type { CourseWithDetail } from "@/shared/types/courseCard";
-import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
+import { getSearchLectures } from "@/domain/student/api/lectures.ts";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
+import { isBeforeDay } from "@/shared/utils/dateUtils.ts";
 
 export type FilterState = {
   query?: string;
@@ -23,45 +21,30 @@ export type FilterState = {
 const SearchResultPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  // 임시로 북마크 데이터 사용
-  const { courseDetailData, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useHeartPageData();
 
-  const loadMoreDiv = useRef<HTMLDivElement>(null);
-
-  useInterSectionObserver({
-    ref: loadMoreDiv,
-    onIntersect: () => {
-      fetchNextPage();
-    },
-    threshold: 0.3,
-    enabled: hasNextPage && !isFetchingNextPage,
-  });
-
-  const handleCardClick = (id: number) => {
-    navigate(`/course/${id}`);
-  };
-
-  const renderCourseCards = (course: CourseWithDetail) => (
-    <CourseDetailGridItem
-      key={course.courseId}
-      courseId={course.courseId}
-      imageUrl={course.imageUrl}
-      teacherName={course.teacherName}
-      title={course.title}
-      rating={course.rating}
-      reviews={course.reviews}
-      price={course.price}
-      days={course.days}
-      isEnded={course.isEnded}
-      isHearted={true}
-      onClick={() => handleCardClick(course.courseId)}
-    />
-  );
-
-  const filterState: FilterState = parseFilterState<FilterState>(searchParams, [
+  const filters: FilterState = parseFilterState<FilterState>(searchParams, [
     "subCategories",
   ]);
+
+  const PAGE_SIZE = 6;
+
+  const { data, fetchNextPage, hasNextPage } = useInfiniteQuery({
+    queryKey: ["searchLectures", filters],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const res = await getSearchLectures(
+        { page: pageParam as number, size: PAGE_SIZE },
+        filters
+      );
+      return res;
+    },
+    getNextPageParam: (last) => {
+      const next = last.pageable?.pageNumber + 1;
+      return next < last.totalPages ? next : undefined;
+    },
+  });
+
+  const results = data?.pages.flatMap((page) => page.content) || [];
 
   const handleFilterChange = (newFilter: FilterState) => {
     setSearchParams(
@@ -71,36 +54,44 @@ const SearchResultPage = () => {
   };
 
   return (
-    <div className="mt-[4rem] flex w-full max-w-[1290px] flex-col gap-[2rem] overflow-scroll">
+    <div
+      id="search-container"
+      className="scrollbar-hide b relative mt-[4rem] flex h-[calc(100vh-4rem)] w-full flex-col gap-[2rem] overflow-scroll"
+    >
       <SearchBar
-        value={filterState.query || ""}
-        onChange={(q) => handleFilterChange({ ...filterState, query: q })}
+        value={filters.query || ""}
+        onChange={(q) => handleFilterChange({ ...filters, query: q })}
       />
 
-      <div className="flex justify-between">
-        <FilterBar
-          filterState={filterState}
-          onFilterChange={handleFilterChange}
-        />
+      <div className="flex max-w-[1300px] justify-between">
+        <FilterBar filterState={filters} onFilterChange={handleFilterChange} />
         <SortBar
-          value={filterState.sort || ""}
+          value={filters.sort || ""}
           onSortChange={(sort) =>
-            handleFilterChange({ ...filterState, sort: sort })
+            handleFilterChange({ ...filters, sort: sort })
           }
         />
       </div>
-      {/*    검색 결과 */}
-      <CourseCardGrid
-        data={courseDetailData}
-        renderCard={renderCourseCards}
-        emptyMessage="검색 결과가 없습니다."
-      />
-      {!isFetchingNextPage && hasNextPage && (
-        <div
-          ref={loadMoreDiv}
-          className="flex h-[3rem] w-full items-center justify-center"
-        />
-      )}
+
+      {/*  검색 결과 보여주는 영역 */}
+      <div className="grid max-w-[1300px] grid-cols-3 gap-[2.125rem]">
+        {results.map((lecture) => (
+          <CourseDetailGridItem
+            courseId={lecture?.LectureId}
+            key={lecture?.LectureId}
+            imageUrl={lecture?.presignedImageURL}
+            teacherName={lecture?.teacherName}
+            title={lecture?.lectureName}
+            days={lecture?.uploadDateList}
+            rating={lecture?.averageRating}
+            reviews={lecture?.reviewCount}
+            price={lecture?.fee}
+            isEnded={isBeforeDay(lecture?.endDate)}
+            onClick={() => navigate(`/course/${lecture?.LectureId}`)}
+          />
+        ))}
+        {hasNextPage && <button onClick={() => fetchNextPage()}>더보기</button>}
+      </div>
     </div>
   );
 };
