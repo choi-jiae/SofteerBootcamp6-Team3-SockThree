@@ -13,14 +13,14 @@ const MyPage = () => {
   const { data: enrollmentCountData } = useEnrollmentCount();
   const { data: enrollmentData } = useEnrollments({ size: 1 });
   const { data: bookmarkData } = useBookmarks({ size: 1 });
-  const {data: myInfoData} = useMyInfo();
+  const { data: myInfoData } = useMyInfo();
 
-  const enrollmentCount = enrollmentCountData?.enrollmentCount;
-  const heartCourseLength = bookmarkData?.totalElements;
+  const enrollmentCount = enrollmentCountData?.enrollmentCount || 0;
+  const heartCourseLength = bookmarkData?.totalElements || 0;
   const firstEnrollmentId = enrollmentData?.content?.[0]?.lectureId;
   const firstHeartCourseId = bookmarkData?.content?.[0]?.lectureId;
-  const { data: firstEnrollmentData } = useLecture(firstEnrollmentId || 0);
-  const { data: firstHeartCourseData } = useLecture(firstHeartCourseId || 0);
+  const { data: firstEnrollmentData } = useLecture(firstEnrollmentId!);
+  const { data: firstHeartCourseData } = useLecture(firstHeartCourseId!);
   const firstHeartCourseThumbnail = firstHeartCourseData?.imageURL;
   const firstEnrollmentThumbnail = firstEnrollmentData?.imageURL;
 
@@ -52,7 +52,7 @@ const MyPage = () => {
   return (
     <div className="flex w-full flex-col items-center gap-[2.25rem] pt-[4.9375rem] pr-[3.125rem] pb-[9.625rem] pl-[1.875rem]">
       <p className="typo-title-0 flex h-[7.125rem] w-full text-left whitespace-pre-line">
-        {myInfoData?.name}님의 공간이에요 <br /> 어떤 정보를 확인해볼까요?
+        {myInfoData?.name}님의 공간이에요 <br /> 강좌들을 확인해보세요!
       </p>
       <hr className="flex h-[.0625rem] w-full text-gray-400" />
 
