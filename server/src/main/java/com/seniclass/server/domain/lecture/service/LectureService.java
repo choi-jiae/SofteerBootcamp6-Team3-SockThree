@@ -32,4 +32,6 @@ public interface LectureService {
     List<RecommendedLectureResponse> getRecommendedLectures(Long userId);
 
     public List<LectureSimpleCardResponse> getTeacherLectures(Long userId);
+
+    Boolean checkLectureTeacher(Long userId, Long lectureId);
 }

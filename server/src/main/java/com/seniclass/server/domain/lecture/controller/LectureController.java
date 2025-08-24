@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -185,5 +186,14 @@ public class LectureController {
     public List<LectureSimpleCardResponse> getTeacherLectures(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
         return lectureService.getTeacherLectures(userId);
+    }
+
+    @Operation(summary = "내 강좌 여부 검사 (강사)", description = "강사가 본인이 생성한 강좌인지 체크합니다.")
+    @GetMapping("/{lectureId}/check")
+    @RequireAuth(roles = {UserRole.TEACHER})
+    public Map<String, Boolean> checkLectureTeacher(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "조회할 강좌 ID") Long lectureId) {
+        return Map.of("isLectureTeacher", lectureService.checkLectureTeacher(userId, lectureId));
     }
 }
