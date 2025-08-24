@@ -19,19 +19,18 @@ interface CourseInfoCardProps {
 
 const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
   return (
-    <div
-      className="relative h-[21.3125rem] w-full rounded-[1.25rem] bg-cover bg-center"
-      style={{
-        backgroundImage: bannerInfo?.presignedImageURL
-          ? `url(${bannerInfo?.presignedImageURL})`
-          : undefined,
-      }}
-    >
-      <div className="absolute inset-0 overflow-hidden rounded-[1.875rem] bg-gradient-to-t from-black to-transparent px-[1.5625rem] py-[1.25rem]">
-        <div className="flex h-full flex-col justify-between text-white">
-          {bannerInfo && BannerTopContainer(bannerInfo)}
-          {bannerInfo && BannerBottomContainer(bannerInfo)}
-        </div>
+    <div className="rounded-[1.25rem]n relative h-[21.3125rem] w-full bg-cover bg-center">
+      <>
+        <img
+          src={bannerInfo?.presignedImageURL}
+          alt="배너 이미지"
+          className="absolute inset-0 h-full w-full rounded-[1.25rem] object-cover"
+        />
+        <div className="absolute inset-0 rounded-[1.25rem] bg-black/50" />
+      </>
+      <div className="absolute inset-0 z-10 flex h-full flex-col justify-between overflow-hidden rounded-[1.25rem] px-[1.5625rem] py-[1.25rem] text-white">
+        {bannerInfo && <BannerTopContainer {...bannerInfo} />}
+        {bannerInfo && <BannerBottomContainer {...bannerInfo} />}
       </div>
     </div>
   );
