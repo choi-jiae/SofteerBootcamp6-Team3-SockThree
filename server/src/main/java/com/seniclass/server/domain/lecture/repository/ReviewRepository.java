@@ -29,6 +29,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     /** 특정 강의의 모든 리뷰 조회 (페이징) */
     Page<Review> findByLectureIdOrderByCreatedDtDesc(Long lectureId, Pageable pageable);
 
+    Page<Review> findByLectureIdInOrderByCreatedDtDesc(List<Long> lectureIds, Pageable pageable);
+
     /** 특정 학생의 특정 강의에 대한 리뷰 조회 */
     Optional<Review> findByStudentIdAndLectureId(Long studentId, Long lectureId);
 
@@ -44,4 +46,11 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     // * 강사 ID로 리뷰 개수 조회 */
     Integer countByLectureTeacherId(Long teacherId);
+
+    @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.lecture.id IN :lectureIds")
+    Double findAverageRatingByLectureIdIn(@Param("lectureIds") List<Long> lectureIds);
+
+    Integer countByLectureIdIn(List<Long> lectureIds);
+
+    List<Review> findByLectureIdInOrderByRatingDescCreatedDtDesc(List<Long> lectureIds, Pageable pageable);
 }
