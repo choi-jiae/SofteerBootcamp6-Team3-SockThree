@@ -97,7 +97,7 @@ const QuestionContent = ({
             aria-expanded={expanded}
             className="typo-label-2 cursor-pointer text-main-600"
           >
-            {!expanded && "더보기"}
+            {!expanded ? "더보기" : "접기"}
           </button>
         )}
       </span>
