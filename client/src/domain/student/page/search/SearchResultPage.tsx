@@ -1,6 +1,11 @@
 import SearchBar from "@/domain/student/component/search/SearchBar.tsx";
 import FilterBar from "@/domain/student/component/search/FilterBar.tsx";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import {
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from "react-router";
 import SortBar from "@/domain/student/component/search/SortBar.tsx";
 import {
   parseFilterState,
@@ -24,6 +29,7 @@ export type FilterState = {
 const SearchResultPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const navType = useNavigationType();
 
   // 강의 카드 클릭 시 상세 페이지로 이동
   const onClickCard = (lectureId?: number) => {
@@ -42,10 +48,11 @@ const SearchResultPage = () => {
 
   useEffect(() => {
     const savedScroll = sessionStorage.getItem("searchContainerScroll");
-    if (containerRef.current && savedScroll) {
+    // 뒤로가기인 경우에만 복원
+    if (containerRef.current && savedScroll && navType === "POP") {
       containerRef.current.scrollTop = parseInt(savedScroll);
     }
-  }, []);
+  }, [navType]);
 
   useEffect(() => {
     return () => {
@@ -56,7 +63,7 @@ const SearchResultPage = () => {
         );
       }
     };
-  }, [location]);
+  }, [location, navType]);
 
   // 필터 상태를 URLSearchParams에서 파싱
   const filters: FilterState = parseFilterState<FilterState>(searchParams, [
