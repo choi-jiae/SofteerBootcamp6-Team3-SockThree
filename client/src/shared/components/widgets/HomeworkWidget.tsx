@@ -37,13 +37,13 @@ const HomeworkWidget = ({ size = "small" }: HomeworkWidgetProps) => {
   if (size === "small") {
     return (
       <div className="flex h-[20.5rem] w-[20.5rem] flex-col rounded-[1.25rem] bg-white px-[1.5625rem] py-[1.625rem]">
+        {/* 해야할 과제 */}
+        {renderToDoHomework(toDoHomework, handleHomework)}
         {!assignmentWidget?.upcomingAssignmentId && (
-          <div className="typo-body-6 flex h-full w-full items-center justify-center text-gray-500">
+          <div className="typo-body-6 flex h-full w-full justify-center text-gray-500">
             아직 과제가 없습니다.
           </div>
         )}
-        {/* 해야할 과제 */}
-        {renderToDoHomework(toDoHomework, handleHomework)}
       </div>
     );
   }
@@ -97,27 +97,32 @@ const renderToDoHomework = (
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-[.625rem]">
           <span className="typo-title-3">과제</span>
-
-          <GradationChip>
-            <div className="flex items-center gap-[.25rem]">
-              <span className="typo-label-0 text-gray-600">과제제출</span>
-              <span className="typo-title-6">D-{toDoHomework.leftDays}</span>
-            </div>
-          </GradationChip>
+          {toDoHomework.Id !== 0 && (
+            <GradationChip>
+              <div className="flex items-center gap-[.25rem]">
+                <span className="typo-label-0 text-gray-600">과제제출</span>
+                <span className="typo-title-6">D-{toDoHomework.leftDays}</span>
+              </div>
+            </GradationChip>
+          )}
         </div>
       </div>
 
-      <div className="h-[.0625rem] w-full bg-gray-300" />
-
       {/* 과제 설명 or 제출 메시지 */}
-      <span className="typo-label-0 text-gray-600">이번 과제</span>
+      {toDoHomework.Id !== 0 && (
+        <>
+          <div className="h-[.0625rem] w-full bg-gray-300" />
 
-      <span className="typo-label-5 h-[6rem] overflow-ellipsis text-gray-700">
-        {toDoHomework.taskDescription}
-      </span>
-      <Button variant="outline" className="w-full" onClick={handleHomework}>
-        과제 제출하기
-      </Button>
+          <span className="typo-label-0 text-gray-600">이번 과제</span>
+
+          <span className="typo-label-5 h-[6rem] overflow-ellipsis text-gray-700">
+            {toDoHomework.taskDescription}
+          </span>
+          <Button variant="outline" className="w-full" onClick={handleHomework}>
+            과제 제출하기
+          </Button>
+        </>
+      )}
     </div>
   );
 };
