@@ -1,9 +1,9 @@
-import React, { useMemo, useState, useCallback } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import React, { useMemo, useState } from "react";
 import GradationChip from "@/shared/components/GradationChip";
 import type { Components } from "@/shared/types/openapi-type";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { formatDate } from "@/shared/utils/dateUtils";
+import { useCreateAnswer } from "@/shared/api/qna.ts";
 
 type Question = NonNullable<
   Components["schemas"]["PageLectureQnaResponse"]["content"]
@@ -26,11 +26,26 @@ const InstructorQuestionItem: React.FC<Props> = ({
   answeredAt,
 }) => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
-  const qc = useQueryClient();
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { mutate: onSubmitAnswer, isPending } = useCreateAnswer(id);
 
   const [expanded, setExpanded] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState("");
+
+  const handleSubmit = () => {
+    const trimmed = draft.trim();
+    if (!trimmed) return;
+
+    onSubmitAnswer(trimmed, {
+      onSuccess: () => {
+        setDraft("");
+        setEditorOpen(false);
+      },
+    });
+  };
 
   const isLong = questionContent.length > MAX_PREVIEW_LEN;
   const previewText = useMemo(
@@ -41,51 +56,6 @@ const InstructorQuestionItem: React.FC<Props> = ({
     [isLong, questionContent]
   );
   const displayedText = expanded ? questionContent : previewText;
-
-  const postAnswer = useCallback(
-    async (vars: { qnaId: number; content: string }) => {
-      if (!lectureId) throw new Error("lectureId가 없습니다.");
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/lectures/${lectureId}/qna/${vars.qnaId}/answer`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: vars.content }),
-        }
-      );
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(text || `답변 등록 실패 (status ${res.status})`);
-      }
-    },
-    [lectureId]
-  );
-
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: postAnswer,
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ["lectureQna", lectureId] });
-      setDraft("");
-    },
-  });
-
-  const handleSubmit = useCallback(async () => {
-    const trimmed = draft.trim();
-    if (!trimmed || isPending) return;
-    await mutateAsync({ qnaId: id, content: trimmed });
-  }, [draft, id, isPending, mutateAsync]);
-
-  const handleTextareaKeyDown: React.KeyboardEventHandler<
-    HTMLTextAreaElement
-  > = (e) => {
-    const metaEnter =
-      (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "enter";
-    if (metaEnter) {
-      e.preventDefault();
-      void handleSubmit();
-    }
-  };
 
   return (
     <li className="list-none rounded-20 bg-white p-[1rem]">
@@ -111,7 +81,6 @@ const InstructorQuestionItem: React.FC<Props> = ({
           </time>
         </header>
 
-        {/* 메타 */}
         <div className="flex justify-between">
           <div className="typo-label-3 text-gray-800">
             작성자: {studentName}
@@ -173,7 +142,6 @@ const InstructorQuestionItem: React.FC<Props> = ({
                   maxLength={2000}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={handleTextareaKeyDown}
                 />
                 <div className="flex items-center justify-end">
                   <div className="flex items-center gap-[0.5rem]">
@@ -181,7 +149,6 @@ const InstructorQuestionItem: React.FC<Props> = ({
                       type="button"
                       onClick={() => setDraft("")}
                       className="typo-label-0 w-fit cursor-pointer rounded-10 border-[1px] border-gray-200 bg-white px-[1rem] py-[0.5rem] text-gray-500 shadow-bg hover:bg-gray-100 focus:outline-none"
-                      disabled={isPending || draft.length === 0}
                     >
                       지우기
                     </button>
@@ -191,7 +158,7 @@ const InstructorQuestionItem: React.FC<Props> = ({
                       className="typo-label-0 w-fit cursor-pointer rounded-10 border-[1px] border-blue-200 bg-gradient-to-l from-blue-300 to-main-200 px-[1rem] py-[0.5rem] text-white shadow-main"
                       disabled={isPending || draft.trim().length === 0}
                     >
-                      {isPending ? "작성 중..." : "답변 등록"}
+                      답변 등록
                     </button>
                   </div>
                 </div>
