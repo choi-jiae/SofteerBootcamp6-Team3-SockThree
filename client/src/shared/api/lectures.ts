@@ -83,14 +83,16 @@ const streamVideo = (lectureId: number, chapterId: number, videoId: number) =>
   );
 
 // 동영상 스트리밍 쿠키 리프레시 요청
-const refreshVideoSignedCookie = (
+const refreshVideoSignedCookie = async (
   lectureId: number,
   chapterId: number,
   videoId: number
-) =>
-  lectureApi.post<void, void>(
+) => {
+  await lectureApi.post<void, void>(
     `/${lectureId}/chapters/${chapterId}/video/${videoId}/refresh`
   );
+  return { success: true, timestamp: Date.now() };
+};
 // ========================
 //  * lectures API 훅 정의 *
 // ========================
