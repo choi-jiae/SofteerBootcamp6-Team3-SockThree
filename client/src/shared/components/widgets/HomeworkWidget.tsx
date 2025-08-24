@@ -3,6 +3,7 @@ import Button from "@/shared/components/Button";
 import GradationChip from "@/shared/components/GradationChip";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { differenceInCalendarDays } from "date-fns";
+import { useNavigate } from "react-router";
 
 interface Homework {
   Id: number;
@@ -84,6 +85,10 @@ const HomeworkWidget = ({ size = "small" }: HomeworkWidgetProps) => {
 };
 
 const renderToDoHomework = (toDoHomework: Homework) => {
+  const navigate = useNavigate();
+  const handleHomework = () => {
+    navigate(`../assignments`);
+  };
   return (
     <div className="flex h-full w-full cursor-default flex-col gap-[1.5rem]">
       <div className="flex items-center justify-between">
@@ -107,7 +112,7 @@ const renderToDoHomework = (toDoHomework: Homework) => {
       <span className="typo-label-5 h-[6rem] overflow-ellipsis text-gray-700">
         {toDoHomework.taskDescription}
       </span>
-      <Button variant="outline" className="w-full">
+      <Button variant="outline" className="w-full" onClick={handleHomework}>
         과제 제출하기
       </Button>
     </div>
