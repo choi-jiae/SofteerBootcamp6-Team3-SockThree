@@ -7,7 +7,10 @@ const assignmentsApi = createApi("/assignments");
 
 /* Assignment 관련 타입 정의 */
 type Pageable = Components["schemas"]["Pageable"];
-type FeedbackUpdateRequest = Components["schemas"]["FeedbackUpdateRequest"];
+type FeedbackUpdateRequest = { feedback: string }; // 스웨거 오류로 직접 정의
+export type AssignmentCreateRequest =
+  Components["schemas"]["AssignmentCreateRequest"];
+// type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
 type AssignmentSubmissionResponse =
   Components["schemas"]["AssignmentSubmissionResponse"];
 type PageAssignmentSubmissionResponse =
@@ -18,10 +21,14 @@ const updateFeedback = (
   submissionId: number,
   request: FeedbackUpdateRequest
 ) => {
-  return assignmentsApi.put<
+  return assignmentsApi.post<
     AssignmentSubmissionResponse,
     FeedbackUpdateRequest
-  >(`submissions/${submissionId}/feedback`, request);
+  >(`/submissions/${submissionId}/feedback`, request, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 };
 
 // 특정 과제의 모든 제출 조회
@@ -30,41 +37,43 @@ const getSubmissionsByAssignment = (
   assignmentId: number
 ) => {
   return assignmentsApi.get<PageAssignmentSubmissionResponse>(
-    `/assignments/${assignmentId}/submissions`,
-    { pageable }
+    `/${assignmentId}/submissions`,
+    pageable
   );
 };
 
 /* Assignment */
-// 과제 수정 - 백엔드 수정 요청
-// const updateAssignment = (
-//   assignmentId: number,
-// ) => {
-//   return assignmentsApi.put<AssignmentResponse, void>(
-//     `/${assignmentId}`,
-//   );
-// }
 
 // 과제 삭제
-const deleteAssignment = (assignmentId: number) => {
+export const deleteAssignment = (assignmentId: number) => {
   return assignmentsApi.del<void>(`/${assignmentId}`);
 };
 
-// 과제 생성 - 백엔드 수정 요청
-// const createAssignment = (request: Components["schemas"]["AssignmentRequest"]) => {
-//   return assignmentsApi.post<AssignmentResponse, Components["schemas"]["AssignmentRequest"]>(
-//     "",
-//     request
-//   );
-// };
-
-export const useUpdateFeedback = (
-  submissionId: number,
-  request: FeedbackUpdateRequest
+export const createAssignment = (
+  request: AssignmentCreateRequest,
+  file: File
 ) => {
+  const formData = new FormData();
+
+  if (!file) {
+    throw new Error("File is required for assignment creation");
+  }
+  formData.append("file", file);
+  formData.append(
+    "request",
+    new Blob([JSON.stringify(request)], {
+      type: "application/json",
+    })
+  );
+  return assignmentsApi.post<void, FormData>("", formData);
+};
+
+export const useUpdateFeedback = (submissionId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => updateFeedback(submissionId, request),
+    mutationFn: (feedback: FeedbackUpdateRequest) => {
+      return updateFeedback(submissionId, feedback);
+    },
     onSuccess: () => {
       qc.invalidateQueries({
         queryKey: ["submissionsByAssignment", submissionId],
@@ -78,7 +87,7 @@ export const useSubmissionsByAssignment = (
   pageable: Pageable
 ) => {
   return useQuery({
-    queryKey: ["submissionsByAssignment", assignmentId, pageable],
+    queryKey: ["submissionsByAssignment", assignmentId],
     queryFn: () => getSubmissionsByAssignment(pageable, assignmentId),
     enabled: !!assignmentId,
   });
@@ -91,6 +100,26 @@ export const useDeleteAssignment = (assignmentId: number) => {
     onSuccess: () => {
       qc.invalidateQueries({
         queryKey: ["assignments"],
+      });
+    },
+  });
+};
+
+export const useCreateAssignment = (lectureId: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      request,
+      file,
+    }: {
+      request: AssignmentCreateRequest;
+      file: File;
+    }) => {
+      return createAssignment(request, file);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({
+        queryKey: ["assignments", "lecture", lectureId],
       });
     },
   });
