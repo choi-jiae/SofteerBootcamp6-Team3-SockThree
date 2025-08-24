@@ -1,10 +1,15 @@
 package com.seniclass.server.domain.student.service;
 
 import com.seniclass.server.domain.auth.service.AuthContext;
+import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Lecture;
+import com.seniclass.server.domain.lecture.domain.UploadTime;
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
+import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.service.UploadTimeService;
 import com.seniclass.server.domain.student.domain.LectureEnrollment;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.dto.request.LectureEnrollmentRequest;
@@ -14,7 +19,10 @@ import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -33,17 +41,21 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
     private final StudentRepository studentRepository;
     private final LectureRepository lectureRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final S3Service s3Service;
+    private final UploadTimeService uploadTimeService;
+    private final ReviewRepository reviewRepository;
 
     /** 현재 로그인한 학생의 수강 중인 강의 목록 조회 */
     @Override
-    public Page<LectureEnrollmentResponse> getCurrentStudentEnrollments(Pageable pageable) {
+    public Page<LectureSimpleCardResponse> getCurrentStudentEnrollments(Pageable pageable) {
         Long studentId = AuthContext.getCurrentUserId();
 
         Page<LectureEnrollment> enrollments =
                 lectureEnrollmentRepository.findByStudentIdOrderByCreatedDtDesc(
                         studentId, pageable);
 
-        return enrollments.map(this::toResponse);
+        return enrollments.map(
+                enrollment -> mapToLectureSimpleCardResponse(enrollment.getLecture()));
     }
 
     /** 강의 수강 등록 */
@@ -194,5 +206,27 @@ public class LectureEnrollmentServiceImpl implements LectureEnrollmentService {
                 enrollment.getLecture().getEndDate(),
                 enrollment.getLecture().getFee(),
                 enrollment.getCreatedDt());
+    }
+
+    private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
+        String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lecture.getId());
+        Integer reviewCount = reviewRepository.countByLectureId(lecture.getId());
+
+        return new LectureSimpleCardResponse(
+                lecture.getId(),
+                presignedImageUrl,
+                lecture.getTeacher().getName(),
+                lecture.getName(),
+                uploadDays,
+                averageRating,
+                reviewCount,
+                lecture.getFee(),
+                lecture.getStartDate(),
+                lecture.getEndDate());
     }
 }
