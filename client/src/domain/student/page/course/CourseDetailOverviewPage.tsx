@@ -12,7 +12,9 @@ const CourseDetailOverviewPage = () => {
       <InstructorInfoWidget size="large" />
       <div className="flex min-h-[200px] w-full flex-col gap-[0.5rem] rounded-2xl bg-white p-[1.5rem]">
         <div className="typo-body-4">강좌 상세 소개</div>
-        <div>{courseInfo?.instruction}</div>
+        <div className="leading-5 whitespace-pre-wrap">
+          {courseInfo?.description}
+        </div>
       </div>
     </div>
   );
