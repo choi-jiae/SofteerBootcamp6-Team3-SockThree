@@ -105,7 +105,7 @@ const BannerBottomContainer = ({
           text={
             maxStudentCount - enrolledStudentCount !== 0
               ? `${maxStudentCount - enrolledStudentCount}명 남았어요`
-              : "정원이 모두 찼어요"
+              : "모집 인원 마감"
           }
         />
         <div className="flex flex-row gap-[.9375rem]">
