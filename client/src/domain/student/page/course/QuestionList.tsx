@@ -6,12 +6,15 @@ import CheckIcon from "@/assets/icons/default/mint-check.svg?react";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
 import InstructorQuestionItem from "@/domain/student/page/course/InstructorQuestionItem.tsx";
 import QuestionItem from "@/domain/student/page/course/QuestionItem.tsx";
+import { useSearchParams } from "react-router";
 
 const PAGE_SIZE = 4;
 
 const QuestionList = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
   const { userType } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterParam = searchParams.get("filter"); // "my" || null
 
   const [expandedQuestionIds, setExpandedQuestionIds] = useState<
     Record<number, boolean>
@@ -20,15 +23,14 @@ const QuestionList = () => {
     setExpandedQuestionIds((prev) => ({ ...prev, [qId]: !prev[qId] }));
   };
 
-  const [showOnlyMyQuestions, setShowOnlyMyQuestions] = useState(false);
-  const mine = userType === "student" && showOnlyMyQuestions;
+  const mine = userType === "student" && filterParam === "my";
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useInfiniteQuery({
       queryKey: mine ? [lectureId, "qna", "my"] : [lectureId, "qna"],
       queryFn: async ({ pageParam = 0 }) => {
         if (mine) {
-          return getMyQna({ page: pageParam, size: PAGE_SIZE });
+          return getMyQna(lectureId ?? 0, { page: pageParam, size: PAGE_SIZE });
         }
         return getQnaByLecture(lectureId ?? 0, {
           page: pageParam,
@@ -48,8 +50,14 @@ const QuestionList = () => {
     <div>
       {userType === "student" && (
         <Filter
-          showOnlyMyQuestions={showOnlyMyQuestions}
-          setShowOnlyMyQuestions={setShowOnlyMyQuestions}
+          checked={mine}
+          onToggle={() => {
+            const next = new URLSearchParams(searchParams);
+            if (mine)
+              next.delete("filter"); // 전체 보기
+            else next.set("filter", "my"); // 내 질문만
+            setSearchParams(next, { replace: true });
+          }}
         />
       )}
 
@@ -58,7 +66,7 @@ const QuestionList = () => {
           questions.map((q: any) => (
             <QuestionItem
               key={q.id}
-              expanded={!!expandedQuestionIds[q.id]}
+              expanded={expandedQuestionIds[q.id]}
               onToggle={toggleQuestionItem}
               {...q}
             />
@@ -75,7 +83,7 @@ const QuestionList = () => {
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
           >
-            {isFetchingNextPage ? "불러오는 중…" : "더보기"}
+            더보기
           </button>
         )}
       </div>
@@ -86,18 +94,18 @@ const QuestionList = () => {
 export default QuestionList;
 
 const Filter = ({
-  showOnlyMyQuestions,
-  setShowOnlyMyQuestions,
+  checked,
+  onToggle,
 }: {
-  showOnlyMyQuestions: boolean;
-  setShowOnlyMyQuestions: (value: boolean) => void;
+  checked: boolean;
+  onToggle: () => void;
 }) => (
   <div
     className="flex cursor-pointer items-center pb-[1rem]"
-    onClick={() => setShowOnlyMyQuestions(!showOnlyMyQuestions)}
+    onClick={onToggle}
   >
     <div className="h-[20px] w-[20px] rounded-sm border border-main-500">
-      {showOnlyMyQuestions && <CheckIcon className="h-fit w-fit" />}
+      {checked && <CheckIcon className="h-fit w-fit" />}
     </div>
     <label className="text-md ms-2 cursor-pointer font-medium text-gray-900">
       내 질문만 보기
