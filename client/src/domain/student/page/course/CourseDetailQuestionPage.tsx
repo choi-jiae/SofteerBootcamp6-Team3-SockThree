@@ -4,14 +4,12 @@ import QuestionList from "@/domain/student/page/course/QuestionList.tsx";
 
 const CourseDetailQuestionPage = () => {
   const { userType } = useAuth();
+  const title = userType === "student" ? "질문 등록하기" : "질문 확인하기";
+
   return (
     <>
-      {userType === "student" && (
-        <>
-          <h1 className="typo-title-5 mb-[1rem]">질문 등록하기</h1>
-          <QuestionForm />
-        </>
-      )}
+      <h1 className="typo-title-5 mb-[1rem]">{title}</h1>
+      {userType === "student" && <QuestionForm />}
       <QuestionList />
     </>
   );

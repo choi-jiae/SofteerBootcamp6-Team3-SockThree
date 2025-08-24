@@ -13,6 +13,12 @@ type PageLectureQnaResponse = components["schemas"]["PageLectureQnaResponse"];
 export const getQna = (qnaId: number) =>
   qnaApi.get<Components["schemas"]["LectureQnaResponse"]>(`/${qnaId}`);
 
+export const getMyQna = (lectureId: number, pageable: Pageable) =>
+  qnaApi.get<Components["schemas"]["PageLectureQnaResponse"]>(
+    `/lectures/${lectureId}/my`,
+    pageable
+  );
+
 export const postQna = (data: Components["schemas"]["LectureQnaRequest"]) =>
   qnaApi.post<
     Components["schemas"]["LectureQnaResponse"],
