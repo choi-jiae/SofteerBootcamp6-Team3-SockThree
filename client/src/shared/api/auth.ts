@@ -67,3 +67,20 @@ export const useLogin = () => {
     },
   });
 };
+
+export const useLogout = () => {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+
+  return useMutation<void, Error, void>({
+    mutationFn: logout,
+    onSuccess: () => {
+      token.clear();
+      qc.removeQueries({ queryKey: ["token", "role"] });
+      qc.removeQueries({ queryKey: ["validate"] });
+
+      // 로그인 페이지로 이동
+      navigate("/login");
+    },
+  });
+};
