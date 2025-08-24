@@ -479,9 +479,9 @@ public class LectureServiceImpl implements LectureService {
     public Boolean checkLectureTeacher(Long userId, Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);
 
-        return lecture.getTeacher().getId().equals(userId); 
+        return lecture.getTeacher().getId().equals(userId);
     }
-  
+
     @Override
     public MyStudentStatusWidgetResponse getMyStudentsStatusWidget(Long userId, Long lectureId) {
         Lecture lecture = getLectureEntity(lectureId);
