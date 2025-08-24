@@ -64,4 +64,6 @@ ORDER BY l.startDate ASC
     List<Lecture> findAllBySubCategoryMainCategoryId(Long mainCategoryId);
 
     List<Lecture> findAllByTeacherId(Long teacherId);
+
+    List<Lecture> findByName(String name);
 }
