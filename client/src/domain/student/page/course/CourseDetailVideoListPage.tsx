@@ -34,12 +34,11 @@ const CourseDetailVideoListPage = () => {
       ) : (
         <div className="flex w-full flex-col gap-[1.5rem]">
           <>
-            {isBeforeDay(new Date(), lectureData?.endDate) &&
-              !checkEnrollment?.isEnrrolled && (
-                <p className="typo-body-5 mb-[0.75rem] text-gray-600">
-                  강좌 수강생만 강의를 시청할 수 있어요.
-                </p>
-              )}
+            {!checkEnrollment?.isEnrolled && (
+              <p className="typo-body-5 mb-[0.75rem] text-gray-600">
+                강좌 수강생만 강의를 시청할 수 있어요.
+              </p>
+            )}
           </>
           <>
             {isBeforeDay(lectureData?.endDate) && (
