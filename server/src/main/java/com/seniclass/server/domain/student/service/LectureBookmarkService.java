@@ -1,5 +1,6 @@
 package com.seniclass.server.domain.student.service;
 
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.student.dto.request.LectureBookmarkRequest;
 import com.seniclass.server.domain.student.dto.response.LectureBookmarkResponse;
 import org.springframework.data.domain.Page;
@@ -8,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 public interface LectureBookmarkService {
 
     /** 현재 로그인한 학생의 북마크한 강의 목록 조회 */
-    Page<LectureBookmarkResponse> getCurrentStudentBookmarks(Pageable pageable);
+    Page<LectureSimpleCardResponse> getCurrentStudentBookmarks(Pageable pageable);
 
     /** 강의 북마크 추가 */
     LectureBookmarkResponse addBookmark(LectureBookmarkRequest request);
