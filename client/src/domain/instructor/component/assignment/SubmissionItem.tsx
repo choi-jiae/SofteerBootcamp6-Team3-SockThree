@@ -57,9 +57,9 @@ const SubmissionItem = ({
               e.stopPropagation();
               onDownload(assignment.fileUrl, assignment.studentName);
             }}
-            className="typo-label-2 rounded-md bg-main-100 px-3 py-2 text-main-700 transition-colors hover:bg-main-200"
+            className="typo-label-2 cursor-pointer rounded-xl bg-gray-100 px-3 py-2 text-gray-800 outline-1 outline-gray-300 transition-colors hover:bg-gray-200"
           >
-            📎 파일 다운로드
+            파일 다운로드
           </button>
 
           <svg

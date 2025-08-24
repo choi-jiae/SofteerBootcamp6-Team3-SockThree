@@ -13,6 +13,7 @@ export interface CourseWithProgress extends Course {
 }
 
 export interface CourseWithDetail extends Course {
+  isApplyEnd: boolean;
   rating: number;
   reviews: number;
   price: number;

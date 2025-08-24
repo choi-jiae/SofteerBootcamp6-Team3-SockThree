@@ -2,8 +2,12 @@ import type { StudentAssignment } from "@/domain/student/page/assignment/Student
 import MyAssignment from "@/domain/student/page/assignment/MyAssignment";
 import { differenceInCalendarDays } from "date-fns";
 
-import { useCheckSubmissionStatus } from "@/domain/student/api/assignments";
+import {
+  useCheckSubmissionStatus,
+  useMySubmissionByAssignment,
+} from "@/domain/student/api/assignments";
 import { useEffect, useRef } from "react";
+import GradationChip from "@/shared/components/GradationChip";
 
 interface StudentAssignmentItemProps {
   assignment: StudentAssignment;
@@ -21,6 +25,10 @@ const StudentAssignmentItem = ({
   const { data: checkSubmissionStatus } = useCheckSubmissionStatus(
     assignment.id
   );
+  const { data: mySubmission } = useMySubmissionByAssignment(
+    assignment.id,
+    checkSubmissionStatus?.isSubmitted || false
+  );
 
   const itemRef = useRef<HTMLDivElement>(null);
 
@@ -28,8 +36,8 @@ const StudentAssignmentItem = ({
     if (isExpanded && itemRef.current) {
       setTimeout(() => {
         itemRef.current?.scrollIntoView({
-          behavior: "smooth", // 부드러운 스크롤
-          block: "nearest", // 전체 항목이 보이도록
+          behavior: "smooth",
+          block: "nearest",
           inline: "nearest",
         });
       }, 100);
@@ -53,10 +61,14 @@ const StudentAssignmentItem = ({
     const conditions: { when: boolean; text: string; className: string }[] = [
       {
         when: isSubmitted,
-        text: "제출완료",
-        className: "bg-green-100 text-green-700",
+        text: "제출 완료",
+        className: "bg-main-200 text-gray-800",
       },
-      { when: isOverdue, text: "마감됨", className: "bg-red-100 text-red-700" },
+      {
+        when: isOverdue,
+        text: "마감됨",
+        className: "bg-gray-100 text-gray-600",
+      },
       {
         when: isDueToday,
         text: "오늘 마감",
@@ -91,7 +103,7 @@ const StudentAssignmentItem = ({
       >
         <div className="flex items-center gap-4">
           <div>
-            <h3 className="typo-body-1 mb-1 font-medium text-gray-900">
+            <h3 className="typo-title-5 mb-1 text-gray-900">
               {assignment.title}
             </h3>
             <p className="typo-label-2 text-gray-500">
@@ -101,9 +113,14 @@ const StudentAssignmentItem = ({
         </div>
 
         <div className="flex items-center gap-3">
+          {mySubmission?.feedback && (
+            <GradationChip>
+              <span className="typo-label-4">피드백 완료</span>
+            </GradationChip>
+          )}
           {/* 상태 배지 */}
           <span
-            className={`typo-caption rounded-full px-3 py-1 ${statusBadge.className}`}
+            className={`typo-label-4 rounded-10 px-[0.4rem] py-[0.4rem] ${statusBadge.className}`}
           >
             {statusBadge.text}
           </span>
@@ -113,7 +130,7 @@ const StudentAssignmentItem = ({
               e.stopPropagation();
               onDownload(assignment.fileDownloadLink);
             }}
-            className="typo-label-2 rounded-xl bg-main-100 px-3 py-2 text-main-700 transition-colors hover:bg-main-200"
+            className="typo-label-2 cursor-pointer rounded-xl bg-gray-100 px-3 py-2 text-gray-800 outline-1 outline-gray-300 transition-colors hover:bg-gray-200"
           >
             파일 다운로드
           </button>
@@ -137,7 +154,7 @@ const StudentAssignmentItem = ({
           <div className="space-y-4 p-5">
             {/* 과제 상세 내용 */}
             <div className="rounded-lg bg-white p-5">
-              <h4 className="typo-body-3 mb-2 flex items-center gap-2 font-medium text-gray-700">
+              <h4 className="typo-title-5 mb-2 flex items-center gap-2 text-gray-700">
                 과제 내용
               </h4>
               <p className="typo-label-2 leading-relaxed whitespace-pre-wrap text-gray-600">
@@ -147,9 +164,6 @@ const StudentAssignmentItem = ({
 
             {/* 내 과제 제출 현황 */}
             <div className="rounded-lg bg-white p-5">
-              <h4 className="typo-title-5 mb-3 flex items-center gap-2 text-gray-700">
-                내 제출 현황
-              </h4>
               <MyAssignment
                 assignmentId={assignment.id}
                 assignmentTitle={assignment.title}

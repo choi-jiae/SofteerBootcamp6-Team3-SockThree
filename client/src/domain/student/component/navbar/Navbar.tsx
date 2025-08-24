@@ -1,5 +1,6 @@
 import Logo from "@/assets/logo/logo.svg?react";
 import Button from "@/shared/components/Button";
+import { useLogout } from "@/shared/api/auth";
 
 interface NavbarProps {
   myPageItem: React.ReactNode;
@@ -7,6 +8,12 @@ interface NavbarProps {
 }
 
 const Navbar = ({ myPageItem, children }: NavbarProps) => {
+  const logout = useLogout();
+
+  const handleLogout = () => {
+    logout.mutate();
+  };
+
   return (
     <aside className="sticky top-0 ml-[2.625rem] flex h-screen w-[6.8125rem] flex-col items-center justify-between bg-transparent pt-[4.5625rem] pb-[5.9431rem]">
       <div className="flex flex-col items-center justify-between gap-[2.25rem]">
@@ -27,7 +34,7 @@ const Navbar = ({ myPageItem, children }: NavbarProps) => {
         <ul className="flex flex-col items-center">{myPageItem}</ul>
 
         {/* 로그아웃 버튼 */}
-        <Button variant="ghost" size="xs">
+        <Button variant="ghost" size="xs" onClick={handleLogout}>
           로그아웃
         </Button>
       </div>

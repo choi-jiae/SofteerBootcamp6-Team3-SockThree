@@ -883,6 +883,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/qna/lectures/{lectureId}/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 특정 강의에 대한 내 질문 목록 조회 (수강생)
+         * @description 특정 강의에 대한 현재 학생의 질문 목록을 조회합니다.
+         */
+        get: operations["getCurrentStudentQuestionsByLecture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/widgets/teacher": {
         parameters: {
             query?: never;
@@ -3786,24 +3806,6 @@ export interface components {
              */
             averageMaxStudent: number;
         };
-        PageLectureBookmarkResponse: {
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            /** Format: int32 */
-            size?: number;
-            content?: components["schemas"]["LectureBookmarkResponse"][];
-            /** Format: int32 */
-            number?: number;
-            sort?: components["schemas"]["SortObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
-            pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
-            empty?: boolean;
-        };
         ValidateResponse: {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER" | "ADMIN";
@@ -4693,7 +4695,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageLectureEnrollmentResponse"];
+                    "*/*": components["schemas"]["PageLectureSimpleCardResponse"];
                 };
             };
         };
@@ -4763,7 +4765,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageLectureBookmarkResponse"];
+                    "*/*": components["schemas"]["PageLectureSimpleCardResponse"];
                 };
             };
         };
@@ -5358,6 +5360,31 @@ export interface operations {
         };
     };
     getQuestionsByLecture: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path: {
+                /** @description 강의 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLectureQnaResponse"];
+                };
+            };
+        };
+    };
+    getCurrentStudentQuestionsByLecture: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];

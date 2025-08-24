@@ -273,7 +273,6 @@ const UploadAssignmentModal = ({
                         ? "border-red-300 bg-red-50"
                         : "border-gray-200 hover:border-gray-300 focus:bg-white"
                     }`}
-                    required
                   />
                 </div>
                 {errors.dueDate && (
@@ -359,7 +358,7 @@ const UploadAssignmentModal = ({
         ref={fileInputRef}
         onChange={handleFileChange}
         hidden
-        accept=".pdf,.doc,.docx,.hwp,.zip,.rar"
+        accept=".pdf,.doc,.docx,.hwp,.zip,.rar,.png,.jpg,.jpeg"
       />
     </>
   );

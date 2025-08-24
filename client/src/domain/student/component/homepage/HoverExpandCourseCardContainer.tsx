@@ -31,8 +31,6 @@ const HoverExpandCourseCardView = () => {
     );
   };
 
-  console.log("toCardDataVM", toCardDataVM(), nearlyFullLecturesData);
-
   return (
     <div className="flex h-[21.3125rem] w-full flex-row items-center justify-center gap-2 px-4">
       {toCardDataVM().map((card, index) => (

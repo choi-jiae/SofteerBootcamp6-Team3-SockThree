@@ -35,6 +35,12 @@ export const calculateDDay = (
 };
 
 // before 계산 함수
+/**
+ * targetDate가 cmp보다 이전인지 여부를 반환
+ * @param targetDate 비교할 날짜 (Date | string | number | undefined)
+ * @param cmp 비교 기준 날짜 (Date | string | number | undefined)
+ */
+
 export const isBeforeDay = (
   targetDate: Date | string | number | undefined,
   cmp?: Date | string | number

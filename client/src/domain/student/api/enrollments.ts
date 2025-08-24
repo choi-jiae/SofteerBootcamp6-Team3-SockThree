@@ -8,7 +8,7 @@ import {
   useQueries,
 } from "@tanstack/react-query";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
-import { getLecture, getLectureCurriculum } from "@/shared/api/lectures";
+import { getLectureCurriculum } from "@/shared/api/lectures";
 import { getCurrentStudentProgressByLecture } from "@/domain/student/api/videos";
 
 /* endpoint 정의 */
@@ -22,6 +22,8 @@ type PageLectureEnrollmentResponse =
   Components["schemas"]["PageLectureEnrollmentResponse"];
 type LectureEnrollmentResponse =
   Components["schemas"]["LectureEnrollmentResponse"];
+type PageLectureSimpleCardResponse =
+  Components["schemas"]["PageLectureSimpleCardResponse"];
 
 export interface InfiniteEnrollmentResponse {
   pages: PageLectureEnrollmentResponse[];
@@ -30,7 +32,7 @@ export interface InfiniteEnrollmentResponse {
 
 // 내 수강 강의 목록 조회
 const getEnrollments = (pageable: Pageable) =>
-  enrollmentsApi.get<PageLectureEnrollmentResponse>("", pageable);
+  enrollmentsApi.get<PageLectureSimpleCardResponse>("", pageable);
 
 // 강의 수강 등록
 const createEnrollments = (data: LectureEnrollmentRequest) =>
@@ -121,17 +123,8 @@ export const useInfiniteEnrollments = (size = 6) => {
   // 모든 페이지에서 lectureId 추출
   const allLectureIds =
     enrollmentsQuery.data?.pages.flatMap(
-      (page) => page.content?.map((bookmark) => bookmark.lectureId) || []
+      (page) => page.content?.map((lecture) => lecture.LectureId) || []
     ) || [];
-
-  // 각 강의의 상세 정보 조회
-  const lectureQueries = useQueries({
-    queries: allLectureIds.map((lectureId) => ({
-      queryKey: ["lecture", lectureId],
-      queryFn: () => getLecture(lectureId),
-      enabled: !!lectureId,
-    })),
-  });
 
   // 각 강의의 curriculum 조회
   const lectureCurriculumQueries = useQueries({
@@ -153,7 +146,6 @@ export const useInfiniteEnrollments = (size = 6) => {
 
   return {
     enrollmentsQuery,
-    lectureQueries,
     lectureCurriculumQueries,
     videoProgressQueries,
     fetchNextPage: enrollmentsQuery.fetchNextPage,

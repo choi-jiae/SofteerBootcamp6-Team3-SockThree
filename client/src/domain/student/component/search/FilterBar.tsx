@@ -1,7 +1,8 @@
 import useModal from "@/shared/hook/useModal";
 import FilterModal from "@/domain/student/component/search/FilterModal";
 import FilterButton from "@/domain/student/component/search/FilterButton";
-import type { FilterState } from "@/domain/student/page/course/SearchResultPage";
+import type { FilterState } from "@/domain/student/page/search/SearchResultPage.tsx";
+import ResetButton from "@/domain/student/component/search/ResetButton.tsx";
 
 interface FilterBarProps {
   filterState: FilterState;
@@ -14,8 +15,17 @@ const FilterBar = ({ filterState, onFilterChange }: FilterBarProps) => {
     filterState.category || filterState.subCategories.length > 0
   );
 
+  const handleReset = () => {
+    onFilterChange({
+      ...filterState,
+      category: undefined, // 필요하면 '' 로 변경 가능
+      subCategories: [],
+    });
+  };
+
   return (
     <div className="flex items-center gap-2">
+      <ResetButton onClick={handleReset} />
       <FilterButton onClick={openModal} isActive={hasFilter} />
       {hasFilter && (
         <>

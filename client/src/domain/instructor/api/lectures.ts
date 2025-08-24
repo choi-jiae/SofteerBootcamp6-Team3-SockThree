@@ -32,7 +32,7 @@ export type WidgetSettingUpdateRequest =
 export type MyLectureStatusWidgetResponse =
   Components["schemas"]["MyLectureStatusWidgetResponse"];
 export type LectureSimpleCardResponse =
-  Components["schemas"]["LectureSimpleCardResponse"][];
+  Components["schemas"]["LectureSimpleCardResponse"];
 
 /* Video 관련 타입 정의 */
 type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];
@@ -84,7 +84,7 @@ const getMyLectureStatusWidget = (lectureId: number) =>
   );
 
 const getTeacherLectures = () =>
-  lecturesApi.get<LectureSimpleCardResponse>("/teacher");
+  lecturesApi.get<LectureSimpleCardResponse[]>("/teacher");
 
 /* Widget Setting */
 // 위젯 설정 수정
