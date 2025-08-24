@@ -1,9 +1,12 @@
 import Button from "@/shared/components/Button";
 import renderBullets from "@/shared/components/widgets/renderBullet";
 import { type QnaItem, useQnaWidget } from "@/shared/api/lectures";
-import { useNavigate, useParams } from "react-router";
-import React, { useRef } from "react";
-import { useCreateQuestion } from "@/domain/student/api/qna.ts";
+import { useNavigate } from "react-router";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  getQnaByLecture,
+  useCreateQuestion,
+} from "@/domain/student/api/qna.ts";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
 interface QuestionWidgetProps {
@@ -11,19 +14,37 @@ interface QuestionWidgetProps {
 }
 
 const QuestionWidget = ({ size }: QuestionWidgetProps) => {
-  const { courseId: lectureId } = useParams<{ courseId: string }>();
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) throw new Error("lectureId is required");
   const navigate = useNavigate();
+  const { data: qnaInfo } = useQnaWidget(lectureId);
+
   if (!lectureId) {
     throw new Error("lectureId is required");
   }
-  const { data: qnaInfo } = useQnaWidget(Number(lectureId));
+  const [totalQuestions, setTotalQuestions] = useState<number | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    getQnaByLecture(lectureId, { page: 0, size: 4 })().then(
+      ({ totalElements }) => setTotalQuestions(totalElements)
+    );
+  }, [lectureId]);
+
   const { recentQuestions, myQuestions } = qnaInfo || {
     recentQuestions: [],
     myQuestions: [],
   };
 
   if (size === "small") {
-    return <SmallQuestionWidget questionList={recentQuestions} />;
+    return (
+      <SmallQuestionWidget
+        questionList={recentQuestions}
+        totalQuestionLen={totalQuestions}
+        onClick={() => navigate(`/course/${lectureId}/questions`)}
+      />
+    );
   }
   if (size === "large") {
     return (
@@ -45,14 +66,23 @@ const QuestionWidget = ({ size }: QuestionWidgetProps) => {
 export default QuestionWidget;
 
 // Small widget
-const SmallQuestionWidget = ({ questionList }: { questionList: QnaItem[] }) => (
+const SmallQuestionWidget = ({
+  questionList,
+  totalQuestionLen,
+  onClick,
+}: {
+  questionList: QnaItem[];
+  totalQuestionLen: number | undefined;
+  onClick?: () => void;
+}) => (
   <div className="flex h-[20.5rem] w-[20.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
     <Header title="질문있어요!" />
     <Divider />
     <div className="typo-label-4 flex w-full justify-between text-gray-500">
-      총 {questionList.length}개
+      총 {totalQuestionLen}개
       <button
         type="button"
+        onClick={onClick}
         className="typo-label-4 cursor-pointer px-2 text-gray-500 hover:text-main-500"
       >
         더보기 &gt;
