@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -146,6 +147,17 @@ public class LectureController {
         return lectureService.getMyLectureStatusWidget(userId, lectureId);
     }
 
+    @Operation(
+            summary = "강좌 상세 화면의 강사용 사이드바 위젯 (강사)",
+            description = "강사의 강좌에 대해서 수강생 현황 위젯 데이터를 받습니다.")
+    @GetMapping("/{lectureId}/side-widget/my-students-status")
+    @RequireAuth(roles = {UserRole.TEACHER})
+    public MyStudentStatusWidgetResponse getMyStudentsStatusWidget(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
+        return lectureService.getMyStudentsStatusWidget(userId, lectureId);
+    }
+
     @Operation(summary = "강좌의 배너", description = "강좌의 대략적인 정보를 포함하여 이미지 링크를 포함하는 배너 정보를 받습니다.")
     @GetMapping("/{lectureId}/banner")
     public LectureBannerResponse getLectureBanner(
@@ -185,5 +197,14 @@ public class LectureController {
     public List<LectureSimpleCardResponse> getTeacherLectures(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId) {
         return lectureService.getTeacherLectures(userId);
+    }
+
+    @Operation(summary = "내 강좌 여부 검사 (강사)", description = "강사가 본인이 생성한 강좌인지 체크합니다.")
+    @GetMapping("/{lectureId}/check")
+    @RequireAuth(roles = {UserRole.TEACHER})
+    public Map<String, Boolean> checkLectureTeacher(
+            @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
+            @Parameter(description = "조회할 강좌 ID") Long lectureId) {
+        return Map.of("isLectureTeacher", lectureService.checkLectureTeacher(userId, lectureId));
     }
 }

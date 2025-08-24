@@ -2,6 +2,7 @@ package com.seniclass.server.domain.student.controller;
 
 import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.student.dto.request.LectureBookmarkRequest;
 import com.seniclass.server.domain.student.dto.response.LectureBookmarkResponse;
 import com.seniclass.server.domain.student.service.LectureBookmarkService;
@@ -30,7 +31,7 @@ public class LectureBookmarkController {
     @Operation(summary = "내 북마크한 강의 목록 조회 (수강생)", description = "현재 로그인한 학생의 북마크한 강의 목록을 조회합니다.")
     @GetMapping
     @RequireAuth(roles = {UserRole.STUDENT})
-    public Page<LectureBookmarkResponse> getMyBookmarks(
+    public Page<LectureSimpleCardResponse> getMyBookmarks(
             @PageableDefault(size = 20, sort = "createdDt", direction = Sort.Direction.DESC)
                     Pageable pageable) {
         return lectureBookmarkService.getCurrentStudentBookmarks(pageable);

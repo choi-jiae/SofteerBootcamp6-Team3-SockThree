@@ -11,6 +11,7 @@ import com.seniclass.server.domain.student.dto.request.LectureQnaRequest;
 import com.seniclass.server.domain.student.dto.response.LectureQnaResponse;
 import com.seniclass.server.domain.student.exception.errorcode.LectureQnaErrorCode;
 import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
+import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.LectureQnaRepository;
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
@@ -30,6 +31,7 @@ public class LectureQnaServiceImpl implements LectureQnaService {
     private final LectureQnaRepository lectureQnaRepository;
     private final StudentRepository studentRepository;
     private final LectureRepository lectureRepository;
+    private final LectureEnrollmentRepository lectureEnrollmentRepository;
 
     /** 강의 질문 등록 */
     @Transactional
@@ -170,5 +172,28 @@ public class LectureQnaServiceImpl implements LectureQnaService {
         Long studentId = AuthContext.getCurrentUserId();
 
         return lectureQnaRepository.countByStudentId(studentId);
+    }
+
+    /** 특정 강의에 대한 현재 학생의 질문 목록 조회 */
+    @Override
+    public Page<LectureQnaResponse> getCurrentStudentQuestionsByLecture(
+            Long lectureId, Pageable pageable) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        // 강의 존재 여부 확인
+        if (!lectureRepository.existsById(lectureId)) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        // 수강 중인지 확인
+        if (!lectureEnrollmentRepository.existsByStudentIdAndLectureId(studentId, lectureId)) {
+            throw new CommonException(LectureQnaErrorCode.NOT_ENROLLED_STUDENT);
+        }
+
+        Page<LectureQna> questions =
+                lectureQnaRepository.findByStudentIdAndLectureIdOrderByCreatedDtDesc(
+                        studentId, lectureId, pageable);
+
+        return questions.map(LectureQnaResponse::from);
     }
 }

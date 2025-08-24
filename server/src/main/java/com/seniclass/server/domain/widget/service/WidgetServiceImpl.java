@@ -138,16 +138,26 @@ public class WidgetServiceImpl implements WidgetService {
         // 강의 접근 권한 검증
         validateLectureAccess(lectureId, currentUserId, currentUserRole);
 
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        List<Lecture> lecturesWithSameName = lectureRepository.findByName(lecture.getName());
+        List<Long> lectureIds =
+                lecturesWithSameName.stream().map(Lecture::getId).collect(Collectors.toList());
+
         // 해당 강의의 평점이 높은 리뷰 3개 조회
         Pageable pageable = PageRequest.of(0, REVIEW_TOP_LIMIT);
         List<Review> topReviews =
-                reviewRepository.findByLectureIdOrderByRatingDescCreatedDtDesc(lectureId, pageable);
+                reviewRepository.findByLectureIdInOrderByRatingDescCreatedDtDesc(
+                        lectureIds, pageable);
 
         // 강좌의 전체 평균 평점 조회
-        Double averageRating = reviewRepository.findAverageRatingByLectureId(lectureId);
+        Double averageRating = reviewRepository.findAverageRatingByLectureIdIn(lectureIds);
 
         // 강좌의 전체 리뷰 개수 조회
-        Integer totalReviewCount = reviewRepository.countByLectureId(lectureId);
+        Integer totalReviewCount = reviewRepository.countByLectureIdIn(lectureIds);
 
         List<ReviewWidgetResponse.ReviewItem> reviewItems =
                 topReviews.stream()

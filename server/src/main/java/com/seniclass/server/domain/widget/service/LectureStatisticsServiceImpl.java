@@ -65,9 +65,13 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
 
     private VideoStatistics getVideoStatistics(Long lectureId) {
         try {
-            // 전체 비디오 개수 조회
-            Long totalVideos = videoRepository.countByChapterLectureId(lectureId);
-            log.debug("Total videos for lecture {}: {}", lectureId, totalVideos);
+            java.time.LocalDateTime now = java.time.LocalDateTime.now();
+
+            // 공개된 비디오 개수 조회
+            Long totalVideos =
+                    videoRepository.countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+                            lectureId, now);
+            log.debug("Total published videos for lecture {}: {}", lectureId, totalVideos);
 
             // 학생별 비디오 시청 개수 조회
             List<StudentVideoCountDto> studentVideoCounts =
@@ -83,7 +87,7 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
                 averageWatchedVideos = totalWatched / studentVideoCounts.size();
             }
 
-            // 모든 비디오를 완주한 학생 수 조회
+            // 공개된 모든 비디오를 완주한 학생 수 조회
             Integer completedStudentsCount = 0;
             if (totalVideos != null && totalVideos > 0) {
                 completedStudentsCount =
@@ -163,10 +167,8 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
                 int maleCount = genderCounts.get(Gender.MALE);
                 int femaleCount = genderCounts.get(Gender.FEMALE);
 
-                // 해당 연령대에 학생이 있는 경우만 포함
-                if (maleCount > 0 || femaleCount > 0) {
-                    result.add(new AgeGroupStatistics(ageGroup, maleCount, femaleCount));
-                }
+                // 모든 연령대 그룹을 포함
+                result.add(new AgeGroupStatistics(ageGroup, maleCount, femaleCount));
             }
 
             log.debug("Age group statistics count: {}", result.size());

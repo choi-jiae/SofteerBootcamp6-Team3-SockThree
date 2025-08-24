@@ -11,35 +11,32 @@ import {
 } from "@/domain/student/api/videos";
 
 interface VideoPlayerProps {
+  backButtonRef: React.RefObject<HTMLButtonElement | null>;
   thumbnail?: string;
 }
-const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
   const [videoDuration, setVideoDuration] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const {
     courseId: lectureId,
     chapterId,
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
 
-  const streamVideo = useStreamVideo(
-    lectureId ?? 0,
-    chapterId ?? 0,
-    videoId ?? 0
-  );
+  const streamVideo = useStreamVideo(lectureId!, chapterId!, videoId!);
 
   useRefreshVideoSignedCookie(
-    lectureId ?? 0,
-    chapterId ?? 0,
-    videoId ?? 0,
+    lectureId!,
+    chapterId!,
+    videoId!,
     60000,
     streamVideo.isSuccess
   );
 
-  const { debouncedUpdate, immediateUpdate, cleanup } =
-    useDebouncedUpdateVideoProgress(2000, videoId ?? 0);
+  const { debouncedUpdate, immediateUpdate, cleanupTimeout } =
+    useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
 
-  const { data: videoProgress } = useVideoProgressByVideoId(videoId ?? 0);
+  const { data: videoProgress } = useVideoProgressByVideoId(videoId!);
 
   const savedPlayTime = videoProgress?.playedTime || 0;
 
@@ -50,12 +47,7 @@ const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
   };
 
   const isPossibleToUpdate = () => {
-    if (
-      videoDuration !== 0 &&
-      videoDuration <= savedPlayTime &&
-      videoRef.current?.currentTime &&
-      videoRef.current?.currentTime <= savedPlayTime
-    )
+    if (videoRef.current?.currentTime && savedPlayTime === videoDuration)
       return false;
     else return true;
   };
@@ -73,7 +65,7 @@ const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
     if (!isPossibleToUpdate()) return;
 
     immediateUpdate({
-      videoId: videoId ?? 0,
+      videoId: videoId!,
       playedTime: Math.floor(videoRef.current?.currentTime ?? 0),
     });
   };
@@ -134,7 +126,6 @@ const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
       video.addEventListener("pause", handleTimeUpdate);
       video.addEventListener("ended", handleEnded);
 
-      // cleanup 함수에서 이벤트 리스너 제거하도록 반환
       return () => {
         video.removeEventListener("pause", handleTimeUpdate);
         video.removeEventListener("ended", handleEnded);
@@ -176,28 +167,22 @@ const VideoPlayer = ({ thumbnail }: VideoPlayerProps) => {
 
   // 페이지 이탈 시 비디오 재생 정보 전송
   useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (videoRef.current && !videoRef.current.paused) {
-        handleEnded();
-      }
+    // 뒤로가기(브라우저 popstate) 시 handleEnded 실행
+    const handlePopState = () => {
+      handleEnded();
     };
 
-    const handleVisibilityChange = () => {
-      if (document.hidden && videoRef.current && !videoRef.current.paused) {
-        handleEnded();
-      }
-    };
-
-    // 페이지 이탈 이벤트 리스너 추가
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("popstate", handlePopState);
+    backButtonRef.current?.addEventListener("click", handleEnded);
+    window.addEventListener("beforeunload", handleEnded);
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      cleanup();
+      window.removeEventListener("popstate", handlePopState);
+      backButtonRef.current?.removeEventListener("click", handleEnded);
+      window.removeEventListener("beforeunload", handleEnded);
+      cleanupTimeout();
     };
-  }, [cleanup, handleEnded, videoDuration]);
+  }, []);
 
   if (streamVideo.isPending) {
     return (

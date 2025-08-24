@@ -1,6 +1,6 @@
 import React from "react";
 import Button from "@/shared/components/Button";
-import { calculateDDay, isAfterDay } from "@/shared/utils/dateUtils";
+import { calculateDDay, isBeforeDay } from "@/shared/utils/dateUtils";
 
 type ButtonStatus = "attending" | "recruiting" | "closed";
 
@@ -47,11 +47,11 @@ const getLectureButtonState = ({
   startDate?: string | Date;
   endDate?: string | Date;
 }): { status: ButtonStatus; disabled: boolean; label: string } => {
-  const afterToday = isAfterDay(startDate); // endDate > today ?
+  const endedCourse = isBeforeDay(endDate); // endDate < today
+  const endedApply = !isBeforeDay(startDate); // startDate >= today
 
   if (isEnrolled) {
-    const ended = !afterToday;
-    if (ended) {
+    if (endedCourse) {
       return {
         status: "closed",
         disabled: true,
@@ -65,7 +65,7 @@ const getLectureButtonState = ({
     };
   }
 
-  if (afterToday) {
+  if (endedApply) {
     return {
       status: "recruiting",
       disabled: false,

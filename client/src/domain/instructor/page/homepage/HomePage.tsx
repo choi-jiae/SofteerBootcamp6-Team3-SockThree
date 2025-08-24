@@ -1,69 +1,78 @@
 import CourseTabContent from "@/shared/components/course/CourseTabContent";
 import Button from "@/shared/components/Button";
 import FilterTabBar from "@/shared/components/FilterTabBar";
-import { fakerKO as faker } from "@faker-js/faker";
+
 import { useNavigate } from "react-router";
+import {
+  useTeacherLectures,
+  type LectureSimpleCardResponse,
+} from "@/domain/instructor/api/lectures";
+import { isAfterDay } from "@/shared/utils/dateUtils";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
+import { useLogout } from "@/shared/api/auth";
+import { useTeacherMyInfo } from "@/domain/instructor/api/teachers";
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const instructorName = "하하하";
-  const createCourseData = () => {
-    return {
-      courseId: 4,
-      imageUrl:
-        "https://cdn.pixabay.com/photo/2025/04/25/12/13/nature-9558835_1280.jpg",
-      teacherName: faker.person.fullName(),
-      title: faker.helpers.arrayElement([
-        "프론트엔드 개발자 양성 과정",
-        "백엔드 개발자 양성 과정",
-        "데이터베이스 관리 과정",
-        "웹 디자인 기초 과정",
-        "모바일 앱 개발 과정",
-      ]),
-      days: faker.helpers.arrayElements(["월", "화", "수", "목", "금"]),
-      startTime: faker.helpers.arrayElement([
-        "09:00",
-        "10:00",
-        "11:00",
-        "13:00",
-        "14:00",
-      ]),
-      endTime: faker.helpers.arrayElement([
-        "11:00",
-        "12:00",
-        "13:00",
-        "15:00",
-        "16:00",
-      ]),
-      rating: faker.number.float({ min: 1, max: 5 }),
-      reviews: faker.number.int({ min: 0, max: 500 }),
-      price: faker.number.int({ min: 100000, max: 5000000 }),
+  const { data: teacherLecturesData } = useTeacherLectures();
+  const { data: teacherInfo } = useTeacherMyInfo();
+  const logout = useLogout();
+
+  const toCardVM = (lectureData: LectureSimpleCardResponse[]) => {
+    return lectureData.map((lecture) => ({
+      courseId: lecture.LectureId,
+      imageUrl: lecture.presignedImageURL,
+      teacherName: lecture.teacherName,
+      title: lecture.lectureName,
+      startDate: lecture.startDate,
+      endDate: lecture.endDate,
+      days: getOrderedDays(lecture.uploadDateList),
+      rating: lecture.averageRating,
+      reviews: lecture.reviewCount,
+      price: lecture.fee,
       isHeartButton: false,
-      isHearted: false,
-    };
+    }));
   };
 
-  const currentCourse = faker.helpers.multiple(createCourseData, {
-    count: 30,
-  });
+  const cardItems = toCardVM(teacherLecturesData || []);
+
+  const currentCourse =
+    cardItems?.filter((lecture) => isAfterDay(lecture.endDate, new Date())) ||
+    [];
+
+  const endedCourse =
+    cardItems?.filter((lecture) => !isAfterDay(lecture.endDate, new Date())) ||
+    [];
 
   const tabItems = [
     {
       label: "진행 중인 강좌",
       content: <CourseTabContent cardItems={currentCourse} />,
     },
-    { label: "종료된 강좌", content: <CourseTabContent cardItems={[]} /> },
+    {
+      label: "종료된 강좌",
+      content: <CourseTabContent cardItems={endedCourse} />,
+    },
   ];
 
   const handleNewCourseClick = () => {
     navigate("/course/create");
   };
 
+  const handleLogout = () => {
+    logout.mutate();
+  };
+
   return (
     <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem]">
       <div className="flex w-full items-center gap-10">
-        <h1 className="typo-title-0">{instructorName} 강사님, 안녕하세요</h1>
-        <Button variant="ghost" size="xs" className="typo-label-1">
+        <h1 className="typo-title-0">{teacherInfo?.name} 강사님, 안녕하세요</h1>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="typo-label-1"
+          onClick={handleLogout}
+        >
           로그아웃
         </Button>
       </div>

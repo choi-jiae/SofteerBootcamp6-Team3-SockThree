@@ -27,7 +27,6 @@ const HoverExpandCourseCard = ({
 }: HoverExpandCourseCardProps) => {
   const navigate = useNavigate();
   const handleCard = (lectureId: number) => {
-    console.log("handleCard", lectureId);
     navigate(`/course/${lectureId}`);
   };
 

@@ -31,5 +31,9 @@ public interface LectureService {
 
     List<RecommendedLectureResponse> getRecommendedLectures(Long userId);
 
+    MyStudentStatusWidgetResponse getMyStudentsStatusWidget(Long userId, Long lectureId);
+
     public List<LectureSimpleCardResponse> getTeacherLectures(Long userId);
+
+    Boolean checkLectureTeacher(Long userId, Long lectureId);
 }

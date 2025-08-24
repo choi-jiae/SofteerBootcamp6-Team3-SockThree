@@ -18,6 +18,8 @@ import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureEnrollmentRepository;
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -117,17 +119,23 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public Page<ReviewWithProgressResponse> getReviewsByLecture(Long lectureId, Pageable pageable) {
-        // 강의 존재 여부 확인
-        if (!lectureRepository.existsById(lectureId)) {
-            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
-        }
+        Lecture lecture =
+                lectureRepository
+                        .findById(lectureId)
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        List<Lecture> lecturesWithSameName = lectureRepository.findByName(lecture.getName());
+        List<Long> lectureIds =
+                lecturesWithSameName.stream().map(Lecture::getId).collect(Collectors.toList());
 
         Page<Review> reviews =
-                reviewRepository.findByLectureIdOrderByCreatedDtDesc(lectureId, pageable);
+                reviewRepository.findByLectureIdInOrderByCreatedDtDesc(lectureIds, pageable);
+
         return reviews.map(
                 review -> {
                     Integer progressRate =
-                            calculateVideoProgressRate(lectureId, review.getStudent().getId());
+                            calculateVideoProgressRate(
+                                    review.getLecture().getId(), review.getStudent().getId());
                     return ReviewWithProgressResponse.from(review, progressRate);
                 });
     }
@@ -166,7 +174,8 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private Integer calculateVideoProgressRate(Long lectureId, Long studentId) {
-        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        Long totalDuration = videoRepository.getTotalPublishedDurationByLectureId(lectureId, now);
         if (totalDuration == 0L) {
             return 0;
         }

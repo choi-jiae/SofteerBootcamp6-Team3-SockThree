@@ -13,20 +13,23 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface VideoRepository extends JpaRepository<Video, Long> {
 
-    /** 특정 강의의 전체 비디오 개수 조회 */
-    Long countByChapterLectureId(Long lectureId);
+    /** 특정 강의의 학생에게 공개된 비디오 개수 조회 */
+    Long countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+            Long lectureId, java.time.LocalDateTime now);
 
-    /** 강의에 속한 동영상의 총 재생 시간을 조회합니다. */
+    /** 강의에 속한 학생에게 공개된 동영상의 총 재생 시간을 조회합니다. */
     @Query(
             """
     SELECT COALESCE(SUM(v.duration), 0)
     FROM Video v
     JOIN v.chapter c
     WHERE c.lecture.id = :lectureId
+    AND v.publicationDateTime <= :now
 """)
-    Long getTotalDurationByLectureId(@Param("lectureId") Long lectureId);
+    Long getTotalPublishedDurationByLectureId(
+            @Param("lectureId") Long lectureId, @Param("now") java.time.LocalDateTime now);
 
-    // *특정 강의의 학생별 총 재생 시간 조회*/
+    /** 특정 강의의 학생별 총 재생 시간 조회 */
     @Query(
             """
   SELECT COALESCE(SUM(vp.playedTime), 0)
@@ -40,7 +43,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     Long sumWatchedSecondsByLectureAndStudent(
             @Param("lectureId") Long lectureId, @Param("studentId") Long studentId);
 
-    // * 특정 강의의 단원에 동영상 존해 확인*/
+    /** 특정 강의의 단원에 동영상 존재 확인 */
     Optional<Video> findByChapterIdAndChapterLectureIdAndId(
             Long chapterId, Long lectureId, Long videoId);
 
@@ -98,4 +101,6 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     List<Video> findAllWithChapterByLectureId(@Param("lectureId") Long lectureId);
 
     Integer countByChapterId(Long lectureId);
+
+    List<Video> findTop2ByChapterLectureIdOrderByCreatedDtDesc(Long lectureId);
 }

@@ -1,10 +1,15 @@
 package com.seniclass.server.domain.student.service;
 
 import com.seniclass.server.domain.auth.service.AuthContext;
+import com.seniclass.server.domain.aws.service.S3Service;
 import com.seniclass.server.domain.lecture.domain.Lecture;
+import com.seniclass.server.domain.lecture.domain.UploadTime;
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
 import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
 import com.seniclass.server.domain.lecture.repository.LectureRepository;
+import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.service.UploadTimeService;
 import com.seniclass.server.domain.student.domain.LectureBookmark;
 import com.seniclass.server.domain.student.domain.Student;
 import com.seniclass.server.domain.student.dto.request.LectureBookmarkRequest;
@@ -14,6 +19,9 @@ import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
 import com.seniclass.server.domain.student.repository.LectureBookmarkRepository;
 import com.seniclass.server.domain.student.repository.StudentRepository;
 import com.seniclass.server.global.exception.CommonException;
+import java.time.DayOfWeek;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -32,16 +40,19 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
     private final StudentRepository studentRepository;
     private final LectureRepository lectureRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final S3Service s3Service;
+    private final UploadTimeService uploadTimeService;
+    private final ReviewRepository reviewRepository;
 
     /** 현재 로그인한 학생의 북마크한 강의 목록 조회 */
     @Override
-    public Page<LectureBookmarkResponse> getCurrentStudentBookmarks(Pageable pageable) {
+    public Page<LectureSimpleCardResponse> getCurrentStudentBookmarks(Pageable pageable) {
         Long studentId = AuthContext.getCurrentUserId();
 
         Page<LectureBookmark> bookmarks =
                 lectureBookmarkRepository.findByStudentIdOrderByCreatedDtDesc(studentId, pageable);
 
-        return bookmarks.map(this::toResponse);
+        return bookmarks.map(bookmark -> mapToLectureSimpleCardResponse(bookmark.getLecture()));
     }
 
     /** 강의 북마크 추가 */
@@ -154,5 +165,27 @@ public class LectureBookmarkServiceImpl implements LectureBookmarkService {
                 bookmark.getLecture().getLevel().name(),
                 bookmark.getLecture().getFee(),
                 bookmark.getCreatedDt());
+    }
+
+    private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
+        String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lecture.getId());
+        Integer reviewCount = reviewRepository.countByLectureId(lecture.getId());
+
+        return new LectureSimpleCardResponse(
+                lecture.getId(),
+                presignedImageUrl,
+                lecture.getTeacher().getName(),
+                lecture.getName(),
+                uploadDays,
+                averageRating,
+                reviewCount,
+                lecture.getFee(),
+                lecture.getStartDate(),
+                lecture.getEndDate());
     }
 }

@@ -3,7 +3,7 @@ import {
   useLectureBanner,
   useTeacherWidget,
 } from "@/shared/api/lectures";
-import { isAfterDay } from "@/shared/utils/dateUtils";
+import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useNavigate } from "react-router";
 
 interface RecommendedCourseListItemProps {
@@ -25,8 +25,8 @@ const RecommendedCourseListItem = ({
   const navigate = useNavigate();
 
   const getLectureStatus = (startDate: string, endDate: string) => {
-    if (isAfterDay(new Date(), endDate)) return "종료";
-    if (isAfterDay(new Date(), startDate)) return "모집 마감";
+    if (isBeforeDay(endDate)) return "종료";
+    if (isBeforeDay(startDate)) return "모집 마감";
     return "모집 중";
   };
 

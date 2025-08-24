@@ -205,7 +205,9 @@ public class LectureServiceImpl implements LectureService {
                                         LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
 
         // 2. 유저의 해당 강의에 대한 동영상 수강정보로 부터 강의 진행률 확인
-        Long totalLectureDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        java.time.LocalDateTime currentTime = java.time.LocalDateTime.now();
+        Long totalLectureDuration =
+                videoRepository.getTotalPublishedDurationByLectureId(lectureId, currentTime);
         Long totalWatchedDuration =
                 videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, userId);
 
@@ -215,7 +217,11 @@ public class LectureServiceImpl implements LectureService {
                         : (int) ((totalWatchedDuration * 100) / totalLectureDuration);
 
         // 3. 해당 강의의 동영상 개수 반환
-        Integer lectureVideoCount = videoRepository.countByChapterLectureId(lectureId).intValue();
+        Integer lectureVideoCount =
+                videoRepository
+                        .countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+                                lectureId, currentTime)
+                        .intValue();
 
         // 4. 해당 주차 과제 기한 / 과제 이름 / 과제 제출 여부 확인
 
@@ -473,6 +479,53 @@ public class LectureServiceImpl implements LectureService {
         return lectures.stream()
                 .map(this::mapToLectureSimpleCardResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public Boolean checkLectureTeacher(Long userId, Long lectureId) {
+        Lecture lecture = getLectureEntity(lectureId);
+
+        return lecture.getTeacher().getId().equals(userId);
+    }
+
+    @Override
+    public MyStudentStatusWidgetResponse getMyStudentsStatusWidget(Long userId, Long lectureId) {
+        Lecture lecture = getLectureEntity(lectureId);
+        if (!lecture.getTeacher().getId().equals(userId)) {
+            throw new CommonException(UserErrorCode.USER_NOT_AUTHORIZED);
+        }
+
+        Integer studentCount = lectureEnrollmentRepository.countByLectureId(lectureId);
+
+        List<Video> recentVideos =
+                videoRepository.findTop2ByChapterLectureIdOrderByCreatedDtDesc(lectureId);
+        List<MyStudentStatusWidgetResponse.RecentUploadedVideoResponse> recentVideoResponses =
+                recentVideos.stream()
+                        .map(
+                                video ->
+                                        new MyStudentStatusWidgetResponse
+                                                .RecentUploadedVideoResponse(
+                                                video.getId(),
+                                                video.getName(),
+                                                video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
+                                                video.getPublicationDateTime()
+                                                        .isBefore(LocalDateTime.now())))
+                        .collect(Collectors.toList());
+
+        List<UploadTimeResponse> uploadTimeResponses =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTimeResponse::from)
+                        .collect(Collectors.toList());
+
+        return new MyStudentStatusWidgetResponse(
+                lecture.getId(),
+                lecture.getCohort(),
+                studentCount,
+                recentVideoResponses,
+                uploadTimeResponses,
+                lecture.getStartDate(),
+                lecture.getEndDate());
     }
 
     private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {

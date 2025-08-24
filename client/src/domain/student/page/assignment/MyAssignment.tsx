@@ -45,7 +45,7 @@ const MyAssignment = ({
             <div>
               <div className="mb-3 flex items-center">
                 <button
-                  className="typo-label-2 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-main-100 px-3 py-2 text-main-700 transition-colors hover:bg-main-200"
+                  className="typo-label-2 typo-label-2 hover:bg-gray-200-colors inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-gray-800 outline-1 outline-gray-300 transition-colors hover:bg-gray-200"
                   onClick={() => handleDownload(mySubmission.fileUrl)}
                 >
                   제출한 파일 확인하기

@@ -2,6 +2,7 @@
 
 import { LEVEL } from "@/shared/contstant/levels";
 import { DAY_OF_WEEK } from "@/shared/contstant/dayofWeek";
+import { ORDER_OF_WEEK } from "@/shared/contstant/orderofWeek";
 
 export const getLevelValue = (level?: string) => {
   return (
@@ -15,5 +16,14 @@ export const getLevelValue = (level?: string) => {
 export const getDayValue = (type: "summary" | "title", day?: string[]) => {
   return (
     day?.map((d) => DAY_OF_WEEK[d as keyof typeof DAY_OF_WEEK][type]) || []
+  );
+};
+
+export const getOrderedDays = (days: string[]) => {
+  return getDayValue(
+    "summary",
+    [...new Set(days)].sort(
+      (a, b) => ORDER_OF_WEEK.indexOf(a) - ORDER_OF_WEEK.indexOf(b)
+    )
   );
 };
