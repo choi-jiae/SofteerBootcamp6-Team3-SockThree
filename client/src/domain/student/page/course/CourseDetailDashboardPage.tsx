@@ -6,6 +6,7 @@ import type { LectureStatisticsResponse } from "@/shared/api/lectures";
 import ReviewWidgets from "@/shared/components/widgets/ReviewWidget";
 import QuestionWidget from "@/shared/components/widgets/QuestionWidget";
 import NextLectureWidget from "@/shared/components/widgets/NextLectureWidget.tsx";
+import HomeworkWidget from "@/shared/components/widgets/HomeworkWidget";
 
 const CourseDetailDashboardPage = () => {
   const { courseId: lectureId } = useParams<{ courseId: string }>();
@@ -41,7 +42,7 @@ const CourseDetailDashboardPage = () => {
       </div>
       <div className="flex flex-row gap-[1rem]">
         <QuestionWidget size="large" />
-        <QuestionWidget size="small" />
+        <HomeworkWidget size="small" />
       </div>
     </div>
   );
