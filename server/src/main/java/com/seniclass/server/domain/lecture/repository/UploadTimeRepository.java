@@ -9,4 +9,6 @@ import org.springframework.stereotype.Repository;
 public interface UploadTimeRepository extends JpaRepository<UploadTime, Long> {
 
     List<UploadTime> findAllByLectureId(Long lectureId);
+
+    List<UploadTime> findAllByLectureIdIn(List<Long> lectureIds);
 }
