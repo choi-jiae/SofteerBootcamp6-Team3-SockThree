@@ -10,6 +10,7 @@ import {
   useCreateLecture,
 } from "@/domain/instructor/api/lectures.ts";
 import { format } from "date-fns";
+import { getLevelValue } from "@/shared/utils/mapperEnum.ts";
 
 const SideBar = () => {
   const { state, steps, isValidByIndex, getStepStatus } = useFormStep();
@@ -53,7 +54,8 @@ const SideBar = () => {
     }
 
     // 4) API 호출
-    await mutateAsync({ request, file });
+    const res = await mutateAsync({ request, file });
+    console.log(res);
   };
 
   return (
@@ -88,8 +90,8 @@ const SideBar = () => {
                   <div className="typo-label-2">{label}</div>
                 </span>
               </div>
-              <div className="typo-body-4">
-                {valid && <span>{summary}</span>}
+              <div className="typo-body-4 flex max-w-[170px] truncate">
+                {valid && <p>{summary}</p>}
               </div>
             </button>
           );
@@ -118,22 +120,25 @@ const stepSummary = (stepId: StepId, d: CourseFormData): string => {
     case "SUB_CATEGORY":
       return d.subCategory || "-";
     case "LEVEL":
-      return d.level || "-";
+      return getLevelValue(d.level).title || "-";
     case "DURATION":
       return d.startDate && d.endDate
         ? `${formatDate(d.startDate, ".")}-${formatDate(d.endDate, ".")}`
         : "-";
     case "MAX_HEAD_COUNT":
       return d.maxHeadCount != null ? `${d.maxHeadCount}명` : "-";
-    case "UPLOAD_TIMES":
-      return d.uploadTimes && d.uploadTimes.length > 0
-        ? d.uploadTimes
-            .map(
-              (item) =>
-                DAY_OF_WEEK[item.dayOfWeek as keyof typeof DAY_OF_WEEK].summary
-            )
-            .join(", ")
-        : "-";
+    case "UPLOAD_TIMES": {
+      if (!d.uploadTimes || d.uploadTimes.length === 0) return "-";
+      const ORDER = Object.keys(DAY_OF_WEEK);
+      return d.uploadTimes
+        .slice()
+        .sort((a, b) => ORDER.indexOf(a.dayOfWeek) - ORDER.indexOf(b.dayOfWeek))
+        .map(
+          (item) =>
+            DAY_OF_WEEK[item.dayOfWeek as keyof typeof DAY_OF_WEEK].summary
+        )
+        .join(", ");
+    }
     case "PRICE":
       return d.price != null ? `${d.price.toLocaleString()}원` : "-";
     case "INFORMATION":
