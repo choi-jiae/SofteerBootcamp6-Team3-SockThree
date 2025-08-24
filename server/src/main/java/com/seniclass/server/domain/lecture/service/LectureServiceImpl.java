@@ -475,6 +475,46 @@ public class LectureServiceImpl implements LectureService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public MyStudentStatusWidgetResponse getMyStudentsStatusWidget(Long userId, Long lectureId) {
+        Lecture lecture = getLectureEntity(lectureId);
+        if (!lecture.getTeacher().getId().equals(userId)) {
+            throw new CommonException(UserErrorCode.USER_NOT_AUTHORIZED);
+        }
+
+        Integer studentCount = lectureEnrollmentRepository.countByLectureId(lectureId);
+
+        List<Video> recentVideos =
+                videoRepository.findTop2ByChapterLectureIdOrderByCreatedDtDesc(lectureId);
+        List<MyStudentStatusWidgetResponse.RecentUploadedVideoResponse> recentVideoResponses =
+                recentVideos.stream()
+                        .map(
+                                video ->
+                                        new MyStudentStatusWidgetResponse
+                                                .RecentUploadedVideoResponse(
+                                                video.getId(),
+                                                video.getName(),
+                                                video.getCreatedDt().toLocalDate(),
+                                                video.getPublicationDateTime().toLocalDate(),
+                                                video.getPublicationDateTime()
+                                                        .isBefore(LocalDateTime.now())))
+                        .collect(Collectors.toList());
+
+        List<UploadTimeResponse> uploadTimeResponses =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTimeResponse::from)
+                        .collect(Collectors.toList());
+
+        return new MyStudentStatusWidgetResponse(
+                lecture.getId(),
+                lecture.getCohort(),
+                studentCount,
+                recentVideoResponses,
+                uploadTimeResponses,
+                lecture.getStartDate(),
+                lecture.getEndDate());
+    }
+
     private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
         String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
         List<DayOfWeek> uploadDays =
