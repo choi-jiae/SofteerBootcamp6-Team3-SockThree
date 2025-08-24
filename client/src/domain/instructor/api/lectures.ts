@@ -31,6 +31,8 @@ export type WidgetSettingUpdateRequest =
   Components["schemas"]["WidgetSettingUpdateRequest"];
 export type MyLectureStatusWidgetResponse =
   Components["schemas"]["MyLectureStatusWidgetResponse"];
+export type LectureSimpleCardResponse =
+  Components["schemas"]["LectureSimpleCardResponse"][];
 
 /* Video 관련 타입 정의 */
 type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];
@@ -80,6 +82,9 @@ const getMyLectureStatusWidget = (lectureId: number) =>
   lecturesApi.get<MyLectureStatusWidgetResponse>(
     `/${lectureId}/side-widget/my-lecture-status`
   );
+
+const getTeacherLectures = () =>
+  lecturesApi.get<LectureSimpleCardResponse>("/teacher");
 
 /* Widget Setting */
 // 위젯 설정 수정
@@ -154,6 +159,13 @@ export const useDeleteLecture = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["lectures"] });
     },
+  });
+};
+
+export const useTeacherLectures = () => {
+  return useQuery({
+    queryKey: ["teacherLectures"],
+    queryFn: getTeacherLectures,
   });
 };
 
