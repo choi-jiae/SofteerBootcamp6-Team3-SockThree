@@ -8,6 +8,7 @@ import {
   useCheckBookmark,
   useRemoveBookmark,
 } from "@/domain/student/api/bookmarks";
+import { useAuth } from "@/shared/hook/useAuth";
 
 interface CourseDetailGridItemProps {
   courseId?: number;
@@ -39,7 +40,8 @@ const CourseDetailGridItem = ({
   isHeartButton = true,
   onClick = () => {},
 }: CourseDetailGridItemProps) => {
-  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0);
+  const { userType } = useAuth();
+  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0, userType);
 
   const { mutate: addBookmark } = useAddBookmark(lectureId ?? 0);
   const { mutate: removeBookmark } = useRemoveBookmark(lectureId ?? 0);
