@@ -92,23 +92,22 @@ public class LectureSearchServiceImpl implements LectureSearchService {
 
     /** 여러 강의의 업로드 요일을 한번에 조회하는 헬퍼 메서드 */
     private Map<Long, List<DayOfWeek>> getUploadDaysForLectures(List<Long> lectureIds) {
-        return lectureIds.stream()
+        if (lectureIds.isEmpty()) {
+            return Map.of();
+        }
+
+        // 모든 강의의 UploadTime을 한 번에 조회
+        List<UploadTime> allUploadTimes = uploadTimeRepository.findAllByLectureIdIn(lectureIds);
+
+        // 강의ID별로 그룹핑하여 업로드 요일 목록 생성
+        return allUploadTimes.stream()
                 .collect(
-                        Collectors.toMap(
-                                lectureId -> lectureId,
-                                lectureId -> {
-                                    try {
-                                        // 각 강의의 업로드 시간 조회
-                                        List<UploadTime> uploadTimes =
-                                                uploadTimeRepository.findAllByLectureId(lectureId);
-                                        return uploadTimes.stream()
-                                                .map(UploadTime::getDayOfWeek)
-                                                .distinct()
-                                                .toList();
-                                    } catch (Exception e) {
-                                        // 업로드 시간이 없는 경우 빈 리스트 반환
-                                        return List.of();
-                                    }
-                                }));
+                        Collectors.groupingBy(
+                                uploadTime -> uploadTime.getLecture().getId(),
+                                Collectors.mapping(
+                                        UploadTime::getDayOfWeek,
+                                        Collectors.collectingAndThen(
+                                                Collectors.toList(),
+                                                list -> list.stream().distinct().toList()))));
     }
 }
