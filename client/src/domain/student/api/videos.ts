@@ -55,6 +55,7 @@ export const useUpdateVideoProgress = () => {
 // 디바운싱이 적용된 비디오 진행 상황 업데이트 훅
 export const useDebouncedUpdateVideoProgress = (
   delay: number = 2000,
+  lectureId: number,
   videoId: number
 ) => {
   const qc = useQueryClient();
@@ -63,6 +64,7 @@ export const useDebouncedUpdateVideoProgress = (
   const mutation = useMutation({
     mutationFn: (data: VideoProgressRequest) => updateVideoProgress(data),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["videoProgress", lectureId] });
       qc.invalidateQueries({ queryKey: ["videoProgress", videoId] });
     },
   });
@@ -97,7 +99,7 @@ export const useDebouncedUpdateVideoProgress = (
   );
 
   // 컴포넌트 언마운트 시 타이머 정리
-  const cleanup = useCallback(() => {
+  const cleanupTimeout = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -107,7 +109,7 @@ export const useDebouncedUpdateVideoProgress = (
   return {
     debouncedUpdate,
     immediateUpdate,
-    cleanup,
+    cleanupTimeout,
     isLoading: mutation.isPending,
     error: mutation.error,
   };

@@ -4,7 +4,7 @@ import { useLectureCurriculum } from "@/shared/api/lectures";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useNavigate } from "react-router";
 import ArrowLeft from "@/assets/icons/default/arrow-left.svg?react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const VideoPlayPage = () => {
   const {
@@ -13,8 +13,10 @@ const VideoPlayPage = () => {
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
   const navigate = useNavigate();
+  const backButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const { data: curriculumData } = useLectureCurriculum(lectureId || 0);
+  const { data: curriculumData } = useLectureCurriculum(lectureId!);
+
 
   const video = curriculumData?.chapters
     .find((chapter) => chapter.chapterId === chapterId)
@@ -32,7 +34,7 @@ const VideoPlayPage = () => {
     <div className="flex w-full flex-row">
       <div className="flex flex-col gap-5">
         <div className="flex h-[2.8125rem] flex-row items-center justify-start gap-3">
-          <button className="cursor-pointer" onClick={handleBack}>
+          <button ref={backButtonRef} className="cursor-pointer" onClick={handleBack}>
             <ArrowLeft className="w-[1.875rem]" />
           </button>
           <h1 className="typo-title-1">{video?.videoName}</h1>
@@ -41,7 +43,7 @@ const VideoPlayPage = () => {
           {video?.videoDescription}
         </p>
 
-        <VideoPlayer thumbnail={video?.thumbnailUrl} />
+        <VideoPlayer backButtonRef={backButtonRef} thumbnail={video?.thumbnailUrl} />
       </div>
       <SideMenu />
     </div>
