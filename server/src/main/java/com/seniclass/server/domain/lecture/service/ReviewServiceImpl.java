@@ -166,7 +166,8 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private Integer calculateVideoProgressRate(Long lectureId, Long studentId) {
-        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        Long totalDuration = videoRepository.getTotalPublishedDurationByLectureId(lectureId, now);
         if (totalDuration == 0L) {
             return 0;
         }

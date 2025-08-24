@@ -205,7 +205,9 @@ public class LectureServiceImpl implements LectureService {
                                         LectureEnrollmentErrorCode.LECTURE_ENROLLMENT_NOT_FOUND));
 
         // 2. 유저의 해당 강의에 대한 동영상 수강정보로 부터 강의 진행률 확인
-        Long totalLectureDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        java.time.LocalDateTime currentTime = java.time.LocalDateTime.now();
+        Long totalLectureDuration =
+                videoRepository.getTotalPublishedDurationByLectureId(lectureId, currentTime);
         Long totalWatchedDuration =
                 videoRepository.sumWatchedSecondsByLectureAndStudent(lectureId, userId);
 
@@ -215,7 +217,11 @@ public class LectureServiceImpl implements LectureService {
                         : (int) ((totalWatchedDuration * 100) / totalLectureDuration);
 
         // 3. 해당 강의의 동영상 개수 반환
-        Integer lectureVideoCount = videoRepository.countByChapterLectureId(lectureId).intValue();
+        Integer lectureVideoCount =
+                videoRepository
+                        .countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+                                lectureId, currentTime)
+                        .intValue();
 
         // 4. 해당 주차 과제 기한 / 과제 이름 / 과제 제출 여부 확인
 
