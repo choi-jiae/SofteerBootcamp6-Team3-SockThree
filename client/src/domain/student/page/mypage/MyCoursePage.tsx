@@ -9,10 +9,11 @@ import {
   useInfiniteEnrollments,
 } from "@/domain/student/api/enrollments";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
-import type { LectureResponse } from "@/shared/api/lectures";
 import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useMyInfo } from "@/domain/student/api/students";
+import type { LectureSimpleCardResponse } from "@/domain/instructor/api/lectures";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 const MyCoursePage = () => {
   const navigate = useNavigate();
@@ -94,13 +95,15 @@ const MyCoursePage = () => {
   );
 };
 
-const toCourseDetailVM = (lecture: LectureResponse): CourseWithProgress => {
+const toCourseDetailVM = (
+  lecture: LectureSimpleCardResponse
+): CourseWithProgress => {
   return {
-    courseId: lecture.id,
-    imageUrl: lecture.imageURL,
-    teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
-    title: lecture.name,
-    days: lecture.uploadTimeList.map((time) => time.dayOfWeek),
+    courseId: lecture.LectureId,
+    imageUrl: lecture.presignedImageURL,
+    teacherName: lecture.teacherName,
+    title: lecture.lectureName,
+    days: getOrderedDays(lecture.uploadDateList),
     isEnded: isBeforeDay(lecture.endDate),
   };
 };
@@ -108,7 +111,6 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithProgress => {
 const useMyCoursePageData = () => {
   const {
     enrollmentsQuery,
-    lectureQueries,
     lectureCurriculumQueries,
     videoProgressQueries,
     fetchNextPage,
@@ -116,9 +118,8 @@ const useMyCoursePageData = () => {
     isFetchingNextPage,
   } = useInfiniteEnrollments(6);
 
-  const lectureData = lectureQueries
-    .map((result) => result.data)
-    .filter(Boolean);
+  const lectureData =
+    enrollmentsQuery.data?.pages.flatMap((page) => page.content) || [];
 
   // videoProgressQueries와 lectureCurriculumQueries 데이터를 조합해서 각 강의별 진행률 계산
   const courseProgressData = lectureData
@@ -163,7 +164,7 @@ const useMyCoursePageData = () => {
       }
 
       return {
-        lectureId: lecture.id,
+        LectureId: lecture.LectureId,
         lecture,
         currentVideo: completedVideos,
         maxVideo: totalVideos,

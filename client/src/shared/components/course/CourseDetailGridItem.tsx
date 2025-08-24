@@ -18,6 +18,7 @@ interface CourseDetailGridItemProps {
   rating?: number;
   reviews?: number;
   price?: number;
+  isApplyEnd?: boolean;
   isEnded?: boolean;
   isHeartButton?: boolean;
   isHearted?: boolean;
@@ -33,6 +34,7 @@ const CourseDetailGridItem = ({
   rating = 4.5,
   reviews = 120,
   price = 2000000,
+  isApplyEnd = false,
   isEnded = false,
   isHeartButton = true,
   onClick = () => {},
@@ -62,6 +64,11 @@ const CourseDetailGridItem = ({
 
       {/* 이미지 영역 */}
       <div className="relative">
+        {isApplyEnd && !isEnded && (
+          <div className="typo-label-0 absolute top-0 flex h-full w-full items-center justify-center rounded-[1.25rem] bg-black/60 text-white">
+            신청 기간이 종료된 강좌입니다.
+          </div>
+        )}
         {isEnded && (
           <div className="typo-label-0 absolute top-0 flex h-full w-full items-center justify-center rounded-[1.25rem] bg-black/60 text-white">
             종료된 강좌입니다.

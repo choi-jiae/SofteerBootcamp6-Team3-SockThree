@@ -32,7 +32,7 @@ export type WidgetSettingUpdateRequest =
 export type MyLectureStatusWidgetResponse =
   Components["schemas"]["MyLectureStatusWidgetResponse"];
 export type LectureSimpleCardResponse =
-  Components["schemas"]["LectureSimpleCardResponse"][];
+  Components["schemas"]["LectureSimpleCardResponse"];
 
 /* Video 관련 타입 정의 */
 type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];

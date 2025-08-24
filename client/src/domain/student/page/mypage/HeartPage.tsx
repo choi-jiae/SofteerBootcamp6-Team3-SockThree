@@ -54,6 +54,7 @@ const HeartPage = () => {
       reviews={course.reviews}
       price={course.price}
       days={course.days}
+      isApplyEnd={course.isApplyEnd}
       isEnded={course.isEnded}
       isHearted={true}
       onClick={() => handleCardClick(course.courseId)}

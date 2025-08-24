@@ -6,8 +6,6 @@ interface CourseProgressGridItemProps {
   teacherName?: string;
   title?: string;
   days?: string[];
-  startTime?: string;
-  endTime?: string;
   currentVideo?: number;
   maxVideo?: number;
   isEnded?: boolean;
@@ -19,8 +17,6 @@ const CourseProgressGridItem = ({
   teacherName = "홍길동",
   title = "프론트엔드 개발자 양성 과정",
   days = ["월", "수", "금"],
-  startTime = "10:00",
-  endTime = "12:00",
   currentVideo = 3,
   maxVideo = 10,
   isEnded = false,
@@ -61,10 +57,7 @@ const CourseProgressGridItem = ({
         <span className="typo-title-3 truncate whitespace-nowrap">{title}</span>
         <div className="flex justify-between">
           <div className="flex items-center gap-[.9375rem]">
-            <span className="typo-body-6">{days.join(" ")}</span>
-            <span className="typo-body-6">
-              {startTime} ~ {endTime}
-            </span>
+            <span className="typo-body-6">{days.join(", ")}</span>
           </div>
         </div>
         <div className="mt-auto flex items-center justify-between">
