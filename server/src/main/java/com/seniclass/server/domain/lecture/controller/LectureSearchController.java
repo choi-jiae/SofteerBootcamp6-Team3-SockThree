@@ -17,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Lecture Search", description = "강의 검색 API")
@@ -51,7 +50,7 @@ public class LectureSearchController {
                     """)
     @GetMapping("/lectures/search")
     @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
-    public ResponseEntity<Page<LectureSimpleCardResponse>> searchLectures(
+    public Page<LectureSimpleCardResponse> searchLectures(
             @Parameter(description = "검색 키워드") @RequestParam(required = false) String query,
             @Parameter(description = "메인 카테고리명", example = "운동") @RequestParam(required = false)
                     String category,
@@ -101,7 +100,6 @@ public class LectureSearchController {
                         sort,
                         pageable);
 
-        Page<LectureSimpleCardResponse> response = lectureSearchService.searchLectures(request);
-        return ResponseEntity.ok(response);
+        return lectureSearchService.searchLectures(request);
     }
 }
