@@ -30,8 +30,10 @@ const ReviewItem = ({
           </div>
         </GradationChip>
       </div>
-      <p className="h-[100px] text-sm">{content}</p>
-      <p className="text-xs text-gray-400">
+      <p className="scrollbar-hide h-[112px] w-full overflow-y-auto text-sm wrap-break-word whitespace-pre-wrap">
+        {content}
+      </p>
+      <p className="mt-[0.5rem] text-xs text-gray-400">
         작성일: {formatDate(new Date(createdDt), ".")}
       </p>
     </div>
