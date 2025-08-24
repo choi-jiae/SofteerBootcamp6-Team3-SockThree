@@ -2,8 +2,11 @@ import RotatedCheckIcon from "@/assets/icons/default/rotated-check.svg?react";
 import ProgressBar from "@/shared/components/ProgressBar.tsx";
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
+import Logo from "@/assets/logo/logo.svg?react";
 
 const Header = () => {
+  const navigate = useNavigate();
   const { state, steps } = useFormStep();
   const currentIndex = state.activeStepIdx;
   const totalSteps = steps.length;
@@ -12,6 +15,10 @@ const Header = () => {
   const isDone = currentIndex === totalSteps;
   return (
     <header className="sticky top-0 z-20 flex items-center gap-[2rem] bg-bg px-[4rem] py-[4rem]">
+      <Logo
+        className="h-[3rem] w-[6.8125rem] cursor-pointer"
+        onClick={() => navigate("/")}
+      />
       <h1 className="typo-title-0">강좌 만들기</h1>
       <RotatedCheckIcon />
       <div className="flex items-center gap-[0.2rem]">
