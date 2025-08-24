@@ -130,8 +130,9 @@ public class StudentStatusServiceImpl implements StudentStatusService {
     }
 
     private Double calculateVideoProgressRate(Long lectureId, Long studentId) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
 
-        Long totalDuration = videoRepository.getTotalDurationByLectureId(lectureId);
+        Long totalDuration = videoRepository.getTotalPublishedDurationByLectureId(lectureId, now);
         if (totalDuration == null || totalDuration == 0L) {
             return 0.0;
         }
