@@ -13,6 +13,7 @@ export const getLevelValue = (level?: string) => {
 };
 
 export const getDayValue = (type: "summary" | "title", day?: string[]) => {
-
-  return day?.map((d) => DAY_OF_WEEK[d as keyof typeof DAY_OF_WEEK][type]) || [];
+  return (
+    day?.map((d) => DAY_OF_WEEK[d as keyof typeof DAY_OF_WEEK][type]) || []
+  );
 };

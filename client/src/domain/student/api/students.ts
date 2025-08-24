@@ -11,11 +11,11 @@ export type StudentInfoResponse = Components["schemas"]["StudentInfoResponse"];
 // 내 정보 조회
 const getMyInfo = () => {
   return studentsApi.get<StudentInfoResponse>("/my-info");
-}
+};
 
 export const useMyInfo = () => {
   return useQuery({
     queryKey: ["myInfo"],
     queryFn: () => getMyInfo(),
   });
-}
+};

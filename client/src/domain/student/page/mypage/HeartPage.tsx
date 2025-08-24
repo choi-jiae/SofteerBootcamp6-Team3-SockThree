@@ -12,7 +12,7 @@ import { useMyInfo } from "@/domain/student/api/students";
 
 const HeartPage = () => {
   const navigate = useNavigate();
-  const {data: myInfoData} = useMyInfo();
+  const { data: myInfoData } = useMyInfo();
 
   const {
     courseDetailData,
@@ -79,7 +79,9 @@ const HeartPage = () => {
     <div className="flex h-full w-full flex-col items-start gap-[1.25rem] overflow-auto pr-[3.0625rem] pb-[4.625rem] pl-[2.8125rem]">
       <div className="sticky top-0 z-30 flex w-full flex-col items-start gap-[1.25rem] bg-gradient-to-b from-bg from-85% to-transparent to-100% pt-[4.625rem] pb-[1.875rem]">
         <div className="flex w-full flex-row items-center gap-[2.25rem]">
-          <span className="typo-title-0">{myInfoData?.name}님의 찜 목록이에요</span>
+          <span className="typo-title-0">
+            {myInfoData?.name}님의 찜 목록이에요
+          </span>
         </div>
         <span className="typo-title-6 text-gray-600">
           총 {totalBookmarks}개
