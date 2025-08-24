@@ -84,7 +84,7 @@ const getMyLectureStatusWidget = (lectureId: number) =>
   );
 
 const getTeacherLectures = () =>
-  lecturesApi.get<LectureSimpleCardResponse>("/teacher");
+  lecturesApi.get<LectureSimpleCardResponse[]>("/teacher");
 
 /* Widget Setting */
 // 위젯 설정 수정
