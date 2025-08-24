@@ -2,6 +2,8 @@ package com.seniclass.server.domain.lecture.dto.request;
 
 import com.seniclass.server.domain.lecture.enums.Level;
 import com.seniclass.server.domain.lecture.enums.SortType;
+import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
+import com.seniclass.server.global.exception.CommonException;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -32,6 +34,16 @@ public record LectureSearchRequest(
         if (sort == null) sort = SortType.POPULAR;
         if (sort == SortType.RELEVANCE && !hasKeyword()) {
             sort = SortType.POPULAR;
+        }
+
+        // 날짜 범위 검증: startDateTo <= endDateFrom
+        if (startDateTo != null && endDateFrom != null && startDateTo.isAfter(endDateFrom)) {
+            throw new CommonException(LectureErrorCode.LECTURE_INVALID);
+        }
+
+        // 가격 범위 검증: minFee <= maxFee
+        if (minFee != null && maxFee != null && minFee > maxFee) {
+            throw new CommonException(LectureErrorCode.LECTURE_INVALID);
         }
     }
 
