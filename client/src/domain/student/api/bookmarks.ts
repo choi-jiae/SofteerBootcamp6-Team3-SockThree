@@ -76,21 +76,6 @@ export const useInfiniteBookmarks = (size = 6) => {
     initialPageParam: 0,
   });
 
-  // // 모든 페이지에서 lectureId 추출
-  // const allLectureIds =
-  //   bookmarksQuery.data?.pages.flatMap(
-  //     (page) => page.content?.map((bookmark) => bookmark.LectureId) || []
-  //   ) || [];
-
-  // 각 강의의 상세 정보 조회
-  // const lectureQueries = useQueries({
-  //   queries: allLectureIds.map((lectureId) => ({
-  //     queryKey: ["lecture", lectureId],
-  //     queryFn: () => getLecture(lectureId),
-  //     enabled: !!lectureId,
-  //   })),
-  // });
-
   return {
     bookmarksQuery,
     // lectureQueries,
@@ -147,6 +132,9 @@ export const useAddBookmark = (lectureId: number) => {
         previousCheckData,
         previousBannerData,
       };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
     onError: (_, _variables, context) => {
       if (context) {
@@ -245,6 +233,9 @@ export const useRemoveBookmark = (lectureId: number) => {
         previousCheckData,
         previousBannerData,
       };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
     onError: (_, _variables, context) => {
       if (context) {
