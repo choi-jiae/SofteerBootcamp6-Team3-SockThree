@@ -2,7 +2,11 @@ import Modal from "@/shared/components/Modal";
 import Chips from "@/shared/components/Chips";
 import { useEffect, useState } from "react";
 import type { FilterState } from "@/domain/student/page/course/SearchResultPage";
-import { categories, subCategories } from "@/shared/contstant/categories";
+import {
+  type CategoryOption,
+  type SubOption,
+  useCategories,
+} from "@/shared/api/category.ts";
 
 interface FilterModalProps {
   modalRef: React.RefObject<HTMLDialogElement | null>;
@@ -19,6 +23,8 @@ const FilterModal = ({
   onFilterChange,
   onApply,
 }: FilterModalProps) => {
+  const { data: categoryInfo } = useCategories();
+
   const [localFilter, setLocalFilter] = useState<FilterState>({
     category: filterState.category || "",
     subCategories: filterState.subCategories,
@@ -78,13 +84,13 @@ const FilterModal = ({
         <div className="flex flex-col gap-[1rem]">
           <label className="typo-body-2">대분류</label>
           <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
+            {categoryInfo?.categories.map((category: CategoryOption) => (
               <Chips
-                key={category}
+                key={category.key}
                 type="field"
-                title={category}
-                selected={localFilter.category === category}
-                onClick={() => handleCategoryClick(category)}
+                title={category.label}
+                selected={localFilter.category === category.label}
+                onClick={() => handleCategoryClick(category.label)}
               />
             ))}
           </div>
@@ -92,15 +98,17 @@ const FilterModal = ({
             <>
               <label className="typo-body-2">소분류</label>
               <div className="flex flex-wrap gap-2">
-                {subCategories[localFilter.category]?.map((sub) => (
-                  <Chips
-                    key={sub}
-                    type="field"
-                    title={sub}
-                    selected={localFilter.subCategories.includes(sub)}
-                    onClick={() => handleSubcategoryClick(sub)}
-                  />
-                ))}
+                {categoryInfo?.subCategories[localFilter.category]?.map(
+                  (sub: SubOption) => (
+                    <Chips
+                      key={sub.label}
+                      type="field"
+                      title={sub.label}
+                      selected={localFilter.subCategories.includes(sub.label)}
+                      onClick={() => handleSubcategoryClick(sub.label)}
+                    />
+                  )
+                )}
               </div>
             </>
           )}

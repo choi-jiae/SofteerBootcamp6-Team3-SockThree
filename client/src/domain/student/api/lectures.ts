@@ -6,6 +6,7 @@ import {
   useQuery,
   type UseQueryResult,
 } from "@tanstack/react-query";
+import type { FilterState } from "@/domain/student/page/course/SearchResultPage.tsx";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
@@ -24,6 +25,20 @@ export type LectureBannerResponse =
 export type RecommendedLectureResponse =
   Components["schemas"]["RecommendedLectureResponse"];
 /* Lectures */
+
+export const getSearchLectures = (pageable: Pageable, filter: FilterState) =>
+  lecturesApi.get<Components["schemas"]["PageLectureSimpleCardResponse"]>(
+    "/search",
+    {
+      ...pageable,
+      ...(filter.query ? { query: filter.query } : {}),
+      ...(filter.category ? { category: filter.category } : {}),
+      ...(filter.subCategories.length
+        ? { subCategories: filter.subCategories } // ← 배열 그대로 넘김(서버 요구사항 충족)
+        : {}),
+      ...(filter.sort ? { sort: filter.sort } : {}),
+    }
+  );
 
 const getLectureSideInfoMyStatus = (lectureId: number) =>
   lecturesApi.get<MyLectureStatusWidgetResponse>(

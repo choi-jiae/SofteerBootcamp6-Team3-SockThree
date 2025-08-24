@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export const parseFilterState = <
   T extends Record<string, string | string[] | undefined>,
 >(
