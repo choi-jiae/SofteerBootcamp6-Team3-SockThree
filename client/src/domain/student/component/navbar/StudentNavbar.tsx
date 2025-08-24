@@ -27,6 +27,8 @@ const StudentNavbar = () => {
     setSelectedPath(path);
   };
 
+
+
   const navbarItems = navbarMenus.map((menu) => (
     <NavbarItem
       key={menu.routePath}
