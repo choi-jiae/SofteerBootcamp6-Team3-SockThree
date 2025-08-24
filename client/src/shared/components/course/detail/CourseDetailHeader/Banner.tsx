@@ -20,7 +20,6 @@ interface CourseInfoCardProps {
 }
 
 const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
-
   return (
     <div className="rounded-[1.25rem]n relative h-[21.3125rem] w-full bg-cover bg-center">
       <>
@@ -64,17 +63,21 @@ const BannerTopContainer = ({
   return (
     <div className="flex w-full justify-between">
       <div className="flex flex-row items-center gap-[0.6rem]">
-       {userType === "student" ?(<CircleButton
-          variant="ghost"
-          onClick={() => handleFavorite(lectureId ?? 0)}
-          icon={
-            isBookmarked ? (
-              <HeartIcon className="w-[1.75rem] text-main-500" />
-            ) : (
-              <HeartIcon className="w-[1.75rem] text-white/50" />
-            )
-          }
-        />): <HeartIcon className="w-[1.75rem] text-main-500" />}
+        {userType === "student" ? (
+          <CircleButton
+            variant="ghost"
+            onClick={() => handleFavorite(lectureId ?? 0)}
+            icon={
+              isBookmarked ? (
+                <HeartIcon className="w-[1.75rem] text-main-500" />
+              ) : (
+                <HeartIcon className="w-[1.75rem] text-white/50" />
+              )
+            }
+          />
+        ) : (
+          <HeartIcon className="w-[1.75rem] text-main-500" />
+        )}
         <span className="typo-label-1 text-main-500">{bookMarkCount}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">

@@ -25,8 +25,6 @@ const StudentAssignment = () => {
 
   return (
     <div className="space-y-6">
-
-
       {/* 과제 목록 */}
       <div className="space-y-4">
         {assignmentsByLectureId?.map((assignment) => (
