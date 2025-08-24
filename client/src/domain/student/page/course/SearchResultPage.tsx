@@ -1,6 +1,6 @@
 import SearchBar from "@/domain/student/component/search/SearchBar";
 import FilterBar from "@/domain/student/component/search/FilterBar";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import SortBar from "@/domain/student/component/search/SortBar";
 import {
   parseFilterState,
@@ -11,7 +11,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
 import { isBeforeDay } from "@/shared/utils/dateUtils.ts";
 import { useInView } from "react-intersection-observer";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import TopButton from "@/domain/student/component/search/TopButton.tsx";
 
 export type FilterState = {
@@ -24,6 +24,29 @@ export type FilterState = {
 const SearchResultPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const location = useLocation();
+
+  // 스크롤 위치 저장용 state 또는 ref (예: sessionStorage도 가능)
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem("searchContainerScroll");
+    if (containerRef.current && savedScroll) {
+      containerRef.current.scrollTop = parseInt(savedScroll);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      // 페이지 벗어날 때 스크롤 위치 저장
+      if (containerRef.current) {
+        sessionStorage.setItem(
+          "searchContainerScroll",
+          containerRef.current.scrollTop.toString()
+        );
+      }
+    };
+  }, [location]);
 
   const filters: FilterState = parseFilterState<FilterState>(searchParams, [
     "subCategories",
@@ -69,9 +92,19 @@ const SearchResultPage = () => {
     }
   }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  const onClickCard = (lectureId?: number) => {
+    if (containerRef.current) {
+      sessionStorage.setItem(
+        "searchContainerScroll",
+        containerRef.current.scrollTop.toString()
+      );
+    }
+    navigate(`/course/${lectureId}`);
+  };
   return (
     <div
       id="search-container"
+      ref={containerRef}
       className="scrollbar-hide relative mt-[4rem] ml-[1rem] flex h-[calc(100vh-4rem)] w-full flex-col gap-[2rem] overflow-scroll"
     >
       <SearchBar
@@ -102,7 +135,9 @@ const SearchResultPage = () => {
             reviews={lecture?.reviewCount}
             price={lecture?.fee}
             isEnded={isBeforeDay(lecture?.endDate)}
-            onClick={() => navigate(`/course/${lecture?.LectureId}`)}
+            onClick={() => {
+              onClickCard(lecture?.LectureId);
+            }}
           />
         ))}
         {hasNextPage && (
