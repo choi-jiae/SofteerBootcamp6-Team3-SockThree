@@ -16,8 +16,16 @@ public record CacheableLectureSearchResponse(
     public static CacheableLectureSearchResponse from(
             List<LectureSimpleCardResponse> content, int page, int size, long totalElements) {
         int totalPages = (int) Math.ceil((double) totalElements / size);
-        boolean hasNext = page < totalPages - 1;
-        boolean hasPrevious = page > 0;
+
+        boolean hasNext;
+        boolean hasPrevious;
+        if (totalPages == 0) {
+            hasNext = false;
+            hasPrevious = false;
+        } else {
+            hasNext = page < totalPages - 1;
+            hasPrevious = page > 0;
+        }
 
         return CacheableLectureSearchResponse.builder()
                 .content(content)
