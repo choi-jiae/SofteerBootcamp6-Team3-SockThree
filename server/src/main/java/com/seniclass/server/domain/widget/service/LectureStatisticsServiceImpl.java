@@ -163,10 +163,8 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
                 int maleCount = genderCounts.get(Gender.MALE);
                 int femaleCount = genderCounts.get(Gender.FEMALE);
 
-                // 해당 연령대에 학생이 있는 경우만 포함
-                if (maleCount > 0 || femaleCount > 0) {
-                    result.add(new AgeGroupStatistics(ageGroup, maleCount, femaleCount));
-                }
+                // 모든 연령대 그룹을 포함
+                result.add(new AgeGroupStatistics(ageGroup, maleCount, femaleCount));
             }
 
             log.debug("Age group statistics count: {}", result.size());
