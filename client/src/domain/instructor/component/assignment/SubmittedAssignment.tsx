@@ -139,11 +139,11 @@ const SubmittedAssignment = () => {
         ))}
 
         {!isLoading && assignmentsByLectureId?.length === 0 && (
-          <div className="rounded-xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
-            <h3 className="typo-body-1 mb-2 font-medium text-gray-900">
+          <div className="   p-12 text-center">
+            <h3 className="typo-body-3 mb-2 font-medium text-gray-900">
               아직 과제가 없습니다
             </h3>
-            <p className="typo-body-3 mb-6 text-gray-500">
+            <p className="typo-body-5 mb-6 text-gray-500">
               강의에 과제를 추가하면 학생들의 제출 현황을 확인할 수 있습니다.
             </p>
           </div>
