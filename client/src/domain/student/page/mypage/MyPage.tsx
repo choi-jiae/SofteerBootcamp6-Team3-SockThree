@@ -19,10 +19,10 @@ const MyPage = () => {
   const heartCourseLength = bookmarkData?.totalElements || 0;
   const firstEnrollmentId = enrollmentData?.content?.[0]?.LectureId;
   const firstHeartCourseId = bookmarkData?.content?.[0]?.LectureId;
-  const { data: firstEnrollmentData } = useLecture(firstEnrollmentId!);
-  const { data: firstHeartCourseData } = useLecture(firstHeartCourseId!);
-  const firstHeartCourseThumbnail = firstHeartCourseData?.imageURL;
-  const firstEnrollmentThumbnail = firstEnrollmentData?.imageURL;
+  const firstEnrollmentData = useLecture(firstEnrollmentId!);
+  const firstHeartCourseData = useLecture(firstHeartCourseId!);
+  const firstHeartCourseThumbnail = firstHeartCourseData?.data?.imageURL;
+  const firstEnrollmentThumbnail = firstEnrollmentData?.data?.imageURL;
 
   const navigate = useNavigate();
 
@@ -63,7 +63,11 @@ const MyPage = () => {
               key={index}
               subTitle={card.subTitle}
               title={card.title}
-              courseThumbnail={card.thumbnail}
+              isFetching={
+                firstEnrollmentData?.isFetching ||
+                firstHeartCourseData?.isFetching
+              }
+              courseThumbnail={card.thumbnail!}
               onClick={card.onClick}
             />
           ))}
