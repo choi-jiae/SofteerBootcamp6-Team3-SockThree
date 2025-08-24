@@ -9,10 +9,12 @@ import {
 } from "@/domain/instructor/api/lectures";
 import { isAfterDay } from "@/shared/utils/dateUtils";
 import { getOrderedDays } from "@/shared/utils/mapperEnum";
+import { useLogout } from "@/shared/api/auth";
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { data: teacherLecturesData } = useTeacherLectures();
+  const logout = useLogout();
 
   const toCardVM = (lectureData: LectureSimpleCardResponse) => {
     return lectureData.map((lecture) => ({
@@ -55,11 +57,20 @@ const HomePage = () => {
     navigate("/course/create");
   };
 
+  const handleLogout = () => {
+    logout.mutate();
+  };
+
   return (
     <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem]">
       <div className="flex w-full items-center gap-10">
         <h1 className="typo-title-0">{} 강사님, 안녕하세요</h1>
-        <Button variant="ghost" size="xs" className="typo-label-1">
+        <Button
+          variant="ghost"
+          size="xs"
+          className="typo-label-1"
+          onClick={handleLogout}
+        >
           로그아웃
         </Button>
       </div>
