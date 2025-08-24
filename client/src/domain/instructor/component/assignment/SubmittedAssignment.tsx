@@ -101,8 +101,6 @@ const SubmittedAssignment = () => {
                     </button>
                   </div>
 
-
-
                   <span className="typo-caption text-gray-900">
                     마감일: {new Date(assignment.dueDate).toLocaleDateString()}
                   </span>
@@ -115,19 +113,11 @@ const SubmittedAssignment = () => {
 
                 {/* 확장/축소 아이콘 */}
                 <div className="ml-6 flex items-center">
-                  <div
-                    className={`rounded-full p-2 transition-colors ${
-                      expandedAssignment === assignment.id
-                        ? "bg-main-100"
-                        : "bg-gray-100"
-                    }`}
-                  >
-                    {expandedAssignment === assignment.id ? (
-                      <TriangleUpIcon className="h-5 w-5 text-main-600" />
-                    ) : (
-                      <TriangleDown className="h-5 w-5 text-gray-400" />
-                    )}
-                  </div>
+                  {expandedAssignment === assignment.id ? (
+                    <TriangleUpIcon className="h-5 w-5 text-gray-400" />
+                  ) : (
+                    <TriangleDown className="h-5 w-5 text-gray-400" />
+                  )}
                 </div>
               </div>
             </div>
