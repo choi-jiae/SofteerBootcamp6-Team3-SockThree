@@ -3,12 +3,16 @@ import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridIte
 import { useNavigate } from "react-router";
 import type { CourseWithDetail } from "@/shared/types/courseCard";
 import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
-import { useInfiniteBookmarks } from "@/domain/student/api/bookmarks";
-import type { LectureResponse } from "@/shared/api/lectures";
+import {
+  useInfiniteBookmarks,
+  type LectureSimpleCardResponse,
+} from "@/domain/student/api/bookmarks";
+
 import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 import { useMyInfo } from "@/domain/student/api/students";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 const HeartPage = () => {
   const navigate = useNavigate();
@@ -102,17 +106,20 @@ const HeartPage = () => {
 export default HeartPage;
 
 // 데이터 관련 로직
-const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
+const toCourseDetailVM = (
+  lecture: LectureSimpleCardResponse
+): CourseWithDetail => {
   return {
-    courseId: lecture.id,
-    imageUrl: lecture.imageURL,
-    teacherName: "홍길동", // @TODO: api 수정 시 서버 값으로 변경
-    title: lecture.name,
-    days: ["수", "목"], // @TODO: api 수정 시 서버 값으로 변경
+    courseId: lecture.LectureId,
+    imageUrl: lecture.presignedImageURL,
+    teacherName: lecture.teacherName,
+    title: lecture.lectureName,
+    days: getOrderedDays(lecture.uploadDateList),
+    isApplyEnd: !isBeforeDay(new Date(), lecture.startDate),
     isEnded: isBeforeDay(lecture.endDate),
     isHearted: true,
-    rating: 4.5, // @TODO: api 수정 시 서버 값으로 변경
-    reviews: 120, // @TODO: api 수정 시 서버 값으로 변경
+    rating: lecture.averageRating,
+    reviews: lecture.reviewCount,
     price: lecture.fee,
     isHeartButton: true,
   };
@@ -121,18 +128,23 @@ const toCourseDetailVM = (lecture: LectureResponse): CourseWithDetail => {
 export const useHeartPageData = () => {
   const {
     bookmarksQuery,
-    lectureQueries,
+    // lectureQueries,
     totalElements,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteBookmarks(6);
 
-  const lectureData = lectureQueries.map((result) => result.data);
+  // const lectureData = lectureQueries.map((result) => result.data);
 
+  // 찜한 강의 데이터
+  const lectureData =
+    bookmarksQuery.data?.pages.flatMap((page) => page.content) || [];
   const courseDetailData = lectureData
-    .filter((lecture): lecture is LectureResponse => lecture != null)
-    .map(toCourseDetailVM);
+    .filter(
+      (lecture): lecture is LectureSimpleCardResponse => lecture !== undefined
+    )
+    .map((lecture) => toCourseDetailVM(lecture));
 
   return {
     courseDetailData,

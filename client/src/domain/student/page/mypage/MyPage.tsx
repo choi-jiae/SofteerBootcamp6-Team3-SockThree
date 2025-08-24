@@ -17,8 +17,8 @@ const MyPage = () => {
 
   const enrollmentCount = enrollmentCountData?.enrollmentCount || 0;
   const heartCourseLength = bookmarkData?.totalElements || 0;
-  const firstEnrollmentId = enrollmentData?.content?.[0]?.lectureId;
-  const firstHeartCourseId = bookmarkData?.content?.[0]?.lectureId;
+  const firstEnrollmentId = enrollmentData?.content?.[0]?.LectureId;
+  const firstHeartCourseId = bookmarkData?.content?.[0]?.LectureId;
   const { data: firstEnrollmentData } = useLecture(firstEnrollmentId!);
   const { data: firstHeartCourseData } = useLecture(firstHeartCourseId!);
   const firstHeartCourseThumbnail = firstHeartCourseData?.imageURL;

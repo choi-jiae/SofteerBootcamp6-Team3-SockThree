@@ -15,15 +15,15 @@ const bookmarksApi = createApi("/bookmarks");
 /* Bookmark 관련 타입 정의 */
 export type LectureBookmarkRequest =
   components["schemas"]["LectureBookmarkRequest"];
-export type LectureBookmarkResponse =
-  components["schemas"]["LectureBookmarkResponse"];
-export type PageLectureBookmarkResponse =
-  components["schemas"]["PageLectureBookmarkResponse"];
+export type LectureSimpleCardResponse =
+  components["schemas"]["LectureSimpleCardResponse"];
+export type PageLectureSimpleCardResponse =
+  components["schemas"]["PageLectureSimpleCardResponse"];
 export type Pageable = components["schemas"]["Pageable"];
 
 // 무한 스크롤 전체 응답 데이터
 export interface InfiniteBookmarkResponse {
-  pages: PageLectureBookmarkResponse[];
+  pages: PageLectureSimpleCardResponse[];
   pageParams: number[];
 }
 
@@ -31,11 +31,14 @@ export interface InfiniteBookmarkResponse {
 
 // 내 북마크 목록 조회
 const getMyBookmarks = (pageable: Pageable) =>
-  bookmarksApi.get<PageLectureBookmarkResponse>("", pageable);
+  bookmarksApi.get<PageLectureSimpleCardResponse>("", pageable);
 
 // 북마크 추가
 const addBookmark = (data: LectureBookmarkRequest) =>
-  bookmarksApi.post<LectureBookmarkResponse, LectureBookmarkRequest>("", data);
+  bookmarksApi.post<LectureSimpleCardResponse, LectureBookmarkRequest>(
+    "",
+    data
+  );
 
 // 북마크 여부 확인
 const checkBookmark = (lectureId: number) =>
@@ -74,24 +77,24 @@ export const useInfiniteBookmarks = (size = 6) => {
     initialPageParam: 0,
   });
 
-  // 모든 페이지에서 lectureId 추출
-  const allLectureIds =
-    bookmarksQuery.data?.pages.flatMap(
-      (page) => page.content?.map((bookmark) => bookmark.lectureId) || []
-    ) || [];
+  // // 모든 페이지에서 lectureId 추출
+  // const allLectureIds =
+  //   bookmarksQuery.data?.pages.flatMap(
+  //     (page) => page.content?.map((bookmark) => bookmark.LectureId) || []
+  //   ) || [];
 
   // 각 강의의 상세 정보 조회
-  const lectureQueries = useQueries({
-    queries: allLectureIds.map((lectureId) => ({
-      queryKey: ["lecture", lectureId],
-      queryFn: () => getLecture(lectureId),
-      enabled: !!lectureId,
-    })),
-  });
+  // const lectureQueries = useQueries({
+  //   queries: allLectureIds.map((lectureId) => ({
+  //     queryKey: ["lecture", lectureId],
+  //     queryFn: () => getLecture(lectureId),
+  //     enabled: !!lectureId,
+  //   })),
+  // });
 
   return {
     bookmarksQuery,
-    lectureQueries,
+    // lectureQueries,
     totalElements: bookmarksQuery.data?.pages?.[0]?.totalElements || 0,
     fetchNextPage: bookmarksQuery.fetchNextPage,
     hasNextPage: bookmarksQuery.hasNextPage,
@@ -118,7 +121,7 @@ export const useAddBookmark = (lectureId: number) => {
       }>(["bookmark-check", lectureId]);
 
       const previousBannerData =
-        queryClient.getQueryData<LectureBookmarkResponse>([
+        queryClient.getQueryData<LectureSimpleCardResponse>([
           "lecture",
           lectureId,
           "banner",
@@ -154,7 +157,7 @@ export const useAddBookmark = (lectureId: number) => {
           ["bookmark-check", lectureId],
           previousCheckData
         );
-        queryClient.setQueryData<LectureBookmarkResponse>(
+        queryClient.setQueryData<LectureSimpleCardResponse>(
           ["lecture", lectureId, "banner"],
           previousBannerData
         );
@@ -209,12 +212,12 @@ export const useRemoveBookmark = (lectureId: number) => {
 
           return {
             ...oldData,
-            pages: oldData.pages.map((page: PageLectureBookmarkResponse) => ({
+            pages: oldData.pages.map((page: PageLectureSimpleCardResponse) => ({
               ...page,
               content:
                 page.content?.filter(
-                  (bookmark: LectureBookmarkResponse) =>
-                    bookmark.lectureId !== lectureId
+                  (bookmark: LectureSimpleCardResponse) =>
+                    bookmark.LectureId !== lectureId
                 ) || [],
               totalElements: Math.max(0, (page.totalElements || 1) - 1),
             })),
