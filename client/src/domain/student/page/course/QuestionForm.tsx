@@ -65,7 +65,7 @@ const QuestionForm = () => {
       <div className="flex justify-end">
         <button
           type="submit"
-          className="typo-label-0 w-fit cursor-pointer rounded-10 border-[1px] border-blue-200 bg-gradient-to-l from-blue-300 to-main-200 px-[1rem] py-[0.5rem] text-white shadow-main"
+          className="typo-label-0 w-fit cursor-pointer rounded-10 border-[1px] border-blue-200 bg-gradient-to-l from-blue-400 to-main-300 px-[1rem] py-[0.5rem] text-white shadow-main"
         >
           등록
         </button>
