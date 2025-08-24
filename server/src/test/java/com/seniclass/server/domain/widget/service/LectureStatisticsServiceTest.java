@@ -53,7 +53,9 @@ class LectureStatisticsServiceTest {
     void getLectureStatistics_ValidLecture_ReturnsStatistics() {
         // Given
         when(lectureRepository.findById(lectureId)).thenReturn(Optional.of(mockLecture));
-        when(videoRepository.countByChapterLectureId(lectureId)).thenReturn(10L);
+        when(videoRepository.countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+                        eq(lectureId), any()))
+                .thenReturn(10L);
         when(lectureStatisticsRepository.findStudentVideoWatchCounts(lectureId))
                 .thenReturn(createMockVideoCountData());
         when(lectureStatisticsRepository.findCompletedStudentsCount(lectureId)).thenReturn(1);
@@ -89,7 +91,9 @@ class LectureStatisticsServiceTest {
     void getVideoStatistics_ValidData_ReturnsCorrectStatistics() {
         // given
         when(lectureRepository.findById(lectureId)).thenReturn(Optional.of(mockLecture));
-        when(videoRepository.countByChapterLectureId(lectureId)).thenReturn(10L);
+        when(videoRepository.countByChapterLectureIdAndPublicationDateTimeLessThanEqual(
+                        eq(lectureId), any()))
+                .thenReturn(10L);
         when(lectureStatisticsRepository.findStudentVideoWatchCounts(lectureId))
                 .thenReturn(createMockVideoCountData());
         when(lectureStatisticsRepository.findCompletedStudentsCount(lectureId)).thenReturn(1);
