@@ -469,7 +469,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 회원가입 (강사) */
+        /**
+         * 회원가입 (강사)
+         * @description 강사로 회원가입을 합니다.
+         */
         post: operations["registerTeacher"];
         delete?: never;
         options?: never;
@@ -486,7 +489,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 회원가입 (수강생) */
+        /**
+         * 회원가입 (수강생)
+         * @description 수강생으로 회원가입을 합니다.
+         */
         post: operations["registerStudent"];
         delete?: never;
         options?: never;
@@ -697,6 +703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teachers/my-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 정보 조회 (강사)
+         * @description 현재 로그인한 강사의 정보와 경력을 조회합니다.
+         */
+        get: operations["getMyInfo_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-management/lectures/{lectureId}/students": {
         parameters: {
             query?: never;
@@ -857,6 +883,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/qna/lectures/{lectureId}/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 특정 강의에 대한 내 질문 목록 조회 (수강생)
+         * @description 특정 강의에 대한 현재 학생의 질문 목록을 조회합니다.
+         */
+        get: operations["getCurrentStudentQuestionsByLecture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/widgets/teacher": {
         parameters: {
             query?: never;
@@ -1007,6 +1053,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/{lectureId}/side-widget/my-students-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 강좌 상세 화면의 강사용 사이드바 위젯 (강사)
+         * @description 강사의 강좌에 대해서 수강생 현황 위젯 데이터를 받습니다.
+         */
+        get: operations["getMyStudentsStatusWidget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/side-widget/my-lecture-status": {
         parameters: {
             query?: never;
@@ -1067,6 +1133,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/{lectureId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 강좌 여부 검사 (강사)
+         * @description 강사가 본인이 생성한 강좌인지 체크합니다.
+         */
+        get: operations["checkLectureTeacher"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lectures/{lectureId}/banner": {
         parameters: {
             query?: never;
@@ -1099,6 +1185,43 @@ export interface paths {
          * @description 강사가 본인의 모든 강좌 리스트를 조회합니다.
          */
         get: operations["getTeacherLectures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lectures/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 통합 강의 검색
+         * @description 키워드, 필터, 정렬 조건을 사용한 고성능 강의 검색
+         *
+         *     카테고리 필터링:
+         *     - category: 메인 카테고리명 (예: "운동")
+         *     - subCategories: 서브 카테고리명 목록 (예: ["요가", "필라테스", "실버에어로빅"])
+         *     - category만 있으면 해당 메인 카테고리의 모든 강좌
+         *     - subCategories 있으면 특정 서브 카테고리들만
+         *
+         *     정렬 옵션:
+         *     - RELEVANCE: 관련도순 (키워드 필요, 없으면 자동으로 POPULAR)
+         *     - RECENT: 최신순
+         *     - POPULAR: 인기순 (기본값)
+         *     - PRICE_ASC: 가격낮은순
+         *     - PRICE_DESC: 가격높은순
+         *     - RATING: 평점순
+         *     - START_DATE: 시작일순
+         *     - RECOMMENDED: 추천순 (recommendCategoryId 필요)
+         *
+         */
+        get: operations["searchLectures"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1223,6 +1346,26 @@ export interface paths {
          * @description 메인 카테고리와 그에 해당하는 서브카테고리 정보를 받습니다.
          */
         get: operations["getCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cache/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 캐시 상태 조회
+         * @description Redis 캐시의 현재 상태를 조회합니다
+         */
+        get: operations["getCacheStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1423,6 +1566,46 @@ export interface paths {
          * @description 수강을 취소합니다.
          */
         delete: operations["cancelEnrollment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cache/{cacheName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 특정 캐시 초기화
+         * @description 지정된 캐시를 초기화합니다
+         */
+        delete: operations["clearCache"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cache/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 검색 캐시 초기화
+         * @description 검색 결과 캐시를 초기화합니다
+         */
+        delete: operations["clearSearchCache"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2619,6 +2802,49 @@ export interface components {
             sorted?: boolean;
             unsorted?: boolean;
         };
+        /** @description 경력 정보 응답 */
+        CareerResponse: {
+            /**
+             * Format: int64
+             * @description 경력 ID
+             */
+            id: number;
+            /** @description 경력명 */
+            name: string;
+            /**
+             * @description 경력 타입
+             * @enum {string}
+             */
+            type: "EXPERIENCE" | "CERTIFICATE";
+        };
+        /** @description 강사 정보 응답 */
+        TeacherInfoResponse: {
+            /**
+             * Format: int64
+             * @description 강사 ID
+             */
+            id: number;
+            /** @description 이름 */
+            name: string;
+            /** @description 이메일 */
+            email: string;
+            /**
+             * Format: int32
+             * @description 나이
+             */
+            age: number;
+            /**
+             * @description 성별
+             * @enum {string}
+             */
+            gender: "MALE" | "FEMALE";
+            /** @description 소개 */
+            instruction: string;
+            /** @description 프로필 이미지 */
+            imagePresignedURL: string;
+            /** @description 경력 목록 */
+            careers: components["schemas"]["CareerResponse"][];
+        };
         /** @description 강사용 수강생 목록 조회 응답 */
         StudentSummaryResponse: {
             /**
@@ -3107,6 +3333,74 @@ export interface components {
              */
             recentSubmissionDateTime: string;
         };
+        /** @description 내 수강생 현황 위젯 응답 */
+        MyStudentStatusWidgetResponse: {
+            /**
+             * Format: int64
+             * @description 강의 ID
+             * @example 1
+             */
+            lectureId: number;
+            /**
+             * Format: int32
+             * @description 기수
+             * @example 3
+             */
+            cohort: number;
+            /**
+             * Format: int32
+             * @description 수강생 수
+             * @example 42
+             */
+            studentCount: number;
+            /** @description 최근 업로드된 동영상 목록 */
+            videoList: components["schemas"]["RecentUploadedVideoResponse"][];
+            /** @description 업로드 시간 목록 */
+            uploadTimeList: components["schemas"]["UploadTimeResponse"][];
+            /**
+             * Format: date
+             * @description 시작일
+             * @example 2025-08-01
+             */
+            startDate: string;
+            /**
+             * Format: date
+             * @description 종료일
+             * @example 2025-10-31
+             */
+            endDate: string;
+        };
+        /** @description 최근 업로드된 동영상 응답 */
+        RecentUploadedVideoResponse: {
+            /**
+             * Format: int64
+             * @description 동영상 ID
+             * @example 101
+             */
+            videoId: number;
+            /**
+             * @description 동영상 이름
+             * @example 1주차 강의
+             */
+            videoName: string;
+            /**
+             * Format: date
+             * @description 업로드일
+             * @example 2025-08-05
+             */
+            uploadedDate: string;
+            /**
+             * Format: date
+             * @description 공개일
+             * @example 2025-08-06
+             */
+            publicationDate: string;
+            /**
+             * @description 공개 여부
+             * @example true
+             */
+            isPublicated: boolean;
+        };
         /** @description 내 강의 현황 위젯 응답 */
         MyLectureStatusWidgetResponse: {
             /**
@@ -3390,6 +3684,24 @@ export interface components {
              * @example 2025-06-30
              */
             endDate: string;
+        };
+        PageLectureSimpleCardResponse: {
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int32 */
+            size?: number;
+            content?: components["schemas"]["LectureSimpleCardResponse"][];
+            /** Format: int32 */
+            number?: number;
+            sort?: components["schemas"]["SortObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            pageable?: components["schemas"]["PageableObject"];
+            first?: boolean;
+            last?: boolean;
+            empty?: boolean;
         };
         /** @description 추천 강좌 응답 */
         RecommendedLectureResponse: {
@@ -4875,6 +5187,26 @@ export interface operations {
             };
         };
     };
+    getMyInfo_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TeacherInfoResponse"];
+                };
+            };
+        };
+    };
     getLectureStudents: {
         parameters: {
             query?: never;
@@ -5070,6 +5402,31 @@ export interface operations {
             };
         };
     };
+    getCurrentStudentQuestionsByLecture: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path: {
+                /** @description 강의 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLectureQnaResponse"];
+                };
+            };
+        };
+    };
     getTeacherWidget: {
         parameters: {
             query?: never;
@@ -5208,6 +5565,29 @@ export interface operations {
             };
         };
     };
+    getMyStudentsStatusWidget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 조회할 강좌 ID */
+                lectureId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyStudentStatusWidgetResponse"];
+                };
+            };
+        };
+    };
     getMyLectureStatusWidget: {
         parameters: {
             query?: never;
@@ -5277,6 +5657,31 @@ export interface operations {
             };
         };
     };
+    checkLectureTeacher: {
+        parameters: {
+            query: {
+                /** @description 조회할 강좌 ID */
+                lectureId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+        };
+    };
     getLectureBanner: {
         parameters: {
             query?: never;
@@ -5316,6 +5721,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LectureSimpleCardResponse"][];
+                };
+            };
+        };
+    };
+    searchLectures: {
+        parameters: {
+            query: {
+                /** @description 검색 키워드 */
+                query?: string;
+                /**
+                 * @description 메인 카테고리명
+                 * @example 운동
+                 */
+                category?: string;
+                /**
+                 * @description 서브 카테고리명 목록
+                 * @example [
+                 *       "요가",
+                 *       "필라테스"
+                 *     ]
+                 */
+                subCategories?: string[];
+                /** @description 강의 레벨 목록 */
+                levels?: ("BEGINNER" | "NOVICE" | "INTERMEDIATE" | "ADVANCED" | "EXPERT")[];
+                /** @description 시작일 (이후) */
+                startDateFrom?: string;
+                /** @description 시작일 (이전) */
+                startDateTo?: string;
+                /** @description 종료일 (이후) */
+                endDateFrom?: string;
+                /** @description 종료일 (이전) */
+                endDateTo?: string;
+                /** @description 최소 가격 */
+                minFee?: number;
+                /** @description 최대 가격 */
+                maxFee?: number;
+                /** @description 추천용 카테고리 ID (sort=RECOMMENDED일 때 사용) */
+                recommendCategoryId?: number;
+                /**
+                 * @description 정렬 기준
+                 * @example POPULAR
+                 */
+                sort?: "RELEVANCE" | "RECENT" | "POPULAR" | "PRICE_ASC" | "PRICE_DESC" | "RATING" | "START_DATE" | "RECOMMENDED";
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLectureSimpleCardResponse"];
                 };
             };
         };
@@ -5471,6 +5934,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    getCacheStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -5698,6 +6183,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    clearCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cacheName: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    clearSearchCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
             };
         };
     };
