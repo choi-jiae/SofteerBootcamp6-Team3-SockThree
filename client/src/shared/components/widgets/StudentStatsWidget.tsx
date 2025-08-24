@@ -89,18 +89,22 @@ const LargeStatsWidget = ({
   <div className="flex h-[20.5rem] w-[63.5rem] flex-col gap-[1rem] rounded-[1.25rem] bg-white p-[1.5rem]">
     <Header title="전체 수강생 현황" />
     <div className="flex h-full w-full gap-[1rem]">
-      <VideoStatsWidget
-        hasData={data.hasVideoData ?? false}
-        metrics={data.videoMetrics}
-      />
-      <AssignmentStatsWidget
-        hasData={data.hasAssignmentData}
-        chartData={data.assignmentChartData}
-      />
-      <AgeStatsWidget
-        hasData={data.hasAgeData ?? false}
-        chartData={data.ageChartData}
-      />
+      {data.assignmentChartData && (
+        <>
+          <VideoStatsWidget
+            hasData={data.hasVideoData ?? false}
+            metrics={data.videoMetrics}
+          />
+          <AssignmentStatsWidget
+            hasData={data.hasAssignmentData}
+            chartData={data.assignmentChartData}
+          />
+          <AgeStatsWidget
+            hasData={data.hasAgeData ?? false}
+            chartData={data.ageChartData}
+          />
+        </>
+      )}
     </div>
   </div>
 );
@@ -140,7 +144,7 @@ const AssignmentStatsWidget = ({
   chartData: Array<{ name: string; value: number }>;
 }) => (
   <FramedBox>
-    {hasData ? (
+    {hasData && chartData.length ? (
       <div className="flex h-full w-full flex-col items-center justify-between pb-[1.5rem]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
