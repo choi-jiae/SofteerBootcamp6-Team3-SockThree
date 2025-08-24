@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import VideoListItem from "@/domain/student/component/video/VideoListItem";
@@ -23,8 +23,21 @@ interface VideoListProps {
 
 const VideoList = ({ content }: VideoListProps) => {
   const [isListOpen, setIsListOpen] = useState(true);
+  const itemRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isListOpen && itemRef.current) {
+      setTimeout(() => {
+        itemRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "nearest",
+        });
+      }, 100);
+    }
+  }, [isListOpen]);
 
   const {
     contentsId = 1,
@@ -38,7 +51,6 @@ const VideoList = ({ content }: VideoListProps) => {
 
   const isVideosAvailable = releasedVideoNum !== 0;
 
-
   const handleVideoClick = (videoId: number) => {
     navigate(`chapter/${contentsId}/video/${videoId}`);
   };
@@ -48,6 +60,7 @@ const VideoList = ({ content }: VideoListProps) => {
   return (
     <div
       id={`${contentsId}`}
+      ref={itemRef}
       className="flex w-full flex-col gap-4 rounded-xl bg-white px-[1.625rem] py-[1.5rem] transition-all duration-300 ease-in-out"
     >
       {/* 헤더 */}
