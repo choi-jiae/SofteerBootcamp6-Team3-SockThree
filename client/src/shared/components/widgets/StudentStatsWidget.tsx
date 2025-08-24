@@ -29,6 +29,7 @@ const StudentStatsWidget = ({ size }: StudentStatsWidgetProps) => {
     throw new Error("lectureId is required");
   }
   const { data: statInfo } = useLectureStatistics(lectureId);
+
   const { videoStatistics, assignmentStatistics, ageGroupStatistics } =
     statInfo || {};
 
