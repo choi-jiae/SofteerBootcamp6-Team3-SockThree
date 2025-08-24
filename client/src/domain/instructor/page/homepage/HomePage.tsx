@@ -18,7 +18,7 @@ const HomePage = () => {
   const { data: teacherInfo } = useTeacherMyInfo();
   const logout = useLogout();
 
-  const toCardVM = (lectureData: LectureSimpleCardResponse) => {
+  const toCardVM = (lectureData: LectureSimpleCardResponse[]) => {
     return lectureData.map((lecture) => ({
       courseId: lecture.LectureId,
       imageUrl: lecture.presignedImageURL,

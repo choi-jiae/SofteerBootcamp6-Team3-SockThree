@@ -36,6 +36,9 @@ const SubmitAssignmentModal = ({
     const selectedFile = e.target.files?.[0] || null;
     setFile(selectedFile);
     uploadInputRef.current!.value = "";
+    if (errors.file) {
+      setErrors((prev) => ({ ...prev, file: "" }));
+    }
   };
 
   // 유효성 검사 함수
@@ -231,7 +234,7 @@ const SubmitAssignmentModal = ({
         ref={uploadInputRef}
         onChange={handleFileChange}
         hidden
-        accept=".pdf,.doc,.docx,.hwp,.zip,.rar"
+        accept=".pdf,.doc,.docx,.hwp,.zip,.rar,.png,.jpg,.jpeg"
       />
     </>
   );

@@ -1,9 +1,12 @@
 import TriangleRightIcon from "@/assets/icons/default/triangle-right.svg?react";
 import ClockIcon from "@/assets/icons/default/clock.svg?react";
-import { formatDate, isAfterDay } from "@/shared/utils/dateUtils";
+import { formatDate, isBeforeDay } from "@/shared/utils/dateUtils";
 
 import { tv } from "tailwind-variants";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
+import { useCheckEnrollment } from "@/domain/student/api/enrollments";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
+import { useLecture } from "@/shared/api/lectures";
 
 export interface VideoData {
   id: number;
@@ -20,6 +23,10 @@ interface VideoListItemProps {
   onVideoClick: (videoId: number) => void;
 }
 const VideoListItem = ({ video, onVideoClick }: VideoListItemProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  const { data: checkEnrollment } = useCheckEnrollment(lectureId);
+  const { data: lectureData } = useLecture(lectureId!);
+
   const {
     videoTitle,
     duration,
@@ -41,14 +48,20 @@ const VideoListItem = ({ video, onVideoClick }: VideoListItemProps) => {
     isCompleted,
   });
 
-  if (isAfterDay(releasedDate)) return null;
+  if (isBeforeDay(new Date(), releasedDate)) return null;
 
   return (
     <div className={container()}>
       {/* 왼쪽: 재생버튼 + 제목 + 시간 */}
       <div className={left()}>
         {/* 재생 버튼 */}
-        <button className={playButton()} onClick={() => onVideoClick(video.id)}>
+        <button
+          className={playButton()}
+          onClick={() => onVideoClick(video.id)}
+          disabled={
+            !checkEnrollment?.isEnrolled || isBeforeDay(lectureData?.endDate)
+          }
+        >
           <TriangleRightIcon className={playButtonIcon()} />
         </button>
 
@@ -77,7 +90,7 @@ const VideoListItemVariant = tv({
       "flex items-center justify-between rounded-[.9375rem] border  px-[1.125rem] py-[.9375rem]",
     left: "flex w-[580px] items-center gap-[1.5625rem]",
     playButton:
-      "flex h-[3.3125rem] w-[3.3125rem] cursor-pointer items-center justify-center rounded-full border  bg-white p-[.875rem] transition-colors duration-200 ",
+      "flex h-[3.3125rem] w-[3.3125rem] cursor-pointer items-center justify-center rounded-full border  bg-white p-[.875rem] transition-colors duration-200 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-white",
     playButtonIcon: "w-[1rem] ",
     title:
       "typo-title-6 w-[18.75rem] cursor-default truncate whitespace-nowrap",

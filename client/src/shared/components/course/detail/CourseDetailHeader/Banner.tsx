@@ -13,25 +13,26 @@ import {
   useRemoveBookmark,
 } from "@/domain/student/api/bookmarks";
 
+import { useAuth } from "@/shared/hook/useAuth";
+
 interface CourseInfoCardProps {
   bannerInfo?: LectureBannerResponse;
 }
 
 const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
   return (
-    <div
-      className="relative h-[21.3125rem] w-full rounded-[1.25rem] bg-cover bg-center"
-      style={{
-        backgroundImage: bannerInfo?.presignedImageURL
-          ? `url(${bannerInfo?.presignedImageURL})`
-          : undefined,
-      }}
-    >
-      <div className="absolute inset-0 overflow-hidden rounded-[1.875rem] bg-gradient-to-t from-black to-transparent px-[1.5625rem] py-[1.25rem]">
-        <div className="flex h-full flex-col justify-between text-white">
-          {bannerInfo && BannerTopContainer(bannerInfo)}
-          {bannerInfo && BannerBottomContainer(bannerInfo)}
-        </div>
+    <div className="rounded-[1.25rem]n relative h-[21.3125rem] w-full bg-cover bg-center">
+      <>
+        <img
+          src={bannerInfo?.presignedImageURL}
+          alt="배너 이미지"
+          className="absolute inset-0 h-full w-full rounded-[1.25rem] object-cover"
+        />
+        <div className="absolute inset-0 rounded-[1.25rem] bg-black/50" />
+      </>
+      <div className="absolute inset-0 z-10 flex h-full flex-col justify-between overflow-hidden rounded-[1.25rem] px-[1.5625rem] py-[1.25rem] text-white">
+        {bannerInfo && <BannerTopContainer {...bannerInfo} />}
+        {bannerInfo && <BannerBottomContainer {...bannerInfo} />}
       </div>
     </div>
   );
@@ -44,10 +45,10 @@ const BannerTopContainer = ({
   subCategoryName,
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
-
-  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0);
-  const removeBookmark = useRemoveBookmark(lectureId ?? 0);
-  const addBookmark = useAddBookmark(lectureId ?? 0);
+  const { userType } = useAuth();
+  const { data: isBookmarked } = useCheckBookmark(lectureId!, userType);
+  const removeBookmark = useRemoveBookmark(lectureId!);
+  const addBookmark = useAddBookmark(lectureId!);
 
   const handleFavorite = (lectureId: number) => {
     if (isBookmarked) {
@@ -62,17 +63,21 @@ const BannerTopContainer = ({
   return (
     <div className="flex w-full justify-between">
       <div className="flex flex-row items-center gap-[0.6rem]">
-        <CircleButton
-          variant="ghost"
-          onClick={() => handleFavorite(lectureId ?? 0)}
-          icon={
-            isBookmarked ? (
-              <HeartIcon className="w-[1.75rem] text-main-500" />
-            ) : (
-              <HeartIcon className="w-[1.75rem] text-white/50" />
-            )
-          }
-        />
+        {userType === "student" ? (
+          <CircleButton
+            variant="ghost"
+            onClick={() => handleFavorite(lectureId ?? 0)}
+            icon={
+              isBookmarked ? (
+                <HeartIcon className="w-[1.75rem] text-main-500" />
+              ) : (
+                <HeartIcon className="w-[1.75rem] text-white/50" />
+              )
+            }
+          />
+        ) : (
+          <HeartIcon className="w-[1.75rem] text-main-500" />
+        )}
         <span className="typo-label-1 text-main-500">{bookMarkCount}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">

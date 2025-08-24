@@ -3806,24 +3806,6 @@ export interface components {
              */
             averageMaxStudent: number;
         };
-        PageLectureBookmarkResponse: {
-            /** Format: int64 */
-            totalElements?: number;
-            /** Format: int32 */
-            totalPages?: number;
-            /** Format: int32 */
-            size?: number;
-            content?: components["schemas"]["LectureBookmarkResponse"][];
-            /** Format: int32 */
-            number?: number;
-            sort?: components["schemas"]["SortObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
-            pageable?: components["schemas"]["PageableObject"];
-            first?: boolean;
-            last?: boolean;
-            empty?: boolean;
-        };
         ValidateResponse: {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER" | "ADMIN";
@@ -4713,7 +4695,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageLectureEnrollmentResponse"];
+                    "*/*": components["schemas"]["PageLectureSimpleCardResponse"];
                 };
             };
         };
@@ -4783,7 +4765,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageLectureBookmarkResponse"];
+                    "*/*": components["schemas"]["PageLectureSimpleCardResponse"];
                 };
             };
         };
