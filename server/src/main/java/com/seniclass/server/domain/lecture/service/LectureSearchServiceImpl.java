@@ -15,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +46,7 @@ public class LectureSearchServiceImpl implements LectureSearchService {
                 request.size());
 
         long startTime = System.currentTimeMillis();
-        Pageable pageable = PageRequest.of(request.page(), request.size());
+        Pageable pageable = request.pageable();
 
         try {
             // 기본 검색 수행

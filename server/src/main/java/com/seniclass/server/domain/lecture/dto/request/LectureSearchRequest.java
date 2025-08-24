@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 @Schema(description = "강의 검색 요청")
 public record LectureSearchRequest(
@@ -25,20 +26,21 @@ public record LectureSearchRequest(
         @Schema(description = "최대 가격") @Min(value = 0, message = "가격은 0 이상이어야 합니다") Integer maxFee,
         @Schema(description = "특정 카테고리 추천용 서브카테고리 ID") Long recommendCategoryId,
         @Schema(description = "정렬 기준") SortType sort,
-        @Schema(description = "페이지 번호", example = "0")
-                @Min(value = 0, message = "페이지 번호는 0 이상이어야 합니다")
-                Integer page,
-        @Schema(description = "페이지 크기", example = "20")
-                @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다")
-                Integer size) {
+        @Schema(description = "페이징 정보") Pageable pageable) {
     public LectureSearchRequest {
-        if (page == null) page = 0;
-        if (size == null) size = 20;
         // 키워드 없으면 RELEVANCE를 POPULAR로 자동 변경
         if (sort == null) sort = SortType.POPULAR;
         if (sort == SortType.RELEVANCE && !hasKeyword()) {
             sort = SortType.POPULAR;
         }
+    }
+
+    public int page() {
+        return pageable != null ? pageable.getPageNumber() : 0;
+    }
+
+    public int size() {
+        return pageable != null ? pageable.getPageSize() : 20;
     }
 
     public boolean hasKeyword() {
