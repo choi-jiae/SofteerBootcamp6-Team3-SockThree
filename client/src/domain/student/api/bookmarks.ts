@@ -2,12 +2,11 @@ import { createApi } from "@/shared/api/core/createApi";
 import type { components } from "@/shared/types/openapi";
 import {
   useMutation,
-  useQueries,
   useQuery,
   useQueryClient,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import { getLecture, type LectureBannerResponse } from "@/shared/api/lectures";
+import { type LectureBannerResponse } from "@/shared/api/lectures";
 
 /* Endpoint 정의 */
 const bookmarksApi = createApi("/bookmarks");
@@ -167,12 +166,12 @@ export const useAddBookmark = (lectureId: number) => {
 };
 
 // 북마크 여부 확인
-export const useCheckBookmark = (lectureId: number) => {
+export const useCheckBookmark = (lectureId: number, userType: string) => {
   return useQuery({
     queryKey: ["bookmark-check", lectureId],
     queryFn: () => checkBookmark(lectureId),
     select: (data) => data.isBookmarked,
-    enabled: !!lectureId,
+    enabled: !!lectureId && userType === "student",
   });
 };
 

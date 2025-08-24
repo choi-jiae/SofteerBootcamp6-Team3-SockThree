@@ -13,11 +13,14 @@ import {
   useRemoveBookmark,
 } from "@/domain/student/api/bookmarks";
 
+import { useAuth } from "@/shared/hook/useAuth";
+
 interface CourseInfoCardProps {
   bannerInfo?: LectureBannerResponse;
 }
 
 const Banner = ({ bannerInfo }: CourseInfoCardProps) => {
+
   return (
     <div className="rounded-[1.25rem]n relative h-[21.3125rem] w-full bg-cover bg-center">
       <>
@@ -43,10 +46,10 @@ const BannerTopContainer = ({
   subCategoryName,
 }: Partial<LectureBannerResponse>) => {
   const tags = [mainCategoryName, subCategoryName];
-
-  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0);
-  const removeBookmark = useRemoveBookmark(lectureId ?? 0);
-  const addBookmark = useAddBookmark(lectureId ?? 0);
+  const { userType } = useAuth();
+  const { data: isBookmarked } = useCheckBookmark(lectureId!, userType);
+  const removeBookmark = useRemoveBookmark(lectureId!);
+  const addBookmark = useAddBookmark(lectureId!);
 
   const handleFavorite = (lectureId: number) => {
     if (isBookmarked) {
@@ -61,7 +64,7 @@ const BannerTopContainer = ({
   return (
     <div className="flex w-full justify-between">
       <div className="flex flex-row items-center gap-[0.6rem]">
-        <CircleButton
+       {userType === "student" ?(<CircleButton
           variant="ghost"
           onClick={() => handleFavorite(lectureId ?? 0)}
           icon={
@@ -71,7 +74,7 @@ const BannerTopContainer = ({
               <HeartIcon className="w-[1.75rem] text-white/50" />
             )
           }
-        />
+        />): <HeartIcon className="w-[1.75rem] text-main-500" />}
         <span className="typo-label-1 text-main-500">{bookMarkCount}</span>
       </div>
       <div className="flex items-center gap-[1.06rem]">
