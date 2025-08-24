@@ -10,6 +10,9 @@ import {
 } from "@/domain/student/api/bookmarks";
 import { useAuth } from "@/shared/hook/useAuth";
 
+import { isBeforeDay } from "@/shared/utils/dateUtils";
+import { useLectureBanner } from "@/shared/api/lectures";
+
 interface CourseDetailGridItemProps {
   courseId?: number;
   imageUrl?: string;
@@ -19,7 +22,8 @@ interface CourseDetailGridItemProps {
   rating?: number;
   reviews?: number;
   price?: number;
-  isApplyEnd?: boolean;
+  startDate?: string;
+  endDate?: string;
   isEnded?: boolean;
   isHeartButton?: boolean;
   isHearted?: boolean;
@@ -35,21 +39,25 @@ const CourseDetailGridItem = ({
   rating = 4.5,
   reviews = 120,
   price = 2000000,
-  isApplyEnd = false,
-  isEnded = false,
+  startDate,
+  endDate,
   isHeartButton = true,
   onClick = () => {},
 }: CourseDetailGridItemProps) => {
   const { userType } = useAuth();
-  const { data: isBookmarked } = useCheckBookmark(lectureId ?? 0, userType);
+  const { data: lectureBanner } = useLectureBanner(lectureId!);
+  const { data: isBookmarked } = useCheckBookmark(lectureId!, userType);
 
-  const { mutate: addBookmark } = useAddBookmark(lectureId ?? 0);
-  const { mutate: removeBookmark } = useRemoveBookmark(lectureId ?? 0);
+  const { mutate: addBookmark } = useAddBookmark(lectureId!);
+  const { mutate: removeBookmark } = useRemoveBookmark(lectureId!);
 
   const handleHeartClick = () =>
-    isBookmarked
-      ? removeBookmark()
-      : addBookmark({ lectureId: lectureId ?? 0 });
+    isBookmarked ? removeBookmark() : addBookmark({ lectureId: lectureId! });
+
+  const isApplyEnd =
+    !isBeforeDay(new Date(), startDate) ||
+    lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount;
+  const isEnded = isBeforeDay(endDate);
 
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:shadow-main">
@@ -68,7 +76,7 @@ const CourseDetailGridItem = ({
       <div className="relative">
         {isApplyEnd && !isEnded && (
           <div className="typo-label-0 absolute top-0 flex h-full w-full items-center justify-center rounded-[1.25rem] bg-black/60 text-white">
-            신청 기간이 종료된 강좌입니다.
+            신청 종료된 강좌입니다.
           </div>
         )}
         {isEnded && (

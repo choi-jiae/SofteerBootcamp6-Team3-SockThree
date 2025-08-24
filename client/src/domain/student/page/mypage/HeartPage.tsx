@@ -8,7 +8,6 @@ import {
   type LectureSimpleCardResponse,
 } from "@/domain/student/api/bookmarks";
 
-import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 import { useMyInfo } from "@/domain/student/api/students";
@@ -54,8 +53,8 @@ const HeartPage = () => {
       reviews={course.reviews}
       price={course.price}
       days={course.days}
-      isApplyEnd={course.isApplyEnd}
-      isEnded={course.isEnded}
+      startDate={course.startDate}
+      endDate={course.endDate}
       isHearted={true}
       onClick={() => handleCardClick(course.courseId)}
     />
@@ -116,8 +115,6 @@ const toCourseDetailVM = (
     teacherName: lecture.teacherName,
     title: lecture.lectureName,
     days: getOrderedDays(lecture.uploadDateList),
-    isApplyEnd: !isBeforeDay(new Date(), lecture.startDate),
-    isEnded: isBeforeDay(lecture.endDate),
     isHearted: true,
     rating: lecture.averageRating,
     reviews: lecture.reviewCount,

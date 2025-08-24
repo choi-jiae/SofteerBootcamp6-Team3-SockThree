@@ -4,7 +4,9 @@ export interface Course {
   teacherName: string;
   title: string;
   days: string[];
-  isEnded: boolean;
+  startDate?: string;
+  endDate?: string;
+  isEnded?: boolean;
 }
 
 export interface CourseWithProgress extends Course {
@@ -13,7 +15,6 @@ export interface CourseWithProgress extends Course {
 }
 
 export interface CourseWithDetail extends Course {
-  isApplyEnd: boolean;
   rating: number;
   reviews: number;
   price: number;
