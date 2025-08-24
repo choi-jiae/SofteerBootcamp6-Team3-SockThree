@@ -10,10 +10,12 @@ import {
 import { isAfterDay } from "@/shared/utils/dateUtils";
 import { getOrderedDays } from "@/shared/utils/mapperEnum";
 import { useLogout } from "@/shared/api/auth";
+import { useTeacherMyInfo } from "@/domain/instructor/api/teachers";
 
 const HomePage = () => {
   const navigate = useNavigate();
   const { data: teacherLecturesData } = useTeacherLectures();
+  const { data: teacherInfo } = useTeacherMyInfo();
   const logout = useLogout();
 
   const toCardVM = (lectureData: LectureSimpleCardResponse) => {
@@ -64,7 +66,7 @@ const HomePage = () => {
   return (
     <div className="flex w-full flex-col gap-[1.25rem] pt-[4.9375rem]">
       <div className="flex w-full items-center gap-10">
-        <h1 className="typo-title-0">{} 강사님, 안녕하세요</h1>
+        <h1 className="typo-title-0">{teacherInfo?.name} 강사님, 안녕하세요</h1>
         <Button
           variant="ghost"
           size="xs"
