@@ -10,7 +10,7 @@ const ResetButton = ({ onClick }: ResetButtonProps) => {
       onClick={onClick}
       className="flex cursor-pointer items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-2 text-sm font-normal text-gray-600 transition-all duration-100 hover:bg-gray-50"
     >
-      <RefreshIcon className={`text-gray-500"} h-[1.4rem] w-[1.4rem]`} />
+      <RefreshIcon className="h-[1.4rem] w-[1.4rem] text-gray-500" />
       초기화
     </button>
   );
