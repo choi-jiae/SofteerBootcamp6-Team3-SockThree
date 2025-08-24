@@ -171,4 +171,22 @@ public class LectureQnaServiceImpl implements LectureQnaService {
 
         return lectureQnaRepository.countByStudentId(studentId);
     }
+
+    /** 특정 강의에 대한 현재 학생의 질문 목록 조회 */
+    @Override
+    public Page<LectureQnaResponse> getCurrentStudentQuestionsByLecture(
+            Long lectureId, Pageable pageable) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        // 강의 존재 여부 확인
+        if (!lectureRepository.existsById(lectureId)) {
+            throw new CommonException(LectureErrorCode.LECTURE_NOT_FOUND);
+        }
+
+        Page<LectureQna> questions =
+                lectureQnaRepository.findByStudentIdAndLectureIdOrderByCreatedDtDesc(
+                        studentId, lectureId, pageable);
+
+        return questions.map(LectureQnaResponse::from);
+    }
 }
