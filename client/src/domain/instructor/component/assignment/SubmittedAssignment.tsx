@@ -139,7 +139,7 @@ const SubmittedAssignment = () => {
         ))}
 
         {!isLoading && assignmentsByLectureId?.length === 0 && (
-          <div className="   p-12 text-center">
+          <div className="p-12 text-center">
             <h3 className="typo-body-3 mb-2 font-medium text-gray-900">
               아직 과제가 없습니다
             </h3>
