@@ -10,6 +10,8 @@ import { getSearchLectures } from "@/domain/student/api/lectures.ts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
 import { isBeforeDay } from "@/shared/utils/dateUtils.ts";
+import { useInView } from "react-intersection-observer";
+import { useEffect } from "react";
 
 export type FilterState = {
   query?: string;
@@ -26,23 +28,24 @@ const SearchResultPage = () => {
     "subCategories",
   ]);
 
-  const PAGE_SIZE = 6;
+  const PAGE_SIZE = 3;
 
-  const { data, fetchNextPage, hasNextPage } = useInfiniteQuery({
-    queryKey: ["searchLectures", filters],
-    initialPageParam: 0,
-    queryFn: async ({ pageParam }) => {
-      const res = await getSearchLectures(
-        { page: pageParam as number, size: PAGE_SIZE },
-        filters
-      );
-      return res;
-    },
-    getNextPageParam: (last) => {
-      const next = last.pageable?.pageNumber + 1;
-      return next < last.totalPages ? next : undefined;
-    },
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["searchLectures", filters],
+      initialPageParam: 0,
+      queryFn: async ({ pageParam }) => {
+        return await getSearchLectures(
+          { page: pageParam as number, size: PAGE_SIZE },
+          filters
+        );
+      },
+      getNextPageParam: (lastPage) => {
+        if (lastPage.number === undefined || lastPage.number === null)
+          return undefined;
+        return lastPage.last ? undefined : lastPage.number + 1;
+      },
+    });
 
   const results = data?.pages.flatMap((page) => page.content) || [];
 
@@ -53,10 +56,22 @@ const SearchResultPage = () => {
     );
   };
 
+  const { ref, inView } = useInView({
+    root: document.getElementById("search-container") ?? null,
+    rootMargin: "0px 0px 400px 0px",
+    threshold: 0.5,
+  });
+
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   return (
     <div
       id="search-container"
-      className="scrollbar-hide b relative mt-[4rem] flex h-[calc(100vh-4rem)] w-full flex-col gap-[2rem] overflow-scroll"
+      className="scrollbar-hide relative mt-[4rem] ml-[1rem] flex h-[calc(100vh-4rem)] w-full flex-col gap-[2rem] overflow-scroll"
     >
       <SearchBar
         value={filters.query || ""}
@@ -73,7 +88,6 @@ const SearchResultPage = () => {
         />
       </div>
 
-      {/*  검색 결과 보여주는 영역 */}
       <div className="grid max-w-[1300px] grid-cols-3 gap-[2.125rem]">
         {results.map((lecture) => (
           <CourseDetailGridItem
@@ -90,7 +104,12 @@ const SearchResultPage = () => {
             onClick={() => navigate(`/course/${lecture?.LectureId}`)}
           />
         ))}
-        {hasNextPage && <button onClick={() => fetchNextPage()}>더보기</button>}
+        {hasNextPage && (
+          <div
+            ref={ref}
+            className="col-span-3 flex w-full items-center justify-center bg-bg py-[50px]"
+          ></div>
+        )}
       </div>
     </div>
   );
