@@ -52,5 +52,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Integer countByLectureIdIn(List<Long> lectureIds);
 
-    List<Review> findByLectureIdInOrderByRatingDescCreatedDtDesc(List<Long> lectureIds, Pageable pageable);
+    List<Review> findByLectureIdInOrderByRatingDescCreatedDtDesc(
+            List<Long> lectureIds, Pageable pageable);
 }
