@@ -9,7 +9,7 @@ const FilterButton = ({ onClick, isActive = false }: FilterButtonProps) => {
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-all duration-100 ${
+      className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm transition-all duration-100 ${
         isActive
           ? "border-1 border-main-500 bg-main-50 font-bold text-main-600"
           : "border border-gray-300 bg-white font-normal text-gray-600 hover:bg-gray-50"

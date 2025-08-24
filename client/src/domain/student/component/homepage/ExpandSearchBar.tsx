@@ -1,9 +1,25 @@
 import { useState, useRef, useEffect } from "react";
 import SearchIcon from "@/assets/icons/default/search.svg?react";
+import { useNavigate } from "react-router";
 
 const ExpandSearchBar = () => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+
   const searchBarRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  // 검색 후 이동
+  const handleSearch = () => {
+    if (!query.trim()) return;
+    navigate(`/course/search?query=${encodeURIComponent(query.trim())}`);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -46,11 +62,16 @@ const ExpandSearchBar = () => {
         className={`border-circle-gradient-main absolute right-0 flex h-[4.3125rem] items-center gap-[.8125rem] overflow-hidden rounded-full px-[1.5rem] py-[1.25rem] transition-all duration-300 focus:outline-none ${isExpanded ? "w-[48.4375rem] opacity-100" : "pointer-events-none w-0 opacity-0"} `}
       >
         <button className="cursor-pointer">
-          <SearchIcon className="h-[2rem] w-[2rem] stroke-3 text-gray-500" />
+          <SearchIcon
+            onClick={handleSearch}
+            className="h-[2rem] w-[2rem] stroke-3 text-gray-500"
+          />
         </button>
         <input
           type="text"
           placeholder="관심분야를 입력해보세요"
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleKeyDown}
           className="typo-body-5 flex-1 bg-transparent text-black caret-main-500 placeholder:text-gray-500 focus:outline-none"
         />
       </div>
