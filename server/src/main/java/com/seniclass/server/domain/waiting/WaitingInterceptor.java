@@ -13,6 +13,9 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @RequiredArgsConstructor
 public class WaitingInterceptor implements HandlerInterceptor {
 
+    private static final String FRONT_DOMAIN = "https://www.senicle.com";
+    private static final String BACKEND_DOMAIN = "https://api.senicle.com";
+
     private final WaitingService waitingService;
 
     @Override
@@ -26,28 +29,31 @@ public class WaitingInterceptor implements HandlerInterceptor {
         if (sid == null) return true; // 필터가 이미 생성하지만, 혹시 모를 케이스
 
         if (waitingService.isAlreadyOccupied(key, sid)) {
-            log.debug("[WAIT] already-occupied bypass key={} sid={}", key, sid);
+            log.info("[WAIT] already-occupied bypass key={} sid={}", key, sid);
             return true;
         }
 
         boolean proceed = waitingService.tryOccupyOrQueue(key, sid);
         if (proceed) {
-            log.debug("[WAIT] pass key={} sid={}", key, sid);
+            log.info("[WAIT] pass key={} sid={}", key, sid);
             return true;
         } else {
             String qs = req.getQueryString();
-            String returnTo = req.getRequestURI() + (qs != null && !qs.isBlank() ? "?" + qs : "");
+            String returnTo =
+                    FRONT_DOMAIN
+                            + req.getRequestURI()
+                            + (qs != null && !qs.isBlank() ? "?" + qs : "");
             returnTo = returnTo.replace("lectures", "course");
 
             String redirect =
-                    "/waiting.html?key="
+                    BACKEND_DOMAIN
+                            + "/waiting.html?key="
                             + url(key)
                             + "&sid="
                             + url(sid)
                             + "&returnTo="
                             + url(returnTo);
 
-            log.debug("[");
             res.sendRedirect(redirect);
             return false;
         }

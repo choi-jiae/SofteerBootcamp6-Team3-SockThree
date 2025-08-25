@@ -204,7 +204,7 @@ public class WaitingService {
         long now = Instant.now().getEpochSecond();
         cleanupExpired(requestKey, now);
         redis.opsForZSet().add(KEY_OCC_HB.formatted(requestKey), sid, now);
-        log.debug("[WAIT] hb-occupy key={} sid={}", requestKey, sid);
+        log.info("[WAIT] hb-occupy key={} sid={}", requestKey, sid);
     }
 
     /** 명시적 해제 (페이지 이탈 훅 등에서 호출 가능) */
