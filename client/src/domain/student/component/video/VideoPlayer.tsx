@@ -17,14 +17,17 @@ interface VideoPlayerProps {
 const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
   const [videoDuration, setVideoDuration] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+
   const {
     courseId: lectureId,
     chapterId,
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
 
+  // 동영상 스트리밍 URL 요청
   const streamVideo = useStreamVideo(lectureId!, chapterId!, videoId!);
 
+  // m3u8 재생을 위한 쿠키 갱신
   useRefreshVideoSignedCookie(
     lectureId!,
     chapterId!,
@@ -33,11 +36,8 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     streamVideo.isSuccess
   );
 
-  const { debouncedUpdate, immediateUpdate, cleanupTimeout } =
-    useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
-
+  // 사용자가 마지막으로 본 재생 시간 가져오기
   const { data: videoProgress } = useVideoProgressByVideoId(videoId!);
-
   const savedPlayTime = videoProgress?.playedTime || 0;
 
   const handleStartFrom = (seconds: number) => {
@@ -46,13 +46,23 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     }
   };
 
+  const handleLoadedMetadata = () => {
+    if (videoRef.current && !isNaN(videoRef.current.duration)) {
+      setVideoDuration(videoRef.current.duration);
+    }
+  };
+
+  // 비디오 재생 시간 업데이트 로직
+  const { debouncedUpdate, immediateUpdate, cleanupTimeout } =
+    useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
+
   const isPossibleToUpdate = () => {
-    if (videoRef.current?.currentTime && savedPlayTime === videoDuration)
-      return false;
+    if (savedPlayTime === Math.round(videoDuration)) return false;
     else return true;
   };
 
   const handleTimeUpdate = () => {
+    if (videoRef.current?.ended) return;
     if (!isPossibleToUpdate()) return;
 
     debouncedUpdate({
@@ -70,6 +80,7 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     });
   };
 
+  // HLS 유효성 검사
   const validateHlsManifest = async (url: string): Promise<boolean> => {
     try {
       const response = await fetch(url, {
@@ -81,7 +92,6 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
 
       const text = await response.text();
 
-      // HLS 매니페스트 기본 구조 확인
       const isValidM3U8 =
         text.includes("#EXTM3U") || text.includes("#EXT-X-VERSION");
 
@@ -116,10 +126,7 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
       const video = videoRef.current;
 
       const onParsed = () => {
-        const dur = Number.isFinite(video.duration) ? video.duration : 0;
-        video.currentTime = dur
-          ? Math.min(savedPlayTime, dur - 0.5)
-          : savedPlayTime;
+        video.currentTime = savedPlayTime;
       };
       hls.on(Hls.Events.MANIFEST_PARSED, onParsed);
 
@@ -130,12 +137,6 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
         video.removeEventListener("pause", handleTimeUpdate);
         video.removeEventListener("ended", handleEnded);
       };
-    }
-  };
-
-  const handleLoadedMetadata = () => {
-    if (videoRef.current && !isNaN(videoRef.current.duration)) {
-      setVideoDuration(videoRef.current.duration);
     }
   };
 
@@ -167,19 +168,13 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
 
   // 페이지 이탈 시 비디오 재생 정보 전송
   useEffect(() => {
-    // 뒤로가기(브라우저 popstate) 시 handleEnded 실행
-    const handlePopState = () => {
-      handleEnded();
-    };
+    // 뒤로가기 버튼 누를 시 handleEnded 실행
 
-    window.addEventListener("popstate", handlePopState);
     backButtonRef.current?.addEventListener("click", handleEnded);
-    window.addEventListener("beforeunload", handleEnded);
 
     return () => {
-      window.removeEventListener("popstate", handlePopState);
       backButtonRef.current?.removeEventListener("click", handleEnded);
-      window.removeEventListener("beforeunload", handleEnded);
+
       cleanupTimeout();
     };
   }, []);

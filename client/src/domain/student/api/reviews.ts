@@ -1,15 +1,22 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { components } from "@/shared/types/openapi";
+import type {
+  GetResponse,
+  PutResponse,
+  PutRequest,
+} from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/shared/api/core/error";
 
 /* Endpoint 정의 */
 const reviewsApi = createApi("/reviews");
 
-/* Review 관련 타입 정의 */
+/* Review 관련 타입 정의 - apiTypeMapper 사용 */
 export type ReviewCreateRequest = components["schemas"]["ReviewCreateRequest"];
-export type ReviewUpdateRequest = components["schemas"]["ReviewUpdateRequest"];
+export type ReviewUpdateRequest = PutRequest<"/reviews/lectures/{lectureId}">;
 export type ReviewResponse = components["schemas"]["ReviewResponse"];
+
+export type MyReviewResponse = GetResponse<"/reviews/lectures/{lectureId}/my">;
 export type Pageable = components["schemas"]["Pageable"];
 
 /* Review */
@@ -19,20 +26,19 @@ const createReview = (data: ReviewCreateRequest) =>
 
 // 리뷰 수정
 const updateReview = (lectureId: number, data: ReviewUpdateRequest) =>
-  reviewsApi.put<ReviewResponse, ReviewUpdateRequest>(
-    `/lectures/${lectureId}`,
-    data
-  );
+  reviewsApi.put<
+    PutResponse<"/reviews/lectures/{lectureId}">,
+    ReviewUpdateRequest
+  >(`/lectures/${lectureId}`, data);
 
 // 리뷰 삭제
 const deleteReview = (lectureId: number) =>
   reviewsApi.del<void>(`/lectures/${lectureId}`);
 
 // 내가 작성한 리뷰 조회
-
 const getMyReviewByLecture = async (lectureId: number) => {
   try {
-    return await reviewsApi.get<ReviewResponse>(`/lectures/${lectureId}/my`);
+    return await reviewsApi.get<MyReviewResponse>(`/lectures/${lectureId}/my`);
   } catch (e: unknown) {
     if (e instanceof ApiError && e.status === 404) {
       return null;
@@ -44,15 +50,6 @@ const getMyReviewByLecture = async (lectureId: number) => {
 // ========================
 //   * Review API 훅 *
 // ========================
-
-// 쿼리키 규칙
-// POST: {
-//   LIST: ["review", "list"],
-//       DETAIL: (id: number) => ["review", "detail", id],
-//       CREATE: ["review", "create"],
-//       UPDATE: (id: number) => ["review", "update", id],
-//       DELETE: (id: number) => ["review", "delete", id],
-// },
 
 // 리뷰 작성
 export const useCreateReview = () => {

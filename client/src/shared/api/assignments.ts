@@ -1,12 +1,12 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi-type";
 import { useQuery } from "@tanstack/react-query";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
 
 /* endpoint 정의 */
 const assignmentsApi = createApi("/assignments");
 
 /* Assignment 관련 타입 정의 */
-export type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
+export type AssignmentResponse = GetResponse<"/assignments/{assignmentId}">;
 
 // 과제 단일 조회
 const getAssignment = (assignmentId: number) => {

@@ -1,42 +1,43 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi-type";
+import type {
+  GetResponse,
+  PostResponse,
+  PutResponse,
+  PostRequest,
+  PutRequest,
+} from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
 
-/* 쿼리 키 정의 */
-const videoKeys = {
-  root: ["video"] as const,
-  lectures: () => [...videoKeys.root, "lectures"] as const,
-  lecture: (lectureId: number) => [...videoKeys.lectures(), lectureId] as const,
-  chapter: (lectureId: number, chapterId: number) =>
-    [...videoKeys.lecture(lectureId), "chapter", chapterId] as const,
-  upload: (lectureId: number, chapterId: number) =>
-    [...videoKeys.chapter(lectureId, chapterId), "upload"] as const,
-} as const;
-
-/* Lecture 관련 타입 정의 */
-export type LectureResponse = Components["schemas"]["LectureResponse"];
+/* Lecture 관련 타입 정의 - apiTypeMapper 사용 */
+export type LectureResponse = GetResponse<"/lectures/{lectureId}">;
 export type LectureCreateRequest =
-  Components["schemas"]["LectureCreateRequest"];
-export type LectureUpdateRequest =
-  Components["schemas"]["LectureUpdateRequest"];
+  components["schemas"]["LectureCreateRequest"];
+export type LectureUpdateRequest = PutRequest<"/lectures/{lectureId}">;
 export type UploadTimeCreateRequest =
-  Components["schemas"]["UploadTimeCreateRequest"];
-export type UploadTimeResponse = Components["schemas"]["UploadTimeResponse"];
+  components["schemas"]["UploadTimeCreateRequest"];
+export type UploadTimeResponse = components["schemas"]["UploadTimeResponse"];
 export type WidgetSettingResponse =
-  Components["schemas"]["WidgetSettingResponse"];
+  GetResponse<"/lectures/{lectureId}/widget-settings">;
 export type WidgetSettingUpdateRequest =
-  Components["schemas"]["WidgetSettingUpdateRequest"];
+  PutRequest<"/lectures/{lectureId}/widget-settings">;
 export type MyLectureStatusWidgetResponse =
-  Components["schemas"]["MyLectureStatusWidgetResponse"];
+  GetResponse<"/lectures/{lectureId}/side-widget/my-lecture-status">;
 export type LectureSimpleCardResponse =
-  Components["schemas"]["LectureSimpleCardResponse"];
+  components["schemas"]["LectureSimpleCardResponse"];
+export type MyStudentStatusWidgetResponse =
+  GetResponse<"/lectures/{lectureId}/side-widget/my-students-status">;
+export type TeacherLecturesResponse = GetResponse<"/lectures/teacher">;
+export type LectureCheckResponse = GetResponse<"/lectures/{lectureId}/check">;
 
-/* Video 관련 타입 정의 */
-type VideoUploadRequest = Components["schemas"]["VideoUploadRequest"];
-type VideoUploadResponse = Components["schemas"]["VideoUploadResponse"];
+/* Video 관련 타입 정의 - apiTypeMapper 사용 */
+type VideoUploadRequest =
+  PostRequest<"/lectures/{lectureId}/chapters/{chapterId}/video">;
+type VideoUploadResponse =
+  PostResponse<"/lectures/{lectureId}/chapters/{chapterId}/video">;
 
 /* Lecture */
 // 강의 생성
@@ -55,7 +56,7 @@ export const createLecture = async ({
   );
   if (file) form.append("file", file);
 
-  return lecturesApi.post<LectureResponse, LectureCreateRequest>("", form);
+  return lecturesApi.post<PostResponse<"/lectures">, FormData>("", form);
 };
 
 // 강의 수정
@@ -70,7 +71,10 @@ const updateLecture = (
     formData.append("file", data.file);
   }
 
-  return lecturesApi.put<LectureResponse, FormData>(`/${lectureId}`, formData);
+  return lecturesApi.put<PutResponse<"/lectures/{lectureId}">, FormData>(
+    `/${lectureId}`,
+    formData
+  );
 };
 
 // 강의 삭제
@@ -84,12 +88,12 @@ const getMyLectureStatusWidget = (lectureId: number) =>
   );
 
 const getSidebarWidget = (lectureId: number) =>
-  lecturesApi.get<Components["schemas"]["MyStudentStatusWidgetResponse"]>(
+  lecturesApi.get<MyStudentStatusWidgetResponse>(
     `/${lectureId}/side-widget/my-students-status`
   );
 
 const getTeacherLectures = () =>
-  lecturesApi.get<LectureSimpleCardResponse[]>("/teacher");
+  lecturesApi.get<TeacherLecturesResponse>("/teacher");
 
 /* Widget Setting */
 // 위젯 설정 수정
@@ -97,10 +101,10 @@ const updateWidgetSettings = (
   lectureId: number,
   data: WidgetSettingUpdateRequest
 ) =>
-  lecturesApi.put<WidgetSettingResponse[], WidgetSettingUpdateRequest>(
-    `/${lectureId}/widget-settings`,
-    data
-  );
+  lecturesApi.put<
+    PutResponse<"/lectures/{lectureId}/widget-settings">,
+    WidgetSettingUpdateRequest
+  >(`/${lectureId}/widget-settings`, data);
 
 /* Video */
 // 영상 업로드
@@ -114,14 +118,33 @@ const createPresignedUrl = (
     data
   );
 
+export const checkMyLecture = (lectureId: number) =>
+  lecturesApi.get<LectureCheckResponse>(`/${lectureId}/check`);
+
 // ========================
 //   * lectures API 훅  *
 // ========================
+
+export const useCheckOwner = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "check-owner"],
+    queryFn: () => checkMyLecture(lectureId),
+    enabled: !!lectureId,
+  });
+};
 
 // 강의 생성 (Mutation)
 type CreateLectureVars = {
   request: LectureCreateRequest;
   file?: File;
+};
+
+export const useCheckMyLecture = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "check"],
+    queryFn: () => checkMyLecture(lectureId),
+    enabled: !!lectureId,
+  });
 };
 
 export const useCreateLecture = () => {
@@ -224,7 +247,18 @@ export const useCreatePresignedUrl = () => {
       data: VideoUploadRequest;
     }) => createPresignedUrl(lectureId, chapterId, data),
     onSuccess: (response, { lectureId, chapterId }) => {
-      qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
+      qc.setQueryData(
+        [
+          "video",
+          "lectures",
+          lectureId,
+          "chapter",
+          chapterId,
+          "chapter",
+          "upload",
+        ],
+        response
+      );
       qc.invalidateQueries({ queryKey: ["lecture", lectureId, "curriculum"] });
     },
   });

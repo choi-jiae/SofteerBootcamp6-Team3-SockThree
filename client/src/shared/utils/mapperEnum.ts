@@ -1,8 +1,8 @@
 // 서버의 enum과 클라이언트의 enum을 매핑하는 유틸리티 함수
 
 import { LEVEL } from "@/shared/constant/levels";
-import { DAY_OF_WEEK } from "@/shared/constant/dayofWeek";
-import { ORDER_OF_WEEK } from "@/shared/constant/orderofWeek";
+import { DAY_OF_WEEK } from "@/shared/constant/dayOfWeek";
+import { ORDER_OF_WEEK } from "@/shared/constant/orderOfWeek";
 
 export const getLevelValue = (level?: string) => {
   return (

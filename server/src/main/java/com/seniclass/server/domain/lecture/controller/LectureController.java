@@ -204,7 +204,7 @@ public class LectureController {
     @RequireAuth(roles = {UserRole.TEACHER})
     public Map<String, Boolean> checkLectureTeacher(
             @Parameter(hidden = true) @RequestAttribute("userId") Long userId,
-            @Parameter(description = "조회할 강좌 ID") Long lectureId) {
+            @Parameter(description = "조회할 강좌 ID") @PathVariable Long lectureId) {
         return Map.of("isLectureTeacher", lectureService.checkLectureTeacher(userId, lectureId));
     }
 }

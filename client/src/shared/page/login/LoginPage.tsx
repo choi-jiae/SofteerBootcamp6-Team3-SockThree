@@ -1,4 +1,4 @@
-import LoginForm from "@/shared/components/LoginForm";
+import LoginForm from "@/shared/components/login/LoginForm";
 import LogoIcon from "@/assets/logo/logo.svg?react";
 
 const LoginPage = () => {

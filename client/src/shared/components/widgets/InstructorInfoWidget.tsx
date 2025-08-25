@@ -2,7 +2,7 @@ import AvatarSrc from "@/assets/logo/default-avatar.svg";
 import StarIcon from "@/assets/icons/default/yellow-star.svg?react";
 import GradationChip from "@/shared/components/GradationChip";
 import { useTeacherWidget } from "@/shared/api/lectures";
-import { useInstructorWidget } from "@/shared/hook/useInstructorInfoWidget";
+import { useInstructorWidget } from "@/shared/hook/widget/useInstructorInfoWidget";
 import renderBullets from "@/shared/components/widgets/renderBullet";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 

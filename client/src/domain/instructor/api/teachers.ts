@@ -1,12 +1,12 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi-type";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
 import { useQuery } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const teachersApi = createApi("/teachers");
 
-/* Teacher 관련 타입 정의 */
-export type TeacherInfoResponse = Components["schemas"]["TeacherInfoResponse"];
+/* Teacher 관련 타입 정의 - apiTypeMapper 사용 */
+export type TeacherInfoResponse = GetResponse<"/teachers/my-info">;
 
 const getTeacherMyInfo = () => teachersApi.get<TeacherInfoResponse>("/my-info");
 

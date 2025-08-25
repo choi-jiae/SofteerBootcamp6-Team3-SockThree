@@ -9,4 +9,4 @@ node_modules/
 public/
 
 # OpenAPI generated files
-src/shared/types/openapi.ts
+src/shared/types/openapi/*

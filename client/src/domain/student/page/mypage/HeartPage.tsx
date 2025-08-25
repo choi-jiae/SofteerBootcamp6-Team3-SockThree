@@ -1,8 +1,8 @@
-import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
+import CourseDetailGridItem from "@/shared/components/course/grid/CourseDetailGridItem";
 
 import { useNavigate } from "react-router";
 import type { CourseWithDetail } from "@/shared/types/courseCard";
-import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
+import CourseCardGrid from "@/shared/components/course/grid/CourseCardGrid";
 import {
   useInfiniteBookmarks,
   type LectureSimpleCardResponse,
