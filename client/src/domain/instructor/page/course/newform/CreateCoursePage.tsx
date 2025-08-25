@@ -13,7 +13,7 @@ import InfoStep from "@/domain/instructor/page/course/newform/step/InfoStep.tsx"
 import ImageUploadStep from "@/domain/instructor/page/course/newform/step/ImageUploadStep.tsx";
 import { useEffect } from "react";
 import { Element, scroller } from "react-scroll";
-import { usePreventLeave } from "@/domain/instructor/page/usePreventLeave.ts";
+import { usePreventLeave } from "@/domain/instructor/hook/usePreventLeave";
 
 const CreateCoursePage = () => {
   usePreventLeave();
