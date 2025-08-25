@@ -34,33 +34,25 @@ public class WaitingController {
 
     // === 대기/점유 공용 ===
     @GetMapping("/status")
-    public WaitingService.Status status(
-            @RequestParam String key,
-            HttpServletRequest req) {
+    public WaitingService.Status status(@RequestParam String key, HttpServletRequest req) {
         String effectiveSid = resolveSidOrThrow(req);
         return waitingService.status(key, effectiveSid);
     }
 
     @PostMapping("/heartbeat/queue")
-    public Map<String, Object> hbQueue(
-            @RequestParam String key,
-            HttpServletRequest req) {
+    public Map<String, Object> hbQueue(@RequestParam String key, HttpServletRequest req) {
         String effectiveSid = resolveSidOrThrow(req);
         return waitingService.heartbeatQueue(key, effectiveSid);
     }
 
     @PostMapping("/heartbeat/occupy")
-    public void hbOccupy(
-            @RequestParam String key,
-            HttpServletRequest req) {
+    public void hbOccupy(@RequestParam String key, HttpServletRequest req) {
         String effectiveSid = resolveSidOrThrow(req);
         waitingService.heartbeatOccupy(key, effectiveSid);
     }
 
     @PostMapping("/release")
-    public void release(
-            @RequestParam String key,
-            HttpServletRequest req) {
+    public void release(@RequestParam String key, HttpServletRequest req) {
         String effectiveSid = resolveSidOrThrow(req);
         waitingService.release(key, effectiveSid);
     }
