@@ -1,5 +1,5 @@
 import { useMySubmissionByAssignment } from "@/domain/student/api/assignments";
-import SubmitAssignmentModal from "@/domain/student/page/assignment/SubmitAssignmentModal";
+import SubmitAssignmentModal from "@/domain/student/component/assignment/SubmitAssignmentModal";
 import useModal from "@/shared/hook/useModal";
 import { formatDate } from "@/shared/utils/dateUtils";
 

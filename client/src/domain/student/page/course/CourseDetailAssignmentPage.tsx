@@ -1,4 +1,4 @@
-import StudentAssignment from "@/domain/student/page/assignment/StudentAssignment";
+import StudentAssignment from "@/domain/student/component/assignment/StudentAssignment";
 
 const CourseDetailAssignmentPage = () => {
   return (

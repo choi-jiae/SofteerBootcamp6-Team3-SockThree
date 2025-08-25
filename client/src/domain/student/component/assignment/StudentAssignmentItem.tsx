@@ -1,5 +1,5 @@
-import type { StudentAssignment } from "@/domain/student/page/assignment/StudentAssignment";
-import MyAssignment from "@/domain/student/page/assignment/MyAssignment";
+import type { StudentAssignment } from "@/domain/student/component/assignment/StudentAssignment";
+import MyAssignment from "@/domain/student/component/assignment/MyAssignment";
 import { differenceInCalendarDays } from "date-fns";
 
 import {
