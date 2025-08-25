@@ -1,13 +1,12 @@
 package com.seniclass.server.domain.waiting;
 
-import java.util.*;
+import static com.seniclass.server.domain.auth.enums.UserRole.ADMIN;
 
 import com.seniclass.server.domain.auth.domain.RequireAuth;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RestController;
-
-import static com.seniclass.server.domain.auth.enums.UserRole.ADMIN;
 
 @RestController
 @RequestMapping("/wait")
