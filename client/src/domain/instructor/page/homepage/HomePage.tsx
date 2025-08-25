@@ -26,6 +26,7 @@ const HomePage = () => {
       title: lecture.lectureName,
       startDate: lecture.startDate,
       endDate: lecture.endDate,
+      isTeacher: true,
       days: getOrderedDays(lecture.uploadDateList),
       rating: lecture.averageRating,
       reviews: lecture.reviewCount,

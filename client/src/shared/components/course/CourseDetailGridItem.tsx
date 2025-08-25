@@ -55,8 +55,9 @@ const CourseDetailGridItem = ({
     isBookmarked ? removeBookmark() : addBookmark({ lectureId: lectureId! });
 
   const isApplyEnd =
-    !isBeforeDay(new Date(), startDate) ||
-    lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount;
+    userType === "student" &&
+    (!isBeforeDay(new Date(), startDate) ||
+      lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount);
   const isEnded = isBeforeDay(endDate);
 
   return (
