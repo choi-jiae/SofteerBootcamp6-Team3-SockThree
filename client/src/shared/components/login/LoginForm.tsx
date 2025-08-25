@@ -1,7 +1,7 @@
 // components/LoginForm.tsx
 import Button from "@/shared/components/Button";
 import { useLoginForm } from "@/shared/hook/useLoginForm";
-import LoginInput from "@/shared/components/LoginInput";
+import LoginInput from "@/shared/components/login/LoginInput";
 
 const LoginForm = () => {
   const {
