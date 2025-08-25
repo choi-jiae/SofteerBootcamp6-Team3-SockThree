@@ -22,9 +22,9 @@ export const StudentCourseRoutes = () => {
   }
   const isDashboard = location.pathname.includes("/dashboard");
 
-  const { data } = useCheckEnrollment(lectureId);
+  const { data, isPending } = useCheckEnrollment(lectureId);
   const { isEnrolled } = data || { isEnrolled: false };
-
+  if (isPending) return null;
   return (
     <Routes>
       <Route

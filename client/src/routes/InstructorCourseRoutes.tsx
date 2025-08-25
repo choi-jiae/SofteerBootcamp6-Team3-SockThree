@@ -18,7 +18,8 @@ export const InstructorCourseRoutes = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
   if (!lectureId) throw new Error("lectureId is required");
 
-  const { data } = useCheckOwner(lectureId);
+  const { data, isPending } = useCheckOwner(lectureId);
+  if (isPending) return null;
   const isOwner = data?.isLectureTeacher || false;
   return (
     <RouteByAccess
