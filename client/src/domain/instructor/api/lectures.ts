@@ -114,6 +114,9 @@ const createPresignedUrl = (
     data
   );
 
+export const checkMyLecture = (lectureId: number) =>
+  lecturesApi.get<Record<string, boolean>>(`/${lectureId}/check`);
+
 // ========================
 //   * lectures API 훅  *
 // ========================
@@ -122,6 +125,14 @@ const createPresignedUrl = (
 type CreateLectureVars = {
   request: LectureCreateRequest;
   file?: File;
+};
+
+export const useCheckMyLecture = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "check"],
+    queryFn: () => checkMyLecture(lectureId),
+    enabled: !!lectureId,
+  });
 };
 
 export const useCreateLecture = () => {
