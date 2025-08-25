@@ -9,7 +9,10 @@ const CourseInfoCardInstructor = () => {
   if (!lectureId) throw new Error("lectureId is required");
   const { data: infoCardData } = useInstructorSidebarWidget(lectureId);
 
-  const dDayLabel = `강좌 종료 D-${calculateDDay(infoCardData?.endDate)}일`;
+  const dDayLabel =
+    calculateDDay(infoCardData?.endDate) < 0
+      ? "강좌가 종료되었습니다"
+      : `강좌 종료 D-${calculateDDay(infoCardData?.endDate)}일`;
 
   return (
     <div className="flex h-[460px] w-[20.5rem] flex-col justify-between gap-[0.7rem] rounded-[1.25rem] bg-white p-6 shadow-sm">
