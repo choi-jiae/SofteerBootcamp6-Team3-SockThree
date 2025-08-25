@@ -104,7 +104,9 @@ const createPresignedUrl = (
   );
 
 export const checkMyLecture = (lectureId: number) =>
-  lecturesApi.get<Record<string, boolean>>(`/${lectureId}/check`);
+  lecturesApi.get<Record<string, boolean>>(
+    `/${lectureId}/check?lectureId=${lectureId}`
+  );
 
 // ========================
 //   * lectures API 훅  *
