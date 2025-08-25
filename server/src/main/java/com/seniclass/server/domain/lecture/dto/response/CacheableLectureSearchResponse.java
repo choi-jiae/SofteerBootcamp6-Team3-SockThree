@@ -1,17 +1,20 @@
 package com.seniclass.server.domain.lecture.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.List;
 import lombok.Builder;
 
 @Builder
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, property = "@class")
 public record CacheableLectureSearchResponse(
-        List<LectureSimpleCardResponse> content,
-        int page,
-        int size,
-        long totalElements,
-        int totalPages,
-        boolean hasNext,
-        boolean hasPrevious) {
+        @JsonProperty("content") List<LectureSimpleCardResponse> content,
+        @JsonProperty("page") int page,
+        @JsonProperty("size") int size,
+        @JsonProperty("totalElements") long totalElements,
+        @JsonProperty("totalPages") int totalPages,
+        @JsonProperty("hasNext") boolean hasNext,
+        @JsonProperty("hasPrevious") boolean hasPrevious) {
 
     public static CacheableLectureSearchResponse from(
             List<LectureSimpleCardResponse> content, int page, int size, long totalElements) {

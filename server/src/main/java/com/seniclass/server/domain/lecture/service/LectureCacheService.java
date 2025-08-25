@@ -8,6 +8,7 @@ import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardRespons
 import com.seniclass.server.domain.lecture.repository.LectureSearchRepository;
 import com.seniclass.server.domain.lecture.repository.UploadTimeRepository;
 import java.time.DayOfWeek;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -44,29 +45,34 @@ public class LectureCacheService {
 
             // 강의 ID 목록 추출
             List<Long> lectureIds =
-                    results.getContent().stream().map(LectureSearchItemResponse::id).toList();
+                    new ArrayList<>(
+                            results.getContent().stream()
+                                    .map(LectureSearchItemResponse::id)
+                                    .toList());
 
             // 각 강의의 업로드 요일 조회 (배치 처리)
             Map<Long, List<DayOfWeek>> uploadDaysMap = getUploadDaysForLectures(lectureIds);
 
             // LectureSearchItemResponse를 LectureSimpleCardResponse로 변환
             List<LectureSimpleCardResponse> simpleCardResponses =
-                    results.getContent().stream()
-                            .map(
-                                    item ->
-                                            LectureSimpleCardResponse.of(
-                                                    item.id(),
-                                                    item.imageUrl(),
-                                                    item.teacherName(),
-                                                    item.name(),
-                                                    uploadDaysMap.getOrDefault(
-                                                            item.id(), List.of()), // 업로드 요일 목록
-                                                    item.averageRating(),
-                                                    item.reviewCount(),
-                                                    item.fee(),
-                                                    item.startDate(),
-                                                    item.endDate()))
-                            .toList();
+                    new ArrayList<>(
+                            results.getContent().stream()
+                                    .map(
+                                            item ->
+                                                    LectureSimpleCardResponse.of(
+                                                            item.id(),
+                                                            item.imageUrl(),
+                                                            item.teacherName(),
+                                                            item.name(),
+                                                            uploadDaysMap.getOrDefault(
+                                                                    item.id(),
+                                                                    new ArrayList<>()), // 업로드 요일 목록
+                                                            item.averageRating(),
+                                                            item.reviewCount(),
+                                                            item.fee(),
+                                                            item.startDate(),
+                                                            item.endDate()))
+                                    .toList());
 
             return CacheableLectureSearchResponse.from(
                     simpleCardResponses,
@@ -98,6 +104,10 @@ public class LectureCacheService {
                                         UploadTime::getDayOfWeek,
                                         Collectors.collectingAndThen(
                                                 Collectors.toList(),
-                                                list -> list.stream().distinct().toList()))));
+                                                list ->
+                                                        new ArrayList<>(
+                                                                list.stream()
+                                                                        .distinct()
+                                                                        .toList())))));
     }
 }
