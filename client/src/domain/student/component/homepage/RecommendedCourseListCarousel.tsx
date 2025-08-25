@@ -12,7 +12,7 @@ interface listItemData {
 
 const COURSES_PER_PAGE = 3;
 const ITEM_HEIGHT = 52.5;
-const AUTO_INTERVAL = 3000;
+const AUTO_INTERVAL = 2000;
 const TRANSITION_DURATION = 700;
 
 interface RecommendListCarouselProps {

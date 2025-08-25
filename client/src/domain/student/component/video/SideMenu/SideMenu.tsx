@@ -1,7 +1,7 @@
 import ProgressBar from "@/shared/components/ProgressBar";
 import SideMenuItem from "@/domain/student/component/video/SideMenu/SideMenuItem";
 
-import { formatDate } from "@/shared/utils/dateUtils";
+import { formatDate, isBeforeDay } from "@/shared/utils/dateUtils";
 import type {
   ChapterResponse,
   VideoResponse,
@@ -24,7 +24,7 @@ const SideMenu = ({ isProgress = true }: SideMenuProps) => {
   const lectureId = courseId || 0;
   const { data: lectureData } = useLecture(lectureId);
   const { name: courseTitle, startDate, endDate } = lectureData || {};
-  const { chapters, totalVideos, completedVideos } =
+  const { chapters, publishedVideos, completedVideos } =
     useCombinedVideoData(lectureId);
 
   return (
@@ -45,7 +45,7 @@ const SideMenu = ({ isProgress = true }: SideMenuProps) => {
                 size="sm"
                 type="smallPercent"
                 current={completedVideos}
-                max={totalVideos}
+                max={publishedVideos}
               />
             </div>
           )}
@@ -119,11 +119,13 @@ const useCombinedVideoData = (lectureId: number) => {
       const progress = progressMap[video.id];
       const watchedTime = progress?.watchedTime || 0;
       const isCompleted = watchedTime >= video.duration;
+      const isPublished = !isBeforeDay(new Date(), video.releasedDate);
 
       return {
         ...video,
         watchedTime,
         isCompleted,
+        isPublished,
       };
     }),
     // 챕터별 완료 통계 계산
@@ -133,14 +135,19 @@ const useCombinedVideoData = (lectureId: number) => {
         const watchedTime = progress?.watchedTime || 0;
         return watchedTime >= video.duration;
       }).length || 0,
-    totalVideos: chapter.videos?.length || 0,
+    publishedVideos:
+      chapter.videos?.filter(
+        (video) => !isBeforeDay(new Date(), video.releasedDate)
+      ).length || 0,
   }));
 
-  // 전체 완료 통계 계산
-  const totalVideos = combinedChapters.reduce(
-    (sum, chapter) => sum + (chapter.totalVideos || 0),
+  // 전체 공개된 비디오 개수 계산
+  const publishedVideos = combinedChapters.reduce(
+    (sum, chapter) =>
+      sum + (chapter.videos?.filter((video) => video.isPublished).length || 0),
     0
   );
+
   const completedVideos = combinedChapters.reduce(
     (sum, chapter) => sum + (chapter.completedVideos || 0),
     0
@@ -148,7 +155,7 @@ const useCombinedVideoData = (lectureId: number) => {
 
   return {
     chapters: combinedChapters,
-    totalVideos,
+    publishedVideos,
     completedVideos,
     isLoading: curriculumLoading || progressLoading,
   };

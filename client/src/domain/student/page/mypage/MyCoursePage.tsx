@@ -132,7 +132,14 @@ const useMyCoursePageData = () => {
       const curriculumData = curriculumQuery?.data;
       const videoProgressData = videoProgressQuery?.data;
 
-      const totalVideos = curriculumData?.lectureVideoCount || 0;
+      const publishedVideos = curriculumData?.chapters.reduce(
+        (sum, chapter) =>
+          sum +
+          (chapter.videos?.filter(
+            (video) => !isBeforeDay(new Date(), video.videoPublicationDate)
+          ).length || 0),
+        0
+      );
 
       // 완료된 비디오 개수 계산
       let completedVideos = 0;
@@ -166,7 +173,7 @@ const useMyCoursePageData = () => {
         LectureId: lecture.LectureId,
         lecture,
         currentVideo: completedVideos,
-        maxVideo: totalVideos,
+        maxVideo: publishedVideos || 0,
       };
     })
     .filter(Boolean); // null 값 제거

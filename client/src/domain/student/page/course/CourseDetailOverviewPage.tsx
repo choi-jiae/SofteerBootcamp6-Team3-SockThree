@@ -1,11 +1,14 @@
 import InstructorInfoWidget from "@/shared/components/widgets/InstructorInfoWidget.tsx";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 import { useLecture } from "@/shared/api/lectures.ts";
+import { useWaitOccupy } from "@/domain/student/api/wait";
 
 const CourseDetailOverviewPage = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
   if (!lectureId) throw new Error("lectureId is required");
   const { data: courseInfo } = useLecture(lectureId);
+
+  useWaitOccupy(lectureId, 30000);
 
   return (
     <div className="flex flex-col gap-[2rem]">
