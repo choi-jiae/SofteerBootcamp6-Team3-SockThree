@@ -1,8 +1,8 @@
 // 서버의 enum과 클라이언트의 enum을 매핑하는 유틸리티 함수
 
-import { LEVEL } from "@/shared/contstant/levels";
-import { DAY_OF_WEEK } from "@/shared/contstant/dayofWeek";
-import { ORDER_OF_WEEK } from "@/shared/contstant/orderofWeek";
+import { LEVEL } from "@/shared/constant/levels";
+import { DAY_OF_WEEK } from "@/shared/constant/dayofWeek";
+import { ORDER_OF_WEEK } from "@/shared/constant/orderofWeek";
 
 export const getLevelValue = (level?: string) => {
   return (
@@ -20,10 +20,8 @@ export const getDayValue = (type: "summary" | "title", day?: string[]) => {
 };
 
 export const getOrderedDays = (days: string[]) => {
-  return getDayValue(
-    "summary",
-    [...new Set(days)].sort(
-      (a, b) => ORDER_OF_WEEK.indexOf(a) - ORDER_OF_WEEK.indexOf(b)
-    )
+  const dayValue = getDayValue("summary", days);
+  return [...new Set(dayValue)].sort(
+    (a, b) => ORDER_OF_WEEK.indexOf(a) - ORDER_OF_WEEK.indexOf(b)
   );
 };

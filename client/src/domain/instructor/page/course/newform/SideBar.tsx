@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import Button from "@/shared/components/Button.tsx";
 import CheckIcon from "@/assets/icons/default/check.svg?react";
 import { formatDate } from "@/shared/utils/dateUtils.ts";
-import { DAY_OF_WEEK } from "@/shared/contstant/dayofWeek.ts";
+import { DAY_OF_WEEK } from "@/shared/constant/dayofWeek";
 import type { CourseFormData, StepId } from "@/domain/instructor/types/form.ts";
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
 import {

@@ -11,7 +11,6 @@ import {
 import { useRef } from "react";
 import { useInterSectionObserver } from "@/shared/hook/useInterSectionObserver";
 import { useMyInfo } from "@/domain/student/api/students";
-import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 const HeartPage = () => {
   const navigate = useNavigate();
@@ -53,8 +52,8 @@ const HeartPage = () => {
       reviews={course.reviews}
       price={course.price}
       days={course.days}
-      startDate={course.startDate}
-      endDate={course.endDate}
+      startDate={course.startDate!}
+      endDate={course.endDate!}
       isHearted={true}
       onClick={() => handleCardClick(course.courseId)}
     />
@@ -114,7 +113,9 @@ const toCourseDetailVM = (
     imageUrl: lecture.presignedImageURL,
     teacherName: lecture.teacherName,
     title: lecture.lectureName,
-    days: getOrderedDays(lecture.uploadDateList),
+    days: lecture.uploadDateList,
+    startDate: lecture.startDate,
+    endDate: lecture.endDate,
     isHearted: true,
     rating: lecture.averageRating,
     reviews: lecture.reviewCount,

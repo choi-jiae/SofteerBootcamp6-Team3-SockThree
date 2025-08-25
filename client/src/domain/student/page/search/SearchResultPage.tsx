@@ -14,7 +14,6 @@ import {
 import { getSearchLectures } from "@/domain/student/api/lectures.ts";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
-import { isBeforeDay } from "@/shared/utils/dateUtils.ts";
 import { useInView } from "react-intersection-observer";
 import { useEffect, useRef } from "react";
 import TopButton from "@/domain/student/component/search/TopButton.tsx";
@@ -140,10 +139,11 @@ const SearchResultPage = () => {
             teacherName={lecture?.teacherName}
             title={lecture?.lectureName}
             days={lecture?.uploadDateList}
+            startDate={lecture?.startDate}
+            endDate={lecture?.endDate || ""}
             rating={lecture?.averageRating}
             reviews={lecture?.reviewCount}
             price={lecture?.fee}
-            isEnded={isBeforeDay(lecture?.endDate)}
             onClick={() => {
               onClickCard(lecture?.LectureId);
             }}

@@ -26,7 +26,7 @@ const FilterTabBar = ({
   return (
     <div className="flex w-full flex-col">
       {/* 탭 바 영역 */}
-      <nav className="sticky top-0 z-100 w-full bg-bg py-[1rem]">
+      <nav className="sticky top-[6.5625rem] z-100 w-full bg-bg pb-[1rem]">
         <div
           role="tablist"
           className="typo-body-1 flex h-[2.8125rem] items-end gap-8"

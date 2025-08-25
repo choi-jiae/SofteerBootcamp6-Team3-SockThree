@@ -1,5 +1,5 @@
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
-import { LEVEL, type LevelType } from "@/shared/contstant/levels.ts";
+import { LEVEL, type LevelType } from "@/shared/constant/levels";
 import Chips from "@/shared/components/Chips.tsx";
 
 const LevelStep = () => {

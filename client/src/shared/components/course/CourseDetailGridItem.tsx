@@ -12,6 +12,7 @@ import { useAuth } from "@/shared/hook/useAuth";
 
 import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useLectureBanner } from "@/shared/api/lectures";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 interface CourseDetailGridItemProps {
   courseId?: number;
@@ -23,7 +24,7 @@ interface CourseDetailGridItemProps {
   reviews?: number;
   price?: number;
   startDate?: string;
-  endDate?: string;
+  endDate: string;
   isEnded?: boolean;
   isHeartButton?: boolean;
   isHearted?: boolean;
@@ -51,12 +52,15 @@ const CourseDetailGridItem = ({
   const { mutate: addBookmark } = useAddBookmark(lectureId!);
   const { mutate: removeBookmark } = useRemoveBookmark(lectureId!);
 
+  const orderedDays = getOrderedDays(days);
   const handleHeartClick = () =>
     isBookmarked ? removeBookmark() : addBookmark({ lectureId: lectureId! });
 
   const isApplyEnd =
-    !isBeforeDay(new Date(), startDate) ||
-    lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount;
+    userType === "student" &&
+    (!isBeforeDay(new Date(), startDate) ||
+      lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount);
+
   const isEnded = isBeforeDay(endDate);
 
   return (
@@ -116,7 +120,7 @@ const CourseDetailGridItem = ({
         </span>
         <span className="typo-title-3 truncate whitespace-nowrap">{title}</span>
 
-        <span className="typo-body-6">{days.join(", ")}</span>
+        <span className="typo-body-6">{orderedDays.join(", ")}</span>
 
         {/* 별점 */}
         <div className="flex items-end justify-between">

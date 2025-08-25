@@ -1,4 +1,4 @@
-import type { LevelType } from "@/shared/contstant/levels.ts";
+import type { LevelType } from "@/shared/constant/levels";
 
 export type StepId =
   | "CATEGORY"

@@ -1,22 +1,10 @@
 import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
 import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
+import type { CourseWithDetail } from "@/shared/types/courseCard";
 import { useNavigate } from "react-router";
 
-interface CourseDetailGridItemProps {
-  courseId: number;
-  imageUrl: string;
-  teacherName: string;
-  title: string;
-  days: string[];
-  rating: number;
-  reviews: number;
-  price: number;
-  isHeartButton: boolean;
-  isHearted?: boolean;
-}
-
 interface CourseTabContentProps {
-  cardItems: CourseDetailGridItemProps[];
+  cardItems: CourseWithDetail[];
 }
 
 const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
@@ -26,7 +14,7 @@ const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
     navigate(`/course/${courseId}`);
   };
 
-  const renderCourseCards = (course: CourseDetailGridItemProps) => (
+  const renderCourseCards = (course: CourseWithDetail) => (
     <CourseDetailGridItem
       key={course.courseId}
       imageUrl={course.imageUrl}
@@ -35,6 +23,8 @@ const CourseTabContent = ({ cardItems }: CourseTabContentProps) => {
       days={course.days}
       rating={course.rating}
       reviews={course.reviews}
+      startDate={course.startDate}
+      endDate={course.endDate!}
       price={course.price}
       isHeartButton={course.isHeartButton}
       isHearted={course.isHearted}
