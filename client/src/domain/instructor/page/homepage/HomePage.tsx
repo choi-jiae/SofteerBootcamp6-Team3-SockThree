@@ -1,6 +1,6 @@
-import CourseTabContent from "@/shared/components/course/CourseTabContent";
+import CourseTabContent from "@/domain/instructor/component/course/CourseTabContent";
 import Button from "@/shared/components/Button";
-import FilterTabBar from "@/shared/components/FilterTabBar";
+import FilterTabBar from "@/domain/instructor/component/course/FilterTabBar";
 
 import { useNavigate } from "react-router";
 import {

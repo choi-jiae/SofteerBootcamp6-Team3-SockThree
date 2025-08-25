@@ -50,8 +50,8 @@ FROM Lecture l
 LEFT JOIN LectureEnrollment e ON e.lecture = l
 WHERE l.startDate >= CURRENT_DATE
 GROUP BY l.id, l.maxStudent, l.startDate
-HAVING (l.maxStudent - COUNT(e))
-       <= function('greatest', 1, function('floor', l.maxStudent * 0.25))
+HAVING (l.maxStudent - COUNT(e)) > 0
+   AND (l.maxStudent - COUNT(e)) <= function('greatest', 1, function('floor', l.maxStudent * 0.25))
 ORDER BY l.startDate ASC
 """)
     Page<Lecture> findAllByCurrentDateAndMaxStudent(Pageable pageable);
@@ -66,4 +66,6 @@ ORDER BY l.startDate ASC
     List<Lecture> findAllByTeacherId(Long teacherId);
 
     List<Lecture> findByName(String name);
+
+    boolean existsByIdAndTeacherId(Long lectureId, Long teacherId);
 }

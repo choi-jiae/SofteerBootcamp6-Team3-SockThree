@@ -65,12 +65,6 @@ export const router = createBrowserRouter([
               <RouteByRole components={{ student: S.SearchResultPage }} />
             ),
           },
-          {
-            path: "course/manage", // required 강사
-            element: (
-              <RouteByRole components={{ instructor: I.ManageCoursePage }} />
-            ),
-          },
         ],
       },
       {

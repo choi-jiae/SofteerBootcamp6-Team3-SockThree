@@ -1,5 +1,5 @@
 import CourseProgressGridItem from "@/domain/student/component/mypage/CourseProgressGridItem";
-import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
+import CourseCardGrid from "@/shared/components/course/grid/CourseCardGrid";
 import InfoChip from "@/shared/components/InfoChip";
 
 import { useNavigate } from "react-router";

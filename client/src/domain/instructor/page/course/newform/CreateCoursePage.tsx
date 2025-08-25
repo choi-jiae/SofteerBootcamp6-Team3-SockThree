@@ -1,4 +1,4 @@
-import { FormProvider } from "@/domain/instructor/context/FormContext.tsx";
+import { FormProvider } from "@/domain/instructor/context/form/FormContext";
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
 import Header from "@/domain/instructor/page/course/newform/Header.tsx";
 import SideBar from "@/domain/instructor/page/course/newform/SideBar.tsx";
@@ -13,7 +13,7 @@ import InfoStep from "@/domain/instructor/page/course/newform/step/InfoStep.tsx"
 import ImageUploadStep from "@/domain/instructor/page/course/newform/step/ImageUploadStep.tsx";
 import { useEffect } from "react";
 import { Element, scroller } from "react-scroll";
-import { usePreventLeave } from "@/domain/instructor/page/usePreventLeave.ts";
+import { usePreventLeave } from "@/domain/instructor/hook/usePreventLeave";
 
 const CreateCoursePage = () => {
   usePreventLeave();

@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { FormContext } from "@/domain/instructor/context/FormContext.tsx";
+import { FormContext } from "@/domain/instructor/context/form/FormContext";
 
 export const useFormStep = () => {
   const ctx = useContext(FormContext);

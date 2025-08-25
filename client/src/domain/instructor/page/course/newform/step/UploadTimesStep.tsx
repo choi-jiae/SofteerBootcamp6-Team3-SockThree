@@ -1,6 +1,6 @@
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
 import { useState } from "react";
-import { DAY_OF_WEEK } from "@/shared/constant/dayofWeek";
+import { DAY_OF_WEEK } from "@/shared/constant/dayOfWeek";
 import Chips from "@/shared/components/Chips.tsx";
 import Select from "@/shared/components/Select.tsx";
 import { XIcon } from "lucide-react";

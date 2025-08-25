@@ -1,6 +1,6 @@
 import StudentStatsWidget from "@/shared/components/widgets/StudentStatsWidget";
 import InstructorInfoWidget from "@/shared/components/widgets/InstructorInfoWidget";
-import { useLectureWidgets } from "@/shared/hook/api/useLectureWidgets";
+import { useLectureWidgets } from "@/shared/hook/widget/useLectureWidgets";
 import { useParams } from "react-router";
 import type { LectureStatisticsResponse } from "@/shared/api/lectures";
 import ReviewWidgets from "@/shared/components/widgets/ReviewWidget";

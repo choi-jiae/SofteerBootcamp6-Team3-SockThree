@@ -1,7 +1,7 @@
 import StarRate from "@/shared/components/StarRate.tsx";
 import GradationChip from "@/shared/components/GradationChip.tsx";
 import { formatDate } from "@/shared/utils/dateUtils.ts";
-import type { Components } from "@/shared/types/openapi-type.ts";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 
 type Review = NonNullable<
   Components["schemas"]["PageReviewWithProgressResponse"]["content"]

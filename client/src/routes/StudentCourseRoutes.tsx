@@ -9,10 +9,10 @@ import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailRev
 import CourseDetailDashboardPage from "@/domain/student/page/course/CourseDetailDashboardPage.tsx";
 import CourseDetailAssignmentPage from "@/domain/student/page/course/CourseDetailAssignmentPage.tsx";
 import CourseDetailQuestionPage from "@/domain/student/page/course/CourseDetailQuestionPage.tsx";
-import VideoPlayPage from "@/domain/student/page/course/VideoPlayPage.tsx";
 import Error404 from "@/shared/page/error/Error404.tsx";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 import { useCheckEnrollment } from "@/domain/student/api/enrollments.ts";
+import VideoPlayPage from "@/domain/student/page/course/CourseDetailVideoPlayPage.tsx";
 
 export const StudentCourseRoutes = () => {
   const location = useLocation();

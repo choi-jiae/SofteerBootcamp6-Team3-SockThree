@@ -15,7 +15,7 @@ import {
   type LectureStatisticsResponse,
   useLectureStatistics,
 } from "@/shared/api/lectures";
-import { useStudentStatsWidget } from "@/shared/hook/useStudentStatsWidget";
+import { useStudentStatsWidget } from "@/shared/hook/widget/useStudentStatsWidget";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 import { ratioToPercent } from "@/shared/utils/numberUtils.ts";
 

@@ -1,6 +1,6 @@
-import QuestionForm from "@/domain/student/page/course/QuestionForm.tsx";
+import QuestionForm from "@/domain/student/component/question/QuestionForm";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
-import QuestionList from "@/domain/student/page/course/QuestionList.tsx";
+import QuestionList from "@/domain/student/component/question/QuestionList";
 
 const CourseDetailQuestionPage = () => {
   const { userType } = useAuth();

@@ -1,5 +1,5 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { components } from "@/shared/types/openapi";
+import type { components } from "@/shared/types/openapi/openapi";
 import type { Pageable, ReviewResponse } from "@/domain/student/api/reviews";
 import { useQuery } from "@tanstack/react-query";
 
