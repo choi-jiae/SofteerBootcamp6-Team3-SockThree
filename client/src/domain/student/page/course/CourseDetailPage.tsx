@@ -14,6 +14,7 @@ import CourseDetailOverviewPage from "@/domain/student/page/course/CourseDetailO
 import CourseDetailAssignmentPage from "@/domain/student/page/course/CourseDetailAssignmentPage";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 import { RouteByAccess } from "@/routes/RouteByAccess.tsx";
+import Error404 from "@/shared/page/error/Error404.tsx";
 
 const CourseDetailPage = () => {
   const location = useLocation();
@@ -111,6 +112,7 @@ const CourseDetailPage = () => {
             />
           }
         />
+        <Route path="*" element={<Error404 />} />
       </Routes>
     </>
   );
