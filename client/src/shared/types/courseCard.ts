@@ -18,6 +18,6 @@ export interface CourseWithDetail extends Course {
   rating: number;
   reviews: number;
   price: number;
-  isHeartButton: boolean;
-  isHearted: boolean;
+  isHeartButton?: boolean;
+  isHearted?: boolean;
 }
