@@ -1,6 +1,7 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { getTeacherWidget } from "@/shared/api/lectures";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import {
   useQueries,
   useQuery,
@@ -11,34 +12,29 @@ import type { FilterState } from "@/domain/student/page/search/SearchResultPage.
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
 
-/* Lecture 관련 타입 정의 */
-export type Pageable = Components["schemas"]["Pageable"];
+/* Lecture 관련 타입 정의 - apiTypeMapper 사용 */
+export type Pageable = components["schemas"]["Pageable"];
 export type MyLectureStatusWidgetResponse =
-  Components["schemas"]["MyLectureStatusWidgetResponse"];
-
-export type PageLectureBannerResponse =
-  Components["schemas"]["PageLectureBannerResponse"];
-
+  GetResponse<"/lectures/{lectureId}/side-widget/my-lecture-status">;
+export type PageLectureBannerResponse = GetResponse<"/lectures/nearly-full">;
 export type LectureBannerResponse =
-  Components["schemas"]["LectureBannerResponse"];
-
+  components["schemas"]["LectureBannerResponse"];
 export type RecommendedLectureResponse =
-  Components["schemas"]["RecommendedLectureResponse"];
+  GetResponse<"/lectures/recommendations">[number];
+export type SearchLecturesResponse = GetResponse<"/lectures/search">;
+
 /* Lectures */
 
 export const getSearchLectures = (pageable: Pageable, filter: FilterState) =>
-  lecturesApi.get<Components["schemas"]["PageLectureSimpleCardResponse"]>(
-    "/search",
-    {
-      ...pageable,
-      ...(filter.query ? { query: filter.query } : {}),
-      ...(filter.category ? { category: filter.category } : {}),
-      ...(filter.subCategories.length
-        ? { subCategories: filter.subCategories } // ← 배열 그대로 넘김(서버 요구사항 충족)
-        : {}),
-      ...(filter.sort ? { sort: filter.sort } : {}),
-    }
-  );
+  lecturesApi.get<SearchLecturesResponse>("/search", {
+    ...pageable,
+    ...(filter.query ? { query: filter.query } : {}),
+    ...(filter.category ? { category: filter.category } : {}),
+    ...(filter.subCategories.length
+      ? { subCategories: filter.subCategories } // ← 배열 그대로 넘김(서버 요구사항 충족)
+      : {}),
+    ...(filter.sort ? { sort: filter.sort } : {}),
+  });
 
 const getLectureSideInfoMyStatus = (lectureId: number) =>
   lecturesApi.get<MyLectureStatusWidgetResponse>(

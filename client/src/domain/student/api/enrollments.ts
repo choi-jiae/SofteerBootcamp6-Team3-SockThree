@@ -1,5 +1,10 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type {
+  GetResponse,
+  PostResponse,
+  PostRequest,
+} from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import {
   useQuery,
   useMutation,
@@ -14,16 +19,16 @@ import { getCurrentStudentProgressByLecture } from "@/domain/student/api/videos"
 /* endpoint 정의 */
 const enrollmentsApi = createApi("/enrollments");
 
-/* Enrollment 관련 타입 정의 */
-export type LectureEnrollmentRequest =
-  Components["schemas"]["LectureEnrollmentRequest"];
-export type Pageable = Components["schemas"]["Pageable"];
+/* Enrollment 관련 타입 정의 - apiTypeMapper 사용 */
+export type LectureEnrollmentRequest = PostRequest<"/enrollments">;
+export type Pageable = components["schemas"]["Pageable"];
 export type PageLectureEnrollmentResponse =
-  Components["schemas"]["PageLectureEnrollmentResponse"];
-export type LectureEnrollmentResponse =
-  Components["schemas"]["LectureEnrollmentResponse"];
-export type PageLectureSimpleCardResponse =
-  Components["schemas"]["PageLectureSimpleCardResponse"];
+  components["schemas"]["PageLectureEnrollmentResponse"];
+export type LectureEnrollmentResponse = PostResponse<"/enrollments">;
+export type PageLectureSimpleCardResponse = GetResponse<"/enrollments">;
+export type EnrollmentCountResponse = GetResponse<"/enrollments/count">;
+export type EnrollmentCheckResponse =
+  GetResponse<"/enrollments/check/{lectureId}">;
 
 export interface InfiniteEnrollmentResponse {
   pages: PageLectureEnrollmentResponse[];
@@ -47,11 +52,11 @@ const deleteEnrollments = (lectureId: number) =>
 
 // 내 수강 강의 수 조회
 const getEnrollmentCount = () =>
-  enrollmentsApi.get<{ [key: string]: number }>("/count");
+  enrollmentsApi.get<EnrollmentCountResponse>("/count");
 
 // 강의 수강 여부 확인
 export const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
-  enrollmentsApi.get<Record<string, boolean>>(`/check/${lectureId}`);
+  enrollmentsApi.get<EnrollmentCheckResponse>(`/check/${lectureId}`);
 
 export const useEnrollments = (pagable: Pageable) => {
   return useQuery({

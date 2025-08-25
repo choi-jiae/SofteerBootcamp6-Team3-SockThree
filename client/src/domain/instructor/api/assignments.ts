@@ -1,20 +1,20 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const assignmentsApi = createApi("/assignments");
 
-/* Assignment 관련 타입 정의 */
-type Pageable = Components["schemas"]["Pageable"];
+/* Assignment 관련 타입 정의 - apiTypeMapper 사용 */
+type Pageable = components["schemas"]["Pageable"];
 type FeedbackUpdateRequest = { feedback: string }; // 스웨거 오류로 직접 정의
 export type AssignmentCreateRequest =
-  Components["schemas"]["AssignmentCreateRequest"];
-// type AssignmentResponse = Components["schemas"]["AssignmentResponse"];
+  components["schemas"]["AssignmentCreateRequest"];
 type AssignmentSubmissionResponse =
-  Components["schemas"]["AssignmentSubmissionResponse"];
+  GetResponse<"/assignments/submissions/{submissionId}">;
 type PageAssignmentSubmissionResponse =
-  Components["schemas"]["PageAssignmentSubmissionResponse"];
+  GetResponse<"/assignments/{assignmentId}/submissions">;
 
 // 과제 제출 피드백 업데이트
 const updateFeedback = (

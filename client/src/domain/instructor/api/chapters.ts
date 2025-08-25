@@ -1,14 +1,18 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type {
+  PostResponse,
+  PostRequest,
+} from "@/shared/utils/apiTypeMapper.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { components } from "@/shared/types/openapi/openapi.ts";
 
 /* endpoint 정의 */
 const chaptersApi = createApi("/chapters");
 
-/* Chapter 관련 타입 정의 */
-type ChapterCreateRequest = Components["schemas"]["ChapterCreateRequest"];
-type ChapterUpdateRequest = Components["schemas"]["ChapterUpdateRequest"];
-type ChapterResponse = Components["schemas"]["ChapterResponse"];
+/* Chapter 관련 타입 정의 - apiTypeMapper 사용 */
+type ChapterCreateRequest = PostRequest<"/chapters">;
+type ChapterUpdateRequest = components["schemas"]["ChapterUpdateRequest"];
+type ChapterResponse = PostResponse<"/chapters">;
 
 // 챕터 생성
 const createChapter = (request: ChapterCreateRequest) => {

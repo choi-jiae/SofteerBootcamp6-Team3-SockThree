@@ -1,4 +1,9 @@
 import { createApi } from "@/shared/api/core/createApi";
+import type {
+  GetResponse,
+  PostResponse,
+  PostRequest,
+} from "@/shared/utils/apiTypeMapper.ts";
 import type { components } from "@/shared/types/openapi/openapi";
 import {
   useMutation,
@@ -11,14 +16,13 @@ import { type LectureBannerResponse } from "@/shared/api/lectures";
 /* Endpoint 정의 */
 const bookmarksApi = createApi("/bookmarks");
 
-/* Bookmark 관련 타입 정의 */
-export type LectureBookmarkRequest =
-  components["schemas"]["LectureBookmarkRequest"];
+/* Bookmark 관련 타입 정의 - apiTypeMapper 사용 */
+export type LectureBookmarkRequest = PostRequest<"/bookmarks">;
 export type LectureSimpleCardResponse =
   components["schemas"]["LectureSimpleCardResponse"];
-export type PageLectureSimpleCardResponse =
-  components["schemas"]["PageLectureSimpleCardResponse"];
+export type PageLectureSimpleCardResponse = GetResponse<"/bookmarks">;
 export type Pageable = components["schemas"]["Pageable"];
+export type BookmarkCheckResponse = GetResponse<"/bookmarks/check/{lectureId}">;
 
 // 무한 스크롤 전체 응답 데이터
 export interface InfiniteBookmarkResponse {
@@ -34,14 +38,14 @@ const getMyBookmarks = (pageable: Pageable) =>
 
 // 북마크 추가
 const addBookmark = (data: LectureBookmarkRequest) =>
-  bookmarksApi.post<LectureSimpleCardResponse, LectureBookmarkRequest>(
+  bookmarksApi.post<PostResponse<"/bookmarks">, LectureBookmarkRequest>(
     "",
     data
   );
 
 // 북마크 여부 확인
 const checkBookmark = (lectureId: number) =>
-  bookmarksApi.get<{ [key: string]: boolean }>(`/check/${lectureId}`);
+  bookmarksApi.get<BookmarkCheckResponse>(`/check/${lectureId}`);
 
 // 북마크 삭제
 const removeBookmarkByLectureId = (lectureId: number) =>

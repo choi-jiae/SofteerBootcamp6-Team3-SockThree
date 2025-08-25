@@ -1,6 +1,7 @@
 import { createApi } from "@/shared/api/core/createApi";
 import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useQuery } from "@tanstack/react-query";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
 
 const categoryApi = createApi("/categories");
 
@@ -8,7 +9,7 @@ const categoryApi = createApi("/categories");
 export const getCategories = () =>
   categoryApi.get<Components["schemas"]["CategoryResponse"]>("");
 
-type CategoryResponse = Components["schemas"]["CategoryResponse"];
+type CategoryResponse = GetResponse<"/categories">;
 type Sub = CategoryResponse["categories"][string][number];
 
 export interface CategoryOption {
