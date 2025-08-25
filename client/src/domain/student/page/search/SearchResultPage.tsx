@@ -140,7 +140,7 @@ const SearchResultPage = () => {
             title={lecture?.lectureName}
             days={lecture?.uploadDateList}
             startDate={lecture?.startDate}
-            endDate={lecture?.endDate!}
+            endDate={lecture?.endDate || ""}
             rating={lecture?.averageRating}
             reviews={lecture?.reviewCount}
             price={lecture?.fee}
