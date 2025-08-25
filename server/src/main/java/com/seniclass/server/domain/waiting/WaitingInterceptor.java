@@ -56,6 +56,9 @@ public class WaitingInterceptor implements HandlerInterceptor {
                             + url(returnTo);
 
             res.addHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Location");
+            res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            res.setHeader("Pragma", "no-cache");
+            res.setDateHeader("Expires", 0);
 
             res.sendRedirect(redirect);
             return false;
