@@ -17,17 +17,14 @@ import { isBeforeDay } from "@/shared/utils/dateUtils";
 
 const CourseDetailVideoListPage = () => {
   const { courseId } = useNumberParams(["courseId"]);
-  const { chapters } = useCombinedVideoData(courseId!);
+  const { chapters, publishedVideos } = useCombinedVideoData(courseId!);
   const { data: checkEnrollment } = useCheckEnrollment(courseId!);
   const { data: lectureData } = useLecture(courseId!);
-  const totalVideos = chapters.reduce(
-    (sum, chapter) => sum + (chapter.totalVideos || 0),
-    0
-  );
+
 
   return (
     <>
-      {totalVideos === 0 ? (
+      {publishedVideos === 0 ? (
         <p className="col-span-2 mt-[50px] text-center text-gray-500">
           아직 업로드된 강의가 없습니다.
         </p>
@@ -118,11 +115,12 @@ const useCombinedVideoData = (lectureId: number) => {
       const progress = progressMap[video.id];
       const watchedTime = progress?.watchedTime || 0;
       const isCompleted = watchedTime >= video.duration;
-
+      const isPublished = !isBeforeDay(new Date(), video.releasedDate);
       return {
         ...video,
         watchedTime,
         isCompleted,
+         isPublished,
       };
     }),
     // 챕터별 완료 통계 계산
@@ -132,12 +130,14 @@ const useCombinedVideoData = (lectureId: number) => {
         const watchedTime = progress?.watchedTime || 0;
         return watchedTime >= video.duration;
       }).length || 0,
-    totalVideos: chapter.videos?.length || 0,
+    publishedVideos:
+      chapter.videos?.filter((video) => !isBeforeDay(new Date(), video.releasedDate)).length || 0,
   }));
 
-  // 전체 완료 통계 계산
-  const totalVideos = combinedChapters.reduce(
-    (sum, chapter) => sum + (chapter.totalVideos || 0),
+    // 전체 공개된 비디오 개수 계산
+  const publishedVideos = combinedChapters.reduce(
+    (sum, chapter) =>
+      sum + (chapter.videos?.filter((video) => video.isPublished).length || 0),
     0
   );
   const completedVideos = combinedChapters.reduce(
@@ -147,7 +147,7 @@ const useCombinedVideoData = (lectureId: number) => {
 
   return {
     chapters: combinedChapters,
-    totalVideos,
+    publishedVideos,
     completedVideos,
     isLoading: curriculumLoading || progressLoading,
   };
