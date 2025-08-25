@@ -8,11 +8,37 @@ import CourseDetailReviewPage from "@/domain/student/page/course/CourseDetailRev
 import VideoUploadPage from "@/domain/instructor/page/course/VideoUploadPage.tsx";
 import CourseDetailOverviewPage from "@/domain/student/page/course/CourseDetailOverviewPage.tsx";
 import CourseInfoCardInstructor from "@/domain/instructor/component/course/CourseInfoCardInstructor.tsx";
+import { useCheckOwner } from "@/domain/instructor/api/lectures.ts";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { RouteByAccess } from "@/routes/RouteByAccess.tsx";
+import Error403 from "@/shared/page/error/Error403.tsx";
+import Error404 from "@/shared/page/error/Error404.tsx";
 
 const CourseDetailPage = () => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data } = useCheckOwner(lectureId);
+  const isOwner = data?.isLectureTeacher || false;
+
+  return (
+    <RouteByAccess
+      isAllowed={true}
+      components={{
+        allowed: InstructorRoutes,
+        notAllowed: Error403,
+      }}
+    />
+  );
+};
+
+export default CourseDetailPage;
+
+const InstructorRoutes = () => {
   const location = useLocation();
   const isDashboard = location.pathname.includes("/dashboard");
-  const isEnrolled = true;
+
   return (
     <Routes>
       <Route
@@ -20,7 +46,7 @@ const CourseDetailPage = () => {
           <CourseDetailWrapper
             isDashboard={isDashboard}
             sidebarContent={<CourseInfoCardInstructor />}
-            isEnrolled={isEnrolled}
+            isEnrolled={true}
           />
         }
       >
@@ -31,13 +57,14 @@ const CourseDetailPage = () => {
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
         <Route path="assignments" element={<CourseDetailAssignmentPage />} />
         <Route path="questions" element={<CourseDetailQuestionPage />} />
+        <Route path="*" element={<Navigate to="dashboard" replace />} />
       </Route>
+
       <Route
         path="curriculum/chapter/:chapterId/video/:videoId"
         element={<VideoPlayPage />}
       />
+      <Route path="*" element={<Error404 />} />
     </Routes>
   );
 };
-
-export default CourseDetailPage;
