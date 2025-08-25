@@ -35,11 +35,10 @@ public class WaitingInterceptor implements HandlerInterceptor {
             log.debug("[WAIT] pass key={} sid={}", key, sid);
             return true;
         } else {
-            String returnTo = req.getRequestURL().toString();
             String qs = req.getQueryString();
-            if (qs != null && !qs.isBlank()) {
-                returnTo += "?" + qs;
-            }
+            String returnTo = req.getRequestURI() + (qs != null && !qs.isBlank() ? "?" + qs : "");
+            returnTo = returnTo.replace("lectures", "course");
+
             String redirect =
                     "/waiting.html?key="
                             + url(key)
