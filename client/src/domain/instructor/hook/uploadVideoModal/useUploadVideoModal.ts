@@ -7,7 +7,7 @@ import { useSelectVideo } from "@/domain/instructor/hook/uploadVideoModal/useSel
 import { useUpdateChapterTitle } from "@/domain/instructor/hook/uploadVideoModal/useUpdateChapterTitle";
 import { useUploadVideoValidation } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideoValidation";
 import { useUploadVideo } from "@/domain/instructor/hook/uploadVideoModal/useUploadVideo";
-import { useUploadContext } from "@/shared/context/UploadContext";
+import { useUploadContext } from "@/domain/instructor/context/UploadContext";
 interface VideoData {
   id: string;
   file: File;
