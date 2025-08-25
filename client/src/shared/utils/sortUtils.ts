@@ -1,4 +1,4 @@
-import { ORDER_OF_WEEK } from "@/shared/constant/orderofWeek";
+import { ORDER_OF_WEEK } from "@/shared/constant/orderOfWeek";
 
 export const getOrderedUploadTimes = (
   uploadTimes?: { dayOfWeek: string; scheduledAt: string }[]
