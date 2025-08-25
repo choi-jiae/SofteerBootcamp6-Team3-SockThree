@@ -111,10 +111,10 @@ public class LectureSearchController {
                     "입력한 검색어에 대한 자동완성 결과를 반환합니다. 강의명, 강의 설명, 지시사항을 대상으로 FULLTEXT 검색하며 관련도 + 인기도 순으로 정렬됩니다.")
     @GetMapping("/autocomplete")
     public List<AutocompleteResponse> getAutocomplete(
-            @Parameter(description = "검색 키워드", example = "Spring") @RequestParam String q,
+            @Parameter(description = "검색 키워드", example = "Spring") @RequestParam String query,
             @Parameter(description = "최대 결과 수 (1-20)", example = "10")
                     @RequestParam(defaultValue = "10")
                     Integer limit) {
-        return lectureSearchService.getAutocompleteResults(q, limit);
+        return lectureSearchService.getAutocompleteResults(query, limit);
     }
 }
