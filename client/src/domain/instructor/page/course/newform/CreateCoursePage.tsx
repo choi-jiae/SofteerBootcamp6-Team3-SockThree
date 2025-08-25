@@ -11,13 +11,12 @@ import UploadTimesStep from "@/domain/instructor/page/course/newform/step/Upload
 import FeeStep from "@/domain/instructor/page/course/newform/step/FeeStep.tsx";
 import InfoStep from "@/domain/instructor/page/course/newform/step/InfoStep.tsx";
 import ImageUploadStep from "@/domain/instructor/page/course/newform/step/ImageUploadStep.tsx";
-import { useCategories } from "@/shared/api/category.ts";
 import { useEffect } from "react";
 import { Element, scroller } from "react-scroll";
+import { usePreventLeave } from "@/domain/instructor/page/usePreventLeave.ts";
 
 const CreateCoursePage = () => {
-  const { data } = useCategories();
-  console.log(data);
+  usePreventLeave();
 
   return (
     <FormProvider>
