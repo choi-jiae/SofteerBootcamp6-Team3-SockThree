@@ -1,5 +1,5 @@
-import CourseCardGrid from "@/shared/components/course/CourseCardGrid";
-import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem";
+import CourseCardGrid from "@/shared/components/course/grid/CourseCardGrid";
+import CourseDetailGridItem from "@/shared/components/course/grid/CourseDetailGridItem";
 import type { CourseWithDetail } from "@/shared/types/courseCard";
 import { useNavigate } from "react-router";
 
