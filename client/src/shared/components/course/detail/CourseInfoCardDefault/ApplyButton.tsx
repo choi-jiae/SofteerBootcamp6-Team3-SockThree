@@ -1,6 +1,8 @@
 import React from "react";
 import Button from "@/shared/components/Button";
 import { calculateDDay, isBeforeDay } from "@/shared/utils/dateUtils";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { useLectureBanner } from "@/shared/api/lectures.ts";
 
 type ButtonStatus = "attending" | "recruiting" | "closed";
 
@@ -17,8 +19,18 @@ const ApplyButton = ({
   endDate,
   onClick,
 }: ApplyButtonProps) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) throw new Error("lectureId is required");
+  const { data: courseInfo } = useLectureBanner(lectureId);
+  const { maxStudentCount, enrolledStudentCount } = courseInfo || {
+    maxStudentCount: 0,
+    enrolledStudentCount: 0,
+  };
+  const restStudent = maxStudentCount - enrolledStudentCount;
+
   const { status, disabled, label } = React.useMemo(
-    () => getLectureButtonState({ isEnrolled, startDate, endDate }),
+    () =>
+      getLectureButtonState({ isEnrolled, startDate, endDate, restStudent }),
     [isEnrolled, startDate, endDate]
   );
   return (
@@ -42,13 +54,15 @@ const getLectureButtonState = ({
   isEnrolled = false,
   startDate,
   endDate,
+  restStudent,
 }: {
   isEnrolled?: boolean;
   startDate?: string | Date;
   endDate?: string | Date;
+  restStudent: number;
 }): { status: ButtonStatus; disabled: boolean; label: string } => {
   const endedCourse = isBeforeDay(endDate); // endDate < today
-  const endedApply = !isBeforeDay(startDate); // startDate >= today
+  const endedApply = !isBeforeDay(startDate) && restStudent; // startDate >= today
 
   if (isEnrolled) {
     if (endedCourse) {

@@ -83,6 +83,11 @@ const getMyLectureStatusWidget = (lectureId: number) =>
     `/${lectureId}/side-widget/my-lecture-status`
   );
 
+const getSidebarWidget = (lectureId: number) =>
+  lecturesApi.get<Components["schemas"]["MyStudentStatusWidgetResponse"]>(
+    `/${lectureId}/side-widget/my-students-status`
+  );
+
 const getTeacherLectures = () =>
   lecturesApi.get<LectureSimpleCardResponse[]>("/teacher");
 
@@ -174,6 +179,14 @@ export const useMyLectureStatusWidget = (lectureId: number) => {
   return useQuery({
     queryKey: ["lecture", lectureId, "my-status-widget"],
     queryFn: () => getMyLectureStatusWidget(lectureId),
+    enabled: !!lectureId,
+  });
+};
+
+export const useInstructorSidebarWidget = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "instructor-sidebar-widget"],
+    queryFn: () => getSidebarWidget(lectureId),
     enabled: !!lectureId,
   });
 };

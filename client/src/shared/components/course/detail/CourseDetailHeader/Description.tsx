@@ -1,4 +1,4 @@
-const Description = ({ description }: { description: string }) => {
+const Description = ({ description }: { description?: string }) => {
   return (
     <div className="h-[10.6rem] w-full rounded-[1.5rem] bg-white shadow-bg">
       <div className="flex flex-col gap-[0.5rem] p-[2rem]">

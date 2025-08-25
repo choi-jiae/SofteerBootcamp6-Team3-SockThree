@@ -1,11 +1,21 @@
 import * as React from "react";
 import type { StudentStatsWidgetProps } from "@/shared/components/widgets/StudentStatsWidget";
+import { useAssignmentsByLectureId } from "@/shared/api/assignments.ts";
+import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
 
 export const useStudentStatsWidget = ({
   videoStatistics,
   assignmentStatistics,
   ageGroupStatistics,
 }: Partial<StudentStatsWidgetProps>) => {
+  const { courseId: lectureId } = useNumberParams(["courseId"]);
+  if (!lectureId) {
+    throw new Error("lectureId is required");
+  }
+  const { data: assignmentStatInfo } = useAssignmentsByLectureId(lectureId);
+  const assignmentLen = assignmentStatInfo?.length ?? 0;
+  const recentLen = assignmentStatistics?.recentAssignments?.length ?? 0;
+
   return React.useMemo(() => {
     const hasVideoData =
       videoStatistics &&
@@ -30,10 +40,13 @@ export const useStudentStatsWidget = ({
     };
 
     const assignmentChartData =
-      assignmentStatistics?.recentAssignments?.map((assignment) => ({
-        name: assignment.assignmentName,
-        value: assignment.submissionRate,
-      })) ?? [];
+      assignmentStatistics?.recentAssignments
+        ?.slice()
+        .sort((a, b) => a.assignmentId - b.assignmentId) // assignmentId 기준 오름차순 정렬
+        .map((assignment, index) => ({
+          name: `${assignmentLen - recentLen + index + 1}회차`,
+          value: assignment.submissionRate,
+        })) ?? [];
 
     const ageChartData =
       ageGroupStatistics?.map((ageGroup) => ({

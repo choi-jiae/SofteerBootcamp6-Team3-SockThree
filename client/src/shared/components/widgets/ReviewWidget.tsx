@@ -114,7 +114,7 @@ const SmallReviewWidgets = ({
             size="lgFlexible"
             onClick={onWriteClick}
           >
-            리뷰 작성하러 가기
+            리뷰 보러 가기
           </Button>
         </>
       )}
@@ -164,7 +164,7 @@ const LargeReviewWidgets = ({
           )}
 
           <Button variant="outline" size="lgFlexible" onClick={onWriteClick}>
-            리뷰 작성하러 가기
+            리뷰 보러 가기
           </Button>
         </>
       )}
