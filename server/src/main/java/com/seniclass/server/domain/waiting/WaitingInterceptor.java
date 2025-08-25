@@ -5,6 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -53,6 +54,8 @@ public class WaitingInterceptor implements HandlerInterceptor {
                             + url(sid)
                             + "&returnTo="
                             + url(returnTo);
+
+            res.addHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Location");
 
             res.sendRedirect(redirect);
             return false;
