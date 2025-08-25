@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import VideoListItem from "@/domain/instructor/component/video/VideoListItem";
 
 import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import EditIcon from "@/assets/icons/default/edit.svg?react";
+import { useUploadContext } from "@/shared/context/UploadContext";
 
 interface VideoData {
   id: number;
@@ -31,10 +32,28 @@ const VideoList = ({
   onEditClick,
 }: VideoListProps) => {
   const [isListOpen, setIsListOpen] = useState(true);
+  const { isUploading } = useUploadContext();
 
   const handleToggleClick = () => {
     setIsListOpen((prev) => !prev);
   };
+
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isUploading) {
+        e.preventDefault();
+        e.returnValue =
+          "강의 동영상 업로드가 취소될 수 있습니다. 새로 고침 하시겠습니까?";
+        return "강의 동영상 업로드가 취소될 수 있습니다. 새로 고침 하시겠습니까?";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [isUploading]);
 
   return (
     <>

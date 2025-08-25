@@ -42,7 +42,7 @@ const StudentAssignment = () => {
         ))}
 
         {assignmentsByLectureId?.length === 0 && (
-          <div className="rounded-lg bg-gray-50 p-8 text-center">
+          <div className="rounded-lg p-8 text-center">
             <p className="typo-body-2 text-gray-500">아직 과제가 없습니다.</p>
           </div>
         )}
