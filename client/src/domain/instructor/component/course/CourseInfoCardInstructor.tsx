@@ -2,6 +2,7 @@ import { calculateDDay } from "@/shared/utils/dateUtils.ts";
 import Button from "@/shared/components/Button.tsx";
 import { useInstructorSidebarWidget } from "@/domain/instructor/api/lectures.ts";
 import { useNumberParams } from "@/shared/hook/useNumberParams.ts";
+import { getOrderedUploadTimes } from "@/shared/utils/sortUtils.ts";
 
 const CourseInfoCardInstructor = () => {
   const { courseId: lectureId } = useNumberParams(["courseId"]);
@@ -28,23 +29,25 @@ const CourseInfoCardInstructor = () => {
               </span>
             </div>
             <ul className="grid grid-cols-2 gap-2">
-              {infoCardData.uploadTimeList.map((item, index) => {
-                return (
-                  <li
-                    key={index}
-                    className="flex items-center gap-2 text-sm text-gray-700"
-                  >
-                    <div className="flex items-center rounded-10 border border-gray-400 p-[0.5rem]">
-                      <span className="typo-label-3 text-gray-800">
-                        {item.dayOfWeek}
+              {getOrderedUploadTimes(infoCardData.uploadTimeList).map(
+                (item, index) => {
+                  return (
+                    <li
+                      key={index}
+                      className="flex items-center gap-2 text-sm text-gray-700"
+                    >
+                      <div className="flex items-center rounded-10 border border-gray-400 p-[0.5rem]">
+                        <span className="typo-label-3 text-gray-800">
+                          {item.dayOfWeek}
+                        </span>
+                      </div>
+                      <span className="text-gray-800">
+                        {item.scheduledAt.substring(0, 5)}
                       </span>
-                    </div>
-                    <span className="text-gray-800">
-                      {item.scheduledAt.substring(0, 5)}
-                    </span>
-                  </li>
-                );
-              })}
+                    </li>
+                  );
+                }
+              )}
             </ul>
           </section>
           <div className="h-px w-full bg-gray-200" />
