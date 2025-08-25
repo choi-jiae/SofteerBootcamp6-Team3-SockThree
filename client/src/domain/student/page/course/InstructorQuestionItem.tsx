@@ -3,7 +3,7 @@ import GradationChip from "@/shared/components/GradationChip";
 import type { Components } from "@/shared/types/openapi-type";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { formatDate } from "@/shared/utils/dateUtils";
-import { useCreateAnswer } from "@/shared/api/qna.ts";
+import { useCreateAnswer } from "@/domain/instructor/api/qna";
 
 type Question = NonNullable<
   Components["schemas"]["PageLectureQnaResponse"]["content"]
