@@ -76,6 +76,32 @@
       담당 기능
     </td>
   </tr>
+  <tr>
+  <td>
+    강좌 검색
+  </td>
+  <td>
+    강좌 생성
+  <br/>
+    검색 페이지
+  <br/>
+  질문/ 리뷰 페이지
+  <br/>
+  강좌 상세 페이지
+  </td>
+  <td>
+    학생/강사 홈페이지
+  <br/>
+  학생 마이페이지
+  <br/>
+  동영상 관련 페이지
+  <br/>
+  과제 페이지
+  </td>
+  <td>
+      강좌 검색
+  </td>
+  </tr>
 </table>
 
 <br/>
@@ -87,9 +113,9 @@
 <details>
   <summary>상세 보기</summary>
 
- 1. 학생 홈화면
+1. 학생 홈화면
 
-    <img width="500" alt="학생 홈 화면" src ="https://github.com/user-attachments/assets/156208d3-d443-4cda-8260-227e17389200" />
+   <img width="500" alt="학생 홈 화면" src ="https://github.com/user-attachments/assets/156208d3-d443-4cda-8260-227e17389200" />
 
 2. 검색
 
@@ -110,25 +136,27 @@
 </details>
 
 ### 강사 화면
+
 <details>
   <summary>상세 보기</summary>
 
-  1. 강좌 생성
+1. 강좌 생성
 
   <img width="500" alt="강좌 생성" src="https://github.com/user-attachments/assets/648602bb-e42d-48a5-82e6-5580677c9902" />
 
-  2. 과제 확인
+2. 과제 확인
 
   <img width="500" alt="과제" src="https://github.com/user-attachments/assets/569e729f-12d8-4616-8278-362be6c4c197" />
 
-  3. 강의 영상 업로드
+3. 강의 영상 업로드
 
   <img width="500" alt="강의 동영상" src="https://github.com/user-attachments/assets/1cf967b1-cf0f-47e7-abe5-e563d3a2743b" />
 
-  4. 질문 확인
+4. 질문 확인
 
   <img width="500" alt="질문" src="https://github.com/user-attachments/assets/ccd9b748-70d7-4d28-a4ca-17d390e6f952" />
 </details>
+
 
 # 기술 스택
 
@@ -139,7 +167,6 @@
       <img src="https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black" />
       <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" />
       <img src="https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white" />
-      <img src="https://img.shields.io/badge/Zustand-000000?style=flat&logo=zotero&logoColor=white" />
       <img src="https://img.shields.io/badge/TanStack_Query-FF4154?style=flat&logo=reactquery&logoColor=white" />
       <img src="https://img.shields.io/badge/TailwindCSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white" />
     </td>
