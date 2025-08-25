@@ -66,4 +66,6 @@ ORDER BY l.startDate ASC
     List<Lecture> findAllByTeacherId(Long teacherId);
 
     List<Lecture> findByName(String name);
+
+    boolean existsByIdAndTeacherId(Long lectureId, Long teacherId);
 }

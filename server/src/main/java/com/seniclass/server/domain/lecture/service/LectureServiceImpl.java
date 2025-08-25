@@ -487,9 +487,7 @@ public class LectureServiceImpl implements LectureService {
 
     @Transactional(readOnly = true)
     public Boolean checkLectureTeacher(Long userId, Long lectureId) {
-        Lecture lecture = getLectureEntity(lectureId);
-
-        return lecture.getTeacher().getId().equals(userId);
+        return lectureRepository.existsByIdAndTeacherId(lectureId, userId);
     }
 
     @Override
