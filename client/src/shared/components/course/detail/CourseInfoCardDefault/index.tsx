@@ -7,6 +7,7 @@ import CourseUploadTimesList from "@/shared/components/course/detail/CourseInfoC
 import CourseDuration from "@/shared/components/course/detail/CourseInfoCardDefault/CourseDuration";
 import Level from "@/shared/components/course/detail/CourseInfoCardDefault/Level";
 import Fee from "@/shared/components/course/detail/CourseInfoCardDefault/Fee";
+import { getOrderedUploadTimes } from "@/shared/utils/sortUtils.ts";
 
 interface CourseInfoCardProps {
   isEnrolled?: boolean;
@@ -42,7 +43,9 @@ const CourseInfoCardDefault = ({ isEnrolled }: CourseInfoCardProps) => {
             {lectureInfo?.name}
           </h3>
           <CourseUploadTimesList
-            uploadTimesList={sideBarInfo?.uploadTimesList || []}
+            uploadTimesList={
+              getOrderedUploadTimes(sideBarInfo?.uploadTimesList) || []
+            }
           />
           <div className="h-px w-full bg-gray-200" />
           <CourseDuration

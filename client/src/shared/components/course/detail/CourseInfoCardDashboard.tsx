@@ -10,7 +10,10 @@ const CourseInfoCardDashboard = () => {
   const { data: cardInfo } = useLectureSideInfoMyStatus(Number(lectureId));
   const { data: lectureInfo } = useLecture(Number(lectureId)); // for D-day: endDate
 
-  const dDayLabel = `강좌 종료 D-${calculateDDay(lectureInfo?.endDate)}일`;
+  const dDayLabel =
+    calculateDDay(lectureInfo?.endDate) < 0
+      ? "수강이 종료되었습니다"
+      : `강좌 종료 D-${calculateDDay(lectureInfo?.endDate)}일`;
 
   return (
     <article className="flex h-fit w-[20.5rem] flex-col gap-[1.4rem] rounded-[1.25rem] bg-white p-6 shadow-sm">

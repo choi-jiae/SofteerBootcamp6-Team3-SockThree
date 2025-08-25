@@ -11,8 +11,10 @@ import {
 } from "@/domain/instructor/api/lectures.ts";
 import { format } from "date-fns";
 import { getLevelValue } from "@/shared/utils/mapperEnum.ts";
+import { useNavigate } from "react-router";
 
 const SideBar = () => {
+  const navigate = useNavigate();
   const { state, steps, isValidByIndex, getStepStatus } = useFormStep();
   const { data } = state;
 
@@ -20,8 +22,6 @@ const SideBar = () => {
   const allValid = steps.every((_, i) => isValidByIndex(i));
 
   const handleSubmit = async () => {
-    // 1) 검증
-
     const d = state.data as CourseFormData;
 
     const request: LectureCreateRequest = {
@@ -37,8 +37,6 @@ const SideBar = () => {
       uploadTimeList: d.uploadTimes as LectureCreateRequest["uploadTimeList"],
     };
 
-    console.log(request);
-
     // 3) 파일 (File이 state에 있으면 그대로, 아니면 imageUrl → fetch 변환)
     let file: File | undefined;
     if ((state as any).imageFile instanceof File) {
@@ -53,9 +51,9 @@ const SideBar = () => {
       }
     }
 
-    // 4) API 호출
     const res = await mutateAsync({ request, file });
-    console.log(res);
+    alert("강좌가 생성되었습니다. 생성된 강좌 홈으로 이동합니다.");
+    navigate(`/course/${res.id}`);
   };
 
   return (
