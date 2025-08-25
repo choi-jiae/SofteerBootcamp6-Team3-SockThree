@@ -4,8 +4,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { getMyQna, getQnaByLecture } from "@/domain/student/api/qna.ts";
 import CheckIcon from "@/assets/icons/default/mint-check.svg?react";
 import { useAuth } from "@/shared/hook/useAuth.tsx";
-import InstructorQuestionItem from "@/domain/student/page/course/InstructorQuestionItem.tsx";
-import QuestionItem from "@/domain/student/page/course/QuestionItem.tsx";
+import InstructorQuestionItem from "@/domain/student/component/question/InstructorQuestionItem";
+import QuestionItem from "@/domain/student/component/question/QuestionItem";
 import { useSearchParams } from "react-router";
 
 const PAGE_SIZE = 4;
