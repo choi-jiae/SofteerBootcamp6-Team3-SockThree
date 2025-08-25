@@ -28,7 +28,11 @@ public class SearchConfig {
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
         BasicPolymorphicTypeValidator ptv =
-                BasicPolymorphicTypeValidator.builder().allowIfSubType("com.seniclass").build();
+                BasicPolymorphicTypeValidator.builder()
+                        .allowIfSubType("com.seniclass")
+                        .allowIfSubType("java.util.ArrayList") // ArrayList 허용
+                        .allowIfSubType("java.util.List") // List 허용
+                        .build();
 
         // JSON 직렬화용 ObjectMapper
         ObjectMapper objectMapper = new ObjectMapper();
@@ -59,6 +63,9 @@ public class SearchConfig {
                 .withCacheConfiguration(
                         "searchResults",
                         defaultConfig.entryTtl(Duration.ofMinutes(10))) // 검색 결과: 10분
+                // 자동완성 캐시 설정
+                .withCacheConfiguration(
+                        "autocomplete", defaultConfig.entryTtl(Duration.ofMinutes(5))) // 자동완성: 5분
                 .build();
     }
 

@@ -3,6 +3,7 @@ package com.seniclass.server.domain.lecture.controller;
 import com.seniclass.server.domain.auth.domain.RequireAuth;
 import com.seniclass.server.domain.auth.enums.UserRole;
 import com.seniclass.server.domain.lecture.dto.request.LectureSearchRequest;
+import com.seniclass.server.domain.lecture.dto.response.AutocompleteResponse;
 import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.lecture.enums.Level;
 import com.seniclass.server.domain.lecture.enums.SortType;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Lecture Search", description = "강의 검색 API")
 @RestController
+@RequestMapping("/lectures")
 @RequiredArgsConstructor
 public class LectureSearchController {
 
@@ -48,7 +50,7 @@ public class LectureSearchController {
                     - START_DATE: 시작일순
                     - RECOMMENDED: 추천순 (recommendCategoryId 필요)
                     """)
-    @GetMapping("/lectures/search")
+    @GetMapping("/search")
     @RequireAuth(roles = {UserRole.STUDENT, UserRole.TEACHER})
     public Page<LectureSimpleCardResponse> searchLectures(
             @Parameter(description = "검색 키워드") @RequestParam(required = false) String query,
@@ -101,5 +103,18 @@ public class LectureSearchController {
                         pageable);
 
         return lectureSearchService.searchLectures(request);
+    }
+
+    @Operation(
+            summary = "검색어 자동완성 (FULLTEXT)",
+            description =
+                    "입력한 검색어에 대한 자동완성 결과를 반환합니다. 강의명, 강의 설명, 지시사항을 대상으로 FULLTEXT 검색하며 관련도 + 인기도 순으로 정렬됩니다.")
+    @GetMapping("/autocomplete")
+    public List<AutocompleteResponse> getAutocomplete(
+            @Parameter(description = "검색 키워드", example = "Spring") @RequestParam String query,
+            @Parameter(description = "최대 결과 수 (1-20)", example = "10")
+                    @RequestParam(defaultValue = "10")
+                    Integer limit) {
+        return lectureSearchService.getAutocompleteResults(query, limit);
     }
 }
