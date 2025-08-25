@@ -1270,6 +1270,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lectures/autocomplete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 검색어 자동완성 (FULLTEXT)
+         * @description 입력한 검색어에 대한 자동완성 결과를 반환합니다. 강의명, 강의 설명, 지시사항을 대상으로 FULLTEXT 검색하며 관련도 + 인기도 순으로 정렬됩니다.
+         */
+        get: operations["getAutocomplete"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enrollments/lecture/{lectureId}": {
         parameters: {
             query?: never;
@@ -3755,6 +3775,20 @@ export interface components {
             last?: boolean;
             empty?: boolean;
         };
+        /** @description 검색어 자동완성 응답 */
+        AutocompleteResponse: {
+            /**
+             * @description 자동완성 텍스트
+             * @example Spring Boot 입문
+             */
+            text?: string;
+            /**
+             * Format: double
+             * @description 인기도 점수 (높을수록 상위 노출)
+             * @example 0.85
+             */
+            score?: number;
+        };
         PageLectureEnrollmentResponse: {
             /** Format: int64 */
             totalElements?: number;
@@ -5803,6 +5837,37 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageLectureBannerResponse"];
+                };
+            };
+        };
+    };
+    getAutocomplete: {
+        parameters: {
+            query: {
+                /**
+                 * @description 검색 키워드
+                 * @example Spring
+                 */
+                query: string;
+                /**
+                 * @description 최대 결과 수 (1-20)
+                 * @example 10
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AutocompleteResponse"][];
                 };
             };
         };
