@@ -1,5 +1,6 @@
 import Button from "@/shared/components/Button";
 import ProgressBar from "@/shared/components/ProgressBar";
+import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 interface CourseProgressGridItemProps {
   imageUrl?: string;
@@ -22,6 +23,8 @@ const CourseProgressGridItem = ({
   isEnded = false,
   onClick = () => {},
 }: CourseProgressGridItemProps) => {
+  const orderedDays = getOrderedDays(days);
+
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:-translate-y-[1.6875rem] hover:shadow-main">
       {/* 호버 시 카드 위(z)에 뜨는 버튼 */}
@@ -57,7 +60,7 @@ const CourseProgressGridItem = ({
         <span className="typo-title-3 truncate whitespace-nowrap">{title}</span>
         <div className="flex justify-between">
           <div className="flex items-center gap-[.9375rem]">
-            <span className="typo-body-6">{days.join(", ")}</span>
+            <span className="typo-body-6">{orderedDays.join(", ")}</span>
           </div>
         </div>
         <div className="mt-auto flex items-center justify-between">

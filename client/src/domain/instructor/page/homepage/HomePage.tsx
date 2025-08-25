@@ -8,7 +8,6 @@ import {
   type LectureSimpleCardResponse,
 } from "@/domain/instructor/api/lectures";
 import { isAfterDay } from "@/shared/utils/dateUtils";
-import { getOrderedDays } from "@/shared/utils/mapperEnum";
 import { useLogout } from "@/shared/api/auth";
 import { useTeacherMyInfo } from "@/domain/instructor/api/teachers";
 
@@ -27,7 +26,7 @@ const HomePage = () => {
       startDate: lecture.startDate,
       endDate: lecture.endDate,
       isTeacher: true,
-      days: getOrderedDays(lecture.uploadDateList),
+      days: lecture.uploadDateList,
       rating: lecture.averageRating,
       reviews: lecture.reviewCount,
       price: lecture.fee,

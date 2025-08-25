@@ -13,7 +13,6 @@ import { isBeforeDay } from "@/shared/utils/dateUtils";
 import { useRef } from "react";
 import { useMyInfo } from "@/domain/student/api/students";
 import type { LectureSimpleCardResponse } from "@/domain/instructor/api/lectures";
-import { getOrderedDays } from "@/shared/utils/mapperEnum";
 
 const MyCoursePage = () => {
   const navigate = useNavigate();
@@ -103,7 +102,7 @@ const toCourseDetailVM = (
     imageUrl: lecture.presignedImageURL,
     teacherName: lecture.teacherName,
     title: lecture.lectureName,
-    days: getOrderedDays(lecture.uploadDateList),
+    days: lecture.uploadDateList,
     isEnded: isBeforeDay(lecture.endDate),
   };
 };
