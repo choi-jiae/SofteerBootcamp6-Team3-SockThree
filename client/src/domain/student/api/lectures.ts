@@ -24,6 +24,9 @@ export type LectureBannerResponse =
 
 export type RecommendedLectureResponse =
   Components["schemas"]["RecommendedLectureResponse"];
+
+export type AutocompleteResponse =
+  Components["schemas"]["AutocompleteResponse"];
 /* Lectures */
 
 export const getSearchLectures = (pageable: Pageable, filter: FilterState) =>
@@ -39,6 +42,9 @@ export const getSearchLectures = (pageable: Pageable, filter: FilterState) =>
       ...(filter.sort ? { sort: filter.sort } : {}),
     }
   );
+
+export const getAutocomplete = (query: string, limit: number = 10) =>
+  lecturesApi.get<AutocompleteResponse[]>("/autocomplete", { query, limit });
 
 const getLectureSideInfoMyStatus = (lectureId: number) =>
   lecturesApi.get<MyLectureStatusWidgetResponse>(
