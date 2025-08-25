@@ -78,7 +78,13 @@
   </tr>
   <tr>
   <td>
-    강좌 검색
+    수강생 도메인 구현
+  <br/>
+    CI/CD 구축
+  <br/>
+    동영상 업로드
+  <br/>
+    통계 테이블, 검색 기능
   </td>
   <td>
     강좌 생성
@@ -99,7 +105,13 @@
   과제 페이지
   </td>
   <td>
-      강좌 검색
+      강좌 도메인 구현
+  <br/>
+    동영상 업로드/스트리밍 기획
+  <br/>
+    동영상 스트리밍
+  <br/>
+    서버 대기열 기능
   </td>
   </tr>
 </table>
@@ -178,6 +190,8 @@
       <img src="https://img.shields.io/badge/Java-007396?style=flat&logo=openjdk&logoColor=white" />
       <img src="https://img.shields.io/badge/JPA-59666C?style=flat" />
       <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white" />
+      <img src="https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white" />
+      <img src="https://img.shields.io/badge/Redis-DC382D?style=flat&logo=redis&logoColor=white" />
     </td>
   </tr>
 </table>
@@ -198,7 +212,7 @@
 ## FE 폴더 구조
 
 ```css
-src
+client/src
 ├── domain
 │   ├── instructor
 │   │   ├── api
@@ -209,10 +223,40 @@ src
 │   ├── student
 ├── shared
 ├── routes
-├── App.tsx
+├── assets
+└── main.tsx
 ```
 
-instructor 내부의 api, component, hook, page, types 구조는 student와 shared에도 동일하게 존재합니다.
+## BE 폴더 구조
+
+```css
+server/src/main/java/com/seniclass/server
+├── ServerApplication.java
+├── domain
+│   ├── auth          # 인증/인가
+│   ├── aws           # AWS 서비스 연동
+│   ├── category      # 카테고리 관리
+│   ├── common        # 공통 도메인
+│   ├── lecture       # 강의 관리
+│   ├── statistics    # 통계
+│   ├── student       # 학생 관리
+│   ├── studentstatus # 학생 상태 관리
+│   ├── teacher       # 강사 관리
+│   ├── user          # 사용자 관리
+│   ├── waiting       # 대기열 시스템
+│   └── widget        # 위젯
+├── global            # 전역 설정
+└── infra             # 인프라 계층
+```
+
+<br/>
+
+# 배포 및 문서
+
+- **서비스 URL**: [www.senicle.com](https://www.senicle.com)
+- **API 문서**: [api.senicle.com/swagger-ui.html](https://api.senicle.com/swagger-ui.html)
+
+<br/>
 
 # ERD
 
