@@ -1,6 +1,6 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { getTeacherWidget } from "@/shared/api/lectures";
-import type { Components } from "@/shared/types/openapi-type";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import {
   useQueries,
   useQuery,

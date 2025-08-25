@@ -1,4 +1,8 @@
-import type { paths, components, operations } from "@/shared/types/openapi";
+import type {
+  paths,
+  components,
+  operations,
+} from "@/shared/types/openapi/openapi";
 
 export type Paths = paths;
 export type Components = components;

@@ -1,5 +1,5 @@
 import GradationChip from "@/shared/components/GradationChip";
-import type { Components } from "@/shared/types/openapi-type";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { useTeacherWidget } from "@/shared/api/lectures";
 import { formatDate } from "@/shared/utils/dateUtils.ts";

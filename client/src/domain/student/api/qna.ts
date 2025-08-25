@@ -1,7 +1,7 @@
 import { createApi } from "@/shared/api/core/createApi.ts";
-import type { Components } from "@/shared/types/openapi-type.ts";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { components } from "@/shared/types/openapi.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 
 /* Endpoint 정의 */
 const qnaApi = createApi("/qna");

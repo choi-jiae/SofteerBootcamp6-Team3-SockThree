@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import GradationChip from "@/shared/components/GradationChip";
-import type { Components } from "@/shared/types/openapi-type";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import { formatDate } from "@/shared/utils/dateUtils";
 import { useCreateAnswer } from "@/domain/instructor/api/qna";

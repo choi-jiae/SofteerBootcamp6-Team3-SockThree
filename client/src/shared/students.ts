@@ -1,5 +1,5 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi-type.ts";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useQuery } from "@tanstack/react-query";
 
 /* Endpoint 정의 */
