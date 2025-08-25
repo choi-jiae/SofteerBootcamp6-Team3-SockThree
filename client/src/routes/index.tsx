@@ -9,8 +9,13 @@ import RootLayout, { rootLoader } from "@/shared/layout/RootLayout";
 import StudentLayout from "@/shared/layout/StudentLayout";
 import LogoHeaderLayout from "@/shared/layout/LogoHeaderLayout";
 
+/* 권한에 따른 라우팅 (학생, 강사) */
+import { RouteByRole } from "@/routes/RouteByRole";
+
 /* Sub Routes */
-import { MyPageRouter } from "@/routes/MyPageRouter";
+import { MyPageRoutes } from "@/routes/MyPageRoutes.tsx";
+import { StudentCourseRoutes } from "@/routes/StudentCourseRoutes.tsx";
+import { InstructorCourseRoutes } from "@/routes/InstructorCourseRoutes.tsx";
 
 /* Error Pages */
 import Error404 from "@/shared/page/error/Error404";
@@ -18,8 +23,6 @@ import Error404 from "@/shared/page/error/Error404";
 /* Login Page */
 import LoginPage from "@/shared/page/login/LoginPage";
 
-/* 권한에 따른 라우팅 */
-import { RouteByRole } from "@/routes/RouteByRole";
 import CreateCoursePage from "@/domain/instructor/page/course/newform/CreateCoursePage.tsx";
 
 export const router = createBrowserRouter([
@@ -54,7 +57,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "/mypage/*",
-            element: <RouteByRole components={{ student: MyPageRouter }} />,
+            element: <RouteByRole components={{ student: MyPageRoutes }} />,
           },
           {
             path: "course/search", // required 학생
@@ -73,8 +76,8 @@ export const router = createBrowserRouter([
             element: (
               <RouteByRole
                 components={{
-                  student: S.CourseDetailPage,
-                  instructor: I.CourseDetailPage,
+                  student: StudentCourseRoutes,
+                  instructor: InstructorCourseRoutes,
                 }}
               />
             ),

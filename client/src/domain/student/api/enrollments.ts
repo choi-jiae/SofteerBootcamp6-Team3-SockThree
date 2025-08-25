@@ -15,14 +15,14 @@ import { getCurrentStudentProgressByLecture } from "@/domain/student/api/videos"
 const enrollmentsApi = createApi("/enrollments");
 
 /* Enrollment 관련 타입 정의 */
-type LectureEnrollmentRequest =
+export type LectureEnrollmentRequest =
   Components["schemas"]["LectureEnrollmentRequest"];
-type Pageable = Components["schemas"]["Pageable"];
-type PageLectureEnrollmentResponse =
+export type Pageable = Components["schemas"]["Pageable"];
+export type PageLectureEnrollmentResponse =
   Components["schemas"]["PageLectureEnrollmentResponse"];
-type LectureEnrollmentResponse =
+export type LectureEnrollmentResponse =
   Components["schemas"]["LectureEnrollmentResponse"];
-type PageLectureSimpleCardResponse =
+export type PageLectureSimpleCardResponse =
   Components["schemas"]["PageLectureSimpleCardResponse"];
 
 export interface InfiniteEnrollmentResponse {
@@ -50,7 +50,7 @@ const getEnrollmentCount = () =>
   enrollmentsApi.get<{ [key: string]: number }>("/count");
 
 // 강의 수강 여부 확인
-const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
+export const checkEnrollment = ({ lectureId }: LectureEnrollmentRequest) =>
   enrollmentsApi.get<Record<string, boolean>>(`/check/${lectureId}`);
 
 export const useEnrollments = (pagable: Pageable) => {

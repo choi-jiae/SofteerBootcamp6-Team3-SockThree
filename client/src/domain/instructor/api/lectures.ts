@@ -103,14 +103,33 @@ const createPresignedUrl = (
     data
   );
 
+export const checkMyLecture = (lectureId: number) =>
+  lecturesApi.get<Record<string, boolean>>(`/${lectureId}/check`);
+
 // ========================
 //   * lectures API 훅  *
 // ========================
+
+export const useCheckOwner = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "check-owner"],
+    queryFn: () => checkMyLecture(lectureId),
+    enabled: !!lectureId,
+  });
+};
 
 // 강의 생성 (Mutation)
 type CreateLectureVars = {
   request: LectureCreateRequest;
   file?: File;
+};
+
+export const useCheckMyLecture = (lectureId: number) => {
+  return useQuery({
+    queryKey: ["lecture", lectureId, "check"],
+    queryFn: () => checkMyLecture(lectureId),
+    enabled: !!lectureId,
+  });
 };
 
 export const useCreateLecture = () => {

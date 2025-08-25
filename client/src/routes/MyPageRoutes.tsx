@@ -4,7 +4,7 @@ import MyPage from "@/domain/student/page/mypage/MyPage";
 import MyCoursePage from "@/domain/student/page/mypage/MyCoursePage";
 import HeartPage from "@/domain/student/page/mypage/HeartPage";
 
-export const MyPageRouter = () => {
+export const MyPageRoutes = () => {
   return (
     <Routes>
       <Route index element={<MyPage />} />
