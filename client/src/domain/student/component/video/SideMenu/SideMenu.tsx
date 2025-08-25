@@ -136,7 +136,9 @@ const useCombinedVideoData = (lectureId: number) => {
         return watchedTime >= video.duration;
       }).length || 0,
     publishedVideos:
-      chapter.videos?.filter((video) => !isBeforeDay(new Date(), video.releasedDate)).length || 0,
+      chapter.videos?.filter(
+        (video) => !isBeforeDay(new Date(), video.releasedDate)
+      ).length || 0,
   }));
 
   // 전체 공개된 비디오 개수 계산

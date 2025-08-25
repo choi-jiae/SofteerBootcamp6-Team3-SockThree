@@ -21,7 +21,6 @@ const CourseDetailVideoListPage = () => {
   const { data: checkEnrollment } = useCheckEnrollment(courseId!);
   const { data: lectureData } = useLecture(courseId!);
 
-
   return (
     <>
       {publishedVideos === 0 ? (
@@ -120,7 +119,7 @@ const useCombinedVideoData = (lectureId: number) => {
         ...video,
         watchedTime,
         isCompleted,
-         isPublished,
+        isPublished,
       };
     }),
     // 챕터별 완료 통계 계산
@@ -131,10 +130,12 @@ const useCombinedVideoData = (lectureId: number) => {
         return watchedTime >= video.duration;
       }).length || 0,
     publishedVideos:
-      chapter.videos?.filter((video) => !isBeforeDay(new Date(), video.releasedDate)).length || 0,
+      chapter.videos?.filter(
+        (video) => !isBeforeDay(new Date(), video.releasedDate)
+      ).length || 0,
   }));
 
-    // 전체 공개된 비디오 개수 계산
+  // 전체 공개된 비디오 개수 계산
   const publishedVideos = combinedChapters.reduce(
     (sum, chapter) =>
       sum + (chapter.videos?.filter((video) => video.isPublished).length || 0),
