@@ -3,10 +3,14 @@ package com.seniclass.server.domain.waiting;
 import static com.seniclass.server.domain.auth.enums.UserRole.ADMIN;
 
 import com.seniclass.server.domain.auth.domain.RequireAuth;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/wait")
@@ -30,26 +34,30 @@ public class WaitingController {
 
     // === 대기/점유 공용 ===
     @GetMapping("/status")
-    public WaitingService.Status status(@RequestParam String key, @RequestParam String sid) {
-        return waitingService.status(key, sid);
+    public WaitingService.Status status(@RequestParam String key, HttpServletRequest req) {
+        String effectiveSid = resolveSidOrThrow(req);
+        return waitingService.status(key, effectiveSid);
     }
 
     @PostMapping("/heartbeat/queue")
-    public Map<String, Object> hbQueue(@RequestParam String key, @RequestParam String sid) {
-        return waitingService.heartbeatQueue(key, sid);
+    public Map<String, Object> hbQueue(@RequestParam String key, HttpServletRequest req) {
+        String effectiveSid = resolveSidOrThrow(req);
+        return waitingService.heartbeatQueue(key, effectiveSid);
     }
 
     @PostMapping("/heartbeat/occupy")
-    public void hbOccupy(@RequestParam String key, @RequestParam String sid) {
-        waitingService.heartbeatOccupy(key, sid);
+    public void hbOccupy(@RequestParam String key, HttpServletRequest req) {
+        String effectiveSid = resolveSidOrThrow(req);
+        waitingService.heartbeatOccupy(key, effectiveSid);
     }
 
     @PostMapping("/release")
-    public void release(@RequestParam String key, @RequestParam String sid) {
-        waitingService.release(key, sid);
+    public void release(@RequestParam String key, HttpServletRequest req) {
+        String effectiveSid = resolveSidOrThrow(req);
+        waitingService.release(key, effectiveSid);
     }
 
-    // WaitingController.java (추가)
+    // === 관리자 조회 ===
     @GetMapping("/keys")
     public Set<Object> keys() {
         return waitingService.allKeys();
@@ -71,9 +79,10 @@ public class WaitingController {
         if (keys == null || keys.isEmpty()) return List.of();
 
         List<Map<String, Object>> res = new ArrayList<>();
+        int safe = Math.max(1, Math.min(limit, 200));
         for (Object k : keys) {
-            String key = Objects.toString(k, null);
-            var r = waitingService.inspect(key, includeTop ? limit : 0);
+            String rk = Objects.toString(k, null);
+            var r = waitingService.inspect(rk, includeTop ? safe : 0);
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("key", r.key());
             m.put("enabled", r.enabled());
@@ -87,5 +96,25 @@ public class WaitingController {
             res.add(m);
         }
         return res;
+    }
+
+    // === util ===
+    /** sid 파라미터가 비었으면 쿠키에서 'sid'를 꺼내고, 없으면 400 */
+    private static String resolveSidOrThrow(HttpServletRequest req) {
+        String fromCookie = null;
+        Cookie[] cookies = req.getCookies();
+        if (cookies != null) {
+            for (Cookie c : cookies) {
+                if ("sid".equals(c.getName())) {
+                    fromCookie = c.getValue();
+                    break;
+                }
+            }
+        }
+        if (!StringUtils.hasText(fromCookie)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "sid is required (param or sid cookie)");
+        }
+        return fromCookie;
     }
 }
