@@ -1,18 +1,17 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi";
 import { useQuery } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const enrollmentsApi = createApi("/enrollments");
 
-/* Enrollment 관련 타입 정의 */
-
-type Pageable = Components["schemas"]["Pageable"];
-
+/* Enrollment 관련 타입 정의 - apiTypeMapper 사용 */
+type Pageable = components["schemas"]["Pageable"];
 type PageLectureEnrollmentResponse =
-  Components["schemas"]["PageLectureEnrollmentResponse"];
+  GetResponse<"/enrollments/lecture/{lectureId}">;
 
-// 특정 강의의 수강생 목록 조회
+// 특정 ��의의 수강생 목록 조회
 const getEnrollmentsOfLecture = (lectureId: number, pagable: Pageable) =>
   enrollmentsApi.get<PageLectureEnrollmentResponse>(`/lecture/${lectureId}`, {
     pagable,

@@ -1,15 +1,18 @@
 import { createApi } from "@/shared/api/core/createApi.ts";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type { PutResponse, PutRequest } from "@/shared/utils/apiTypeMapper.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /* Endpoint 정의 */
 const qnaApi = createApi("/qna");
 
+/* QnA 관련 타입 정의 - apiTypeMapper 사용 */
+type LectureQnaAnswerRequest = PutRequest<"/qna/{qnaId}/answer">;
+
 const postAnswer = (qnaId: number, answer: string) =>
-  qnaApi.put<
-    Components["schemas"]["LectureQnaResponse"],
-    Components["schemas"]["LectureQnaAnswerRequest"]
-  >(`/${qnaId}/answer`, { answer: answer });
+  qnaApi.put<PutResponse<"/qna/{qnaId}/answer">, LectureQnaAnswerRequest>(
+    `/${qnaId}/answer`,
+    { answer: answer }
+  );
 
 export const useCreateAnswer = (qnaId: number) => {
   const qc = useQueryClient();

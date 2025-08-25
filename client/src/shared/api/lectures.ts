@@ -1,35 +1,35 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { useQuery } from "@tanstack/react-query";
-import type { Components } from "@/shared/types/openapi/openapi-type";
+import type { GetResponse } from "@/shared/utils/apiTypeMapper.ts";
+import type { components } from "@/shared/types/openapi/openapi.ts";
 
 /* endpoint 정의 */
 const lectureApi = createApi("/lectures");
 
-/* Lecture 관련 타입 정의 */
-export type Pageable = Components["schemas"]["Pageable"];
-export type LectureResponse = Components["schemas"]["LectureResponse"];
+/* Lecture 관련 타입 정의 - apiTypeMapper 사용 */
+export type LectureResponse = GetResponse<"/lectures/{lectureId}">;
 export type TeacherWidgetResponse =
-  Components["schemas"]["TeacherWidgetResponse"];
+  GetResponse<"/lectures/{lectureId}/widgets/teacher">;
 export type LectureStatisticsResponse =
-  Components["schemas"]["LectureStatisticsResponse"];
+  GetResponse<"/lectures/{lectureId}/widgets/statistics">;
 export type ReviewWidgetResponse =
-  Components["schemas"]["ReviewWidgetResponse"];
-export type QnaWidgetResponse = Components["schemas"]["QnaWidgetResponse"];
+  GetResponse<"/lectures/{lectureId}/widgets/review">;
+export type QnaWidgetResponse =
+  GetResponse<"/lectures/{lectureId}/widgets/qna">;
 export type AssignmentWidgetResponse =
-  Components["schemas"]["AssignmentWidgetResponse"];
-
-export type LectureBannerResponse =
-  Components["schemas"]["LectureBannerResponse"];
-
+  GetResponse<"/lectures/{lectureId}/widgets/assignment">;
+export type LectureBannerResponse = GetResponse<"/lectures/{lectureId}/banner">;
 export type LectureInfoWidgetResponse =
-  Components["schemas"]["LectureInfoWidgetResponse"];
-
-export type QnaItem = Components["schemas"]["QnaItem"];
-
+  GetResponse<"/lectures/{lectureId}/side-widget/lecture-info">;
 export type LectureCurriculumResponse =
-  Components["schemas"]["LectureCurriculumResponse"];
+  GetResponse<"/lectures/{lectureId}/curriculum">;
+export type VideoStreamResponse = components["schemas"]["VideoStreamResponse"];
+export type NextVideoWidgetResponse =
+  GetResponse<"/lectures/{lectureId}/widgets/next-video">;
 
-export type VideoStreamResponse = Components["schemas"]["VideoStreamResponse"];
+// Components에서 직접 가져오는 타입들 (개별 스키마)
+export type QnaItem = components["schemas"]["QnaItem"];
+export type Pageable = components["schemas"]["Pageable"];
 
 /* Lecture */
 // 강의 단일 조회 (강사, 수강생)
@@ -68,9 +68,7 @@ const getAssignmentWidget = (lectureId: number) =>
   lectureApi.get<AssignmentWidgetResponse>(`/${lectureId}/widgets/assignment`);
 
 const getNextVideoWidget = (lectureId: number) =>
-  lectureApi.get<Components["schemas"]["NextVideoWidgetResponse"]>(
-    `/${lectureId}/widgets/next-video`
-  );
+  lectureApi.get<NextVideoWidgetResponse>(`/${lectureId}/widgets/next-video`);
 
 // 강좌의 커리큘럼
 export const getLectureCurriculum = (lectureId: number) =>
@@ -93,9 +91,8 @@ const refreshVideoSignedCookie = async (
   );
   return { success: true, timestamp: Date.now() };
 };
-// ========================
-//  * lectures API 훅 정의 *
-// ========================
+
+/* Lecture 관련 React Query hooks */
 
 // 강의 단일 조회
 export const useLecture = (lectureId: number) => {
