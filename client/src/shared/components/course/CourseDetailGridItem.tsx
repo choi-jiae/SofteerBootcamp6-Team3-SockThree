@@ -24,7 +24,7 @@ interface CourseDetailGridItemProps {
   reviews?: number;
   price?: number;
   startDate?: string;
-  endDate?: string;
+  endDate: string;
   isEnded?: boolean;
   isHeartButton?: boolean;
   isHearted?: boolean;
@@ -60,7 +60,9 @@ const CourseDetailGridItem = ({
     userType === "student" &&
     (!isBeforeDay(new Date(), startDate) ||
       lectureBanner?.maxStudentCount === lectureBanner?.enrolledStudentCount);
+      
   const isEnded = isBeforeDay(endDate);
+
 
   return (
     <div className="group relative flex h-[32.3125rem] w-[26.9375rem] flex-col gap-[.9375rem] overflow-clip rounded-[1.25rem] bg-white px-[1.375rem] py-[1.6563rem] transition-all duration-300 hover:shadow-main">

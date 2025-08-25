@@ -52,8 +52,8 @@ const HeartPage = () => {
       reviews={course.reviews}
       price={course.price}
       days={course.days}
-      startDate={course.startDate}
-      endDate={course.endDate}
+      startDate={course.startDate!}
+      endDate={course.endDate!}
       isHearted={true}
       onClick={() => handleCardClick(course.courseId)}
     />
@@ -114,6 +114,8 @@ const toCourseDetailVM = (
     teacherName: lecture.teacherName,
     title: lecture.lectureName,
     days: lecture.uploadDateList,
+    startDate: lecture.startDate,
+    endDate: lecture.endDate,
     isHearted: true,
     rating: lecture.averageRating,
     reviews: lecture.reviewCount,
