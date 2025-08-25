@@ -5,6 +5,7 @@ import com.seniclass.server.domain.lecture.dto.response.AutocompleteResponse;
 import com.seniclass.server.domain.lecture.dto.response.CacheableLectureSearchResponse;
 import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
 import com.seniclass.server.domain.lecture.repository.LectureAutocompleteRepository;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,7 +62,7 @@ public class LectureSearchServiceImpl implements LectureSearchService {
             cacheManager = "cacheManager")
     public List<AutocompleteResponse> getAutocompleteResults(String query, Integer limit) {
         if (query == null || query.trim().isEmpty()) {
-            return List.of();
+            return new ArrayList<>();
         }
 
         int maxResults = (limit != null && limit > 0) ? Math.min(limit, 20) : 10;
