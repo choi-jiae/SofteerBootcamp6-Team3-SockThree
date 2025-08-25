@@ -203,8 +203,15 @@ public class WaitingService {
     public void heartbeatOccupy(String requestKey, String sid) {
         long now = Instant.now().getEpochSecond();
         cleanupExpired(requestKey, now);
-        redis.opsForZSet().add(KEY_OCC_HB.formatted(requestKey), sid, now);
-        log.info("[WAIT] hb-occupy key={} sid={}", requestKey, sid);
+
+        // 이미 점유 중일 때만 갱신 (없으면 무시)
+        Double score = redis.opsForZSet().score(KEY_OCC_HB.formatted(requestKey), sid);
+        if (score != null) {
+            redis.opsForZSet().add(KEY_OCC_HB.formatted(requestKey), sid, now);
+            log.info("[WAIT] hb-occupy key={} sid={}", requestKey, sid);
+        } else {
+            log.info("[WAIT] hb-occupy IGNORED (not occupied) key={} sid={}", requestKey, sid);
+        }
     }
 
     /** 명시적 해제 (페이지 이탈 훅 등에서 호출 가능) */
