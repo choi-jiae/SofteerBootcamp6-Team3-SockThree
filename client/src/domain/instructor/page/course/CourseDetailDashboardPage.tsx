@@ -1,6 +1,6 @@
 import StudentStatsWidget from "@/shared/components/widgets/StudentStatsWidget";
 import InstructorInfoWidget from "@/shared/components/widgets/InstructorInfoWidget";
-import { useLectureWidgets } from "@/shared/hook/api/useLectureWidgets";
+import { useLectureWidgets } from "@/shared/hook/widget/useLectureWidgets";
 import type { LectureStatisticsResponse } from "@/shared/api/lectures";
 import ReviewWidgets from "@/shared/components/widgets/ReviewWidget";
 import NextLectureWidget from "@/shared/components/widgets/NextLectureWidget.tsx";
