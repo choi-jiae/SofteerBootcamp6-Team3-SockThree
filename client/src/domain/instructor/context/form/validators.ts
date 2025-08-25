@@ -2,7 +2,7 @@ import type {
   CourseFormData,
   FormErrors,
 } from "@/domain/instructor/types/form.ts";
-import { isEmpty } from "@/domain/instructor/context/guards.ts";
+import { isEmpty } from "@/domain/instructor/context/form/guards.ts";
 
 export const Validators = {
   CATEGORY: (d: CourseFormData): FormErrors => {

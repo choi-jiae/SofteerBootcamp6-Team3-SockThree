@@ -1,5 +1,5 @@
 import type { StepConfig } from "@/domain/instructor/types/form.ts";
-import { Validators } from "@/domain/instructor/context/validators.ts";
+import { Validators } from "@/domain/instructor/context/form/validators";
 
 export function makeSteps(): StepConfig[] {
   return [

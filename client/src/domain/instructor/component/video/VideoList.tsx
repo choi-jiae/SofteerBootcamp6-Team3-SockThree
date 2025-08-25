@@ -4,7 +4,7 @@ import VideoListItem from "@/domain/instructor/component/video/VideoListItem";
 import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
 import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import EditIcon from "@/assets/icons/default/edit.svg?react";
-import { useUploadContext } from "@/domain/instructor/context/UploadContext";
+import { useUploadContext } from "@/domain/instructor/context/upload/UploadContext";
 
 interface VideoData {
   id: number;

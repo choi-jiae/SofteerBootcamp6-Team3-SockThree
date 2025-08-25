@@ -8,12 +8,12 @@ import type {
 import {
   initialFormState,
   reducer,
-} from "@/domain/instructor/context/reducer.ts";
+} from "@/domain/instructor/context/form/reducer.ts";
 import {
   canEnterStep,
   validateStep,
-} from "@/domain/instructor/context/guards.ts";
-import { makeSteps } from "@/domain/instructor/context/steps.ts";
+} from "@/domain/instructor/context/form/guards.ts";
+import { makeSteps } from "@/domain/instructor/context/form/steps";
 
 export type StepStatus =
   | "valid"

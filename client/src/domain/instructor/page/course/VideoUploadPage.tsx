@@ -2,7 +2,7 @@ import UploadVideoModal from "@/domain/instructor/component/video/UploadVideoMod
 import VideoList from "@/domain/instructor/component/video/VideoList";
 import Button from "@/shared/components/Button";
 import useModal from "@/shared/hook/useModal";
-import { UploadProvider } from "@/domain/instructor/context/UploadContext";
+import { UploadProvider } from "@/domain/instructor/context/upload/UploadContext";
 
 import { useState } from "react";
 import { useParams } from "react-router";

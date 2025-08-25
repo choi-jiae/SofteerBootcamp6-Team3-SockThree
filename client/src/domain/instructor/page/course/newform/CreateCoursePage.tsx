@@ -1,4 +1,4 @@
-import { FormProvider } from "@/domain/instructor/context/FormContext.tsx";
+import { FormProvider } from "@/domain/instructor/context/form/FormContext";
 import { useFormStep } from "@/domain/instructor/hook/useFormStep.ts";
 import Header from "@/domain/instructor/page/course/newform/Header.tsx";
 import SideBar from "@/domain/instructor/page/course/newform/SideBar.tsx";

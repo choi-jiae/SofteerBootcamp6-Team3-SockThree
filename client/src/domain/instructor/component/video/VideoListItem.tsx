@@ -3,7 +3,7 @@ import ClockIcon from "@/assets/icons/default/clock.svg?react";
 
 import { formatDate } from "@/shared/utils/dateUtils";
 import ProgressBar from "@/shared/components/ProgressBar";
-import { useUploadContext } from "@/domain/instructor/context/UploadContext";
+import { useUploadContext } from "@/domain/instructor/context/upload/UploadContext";
 
 import { useNavigate } from "react-router";
 import { formatSecondsToMMSS } from "@/shared/utils/timeUtils";
