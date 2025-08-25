@@ -10,26 +10,15 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
-# production 환경에서 이것으로 변경
-#  jpa:
-#    database-platform: org.hibernate.dialect.MySQL8Dialect
-#    hibernate:
-#      ddl-auto: validate
-#    properties:
-#      hibernate:
-#        format_sql: false
-#        show_sql: false
-#    open-in-view: false
   jpa:
     database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
-        show_sql: true
-        use_sql_comments: true
-    open-in-view: true
+        format_sql: false
+        show_sql: false
+    open-in-view: false
 
   data:
     redis:
