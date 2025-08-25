@@ -13,7 +13,7 @@ import {
 } from "@/shared/utils/filterQuery.ts";
 import { getSearchLectures } from "@/domain/student/api/lectures.ts";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import CourseDetailGridItem from "@/shared/components/course/CourseDetailGridItem.tsx";
+import CourseDetailGridItem from "@/shared/components/course/grid/CourseDetailGridItem";
 import { useInView } from "react-intersection-observer";
 import { useEffect, useRef } from "react";
 import TopButton from "@/domain/student/component/search/TopButton.tsx";

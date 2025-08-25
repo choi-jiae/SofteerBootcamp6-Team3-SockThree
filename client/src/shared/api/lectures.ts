@@ -1,6 +1,6 @@
 import { createApi } from "@/shared/api/core/createApi";
 import { useQuery } from "@tanstack/react-query";
-import type { Components } from "@/shared/types/openapi-type";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 
 /* endpoint 정의 */
 const lectureApi = createApi("/lectures");

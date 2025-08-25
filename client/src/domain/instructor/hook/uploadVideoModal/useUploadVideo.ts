@@ -1,5 +1,5 @@
 import { useCreatePresignedUrl } from "@/domain/instructor/api/lectures";
-import { useUploadContext } from "@/shared/context/UploadContext";
+import { useUploadContext } from "@/domain/instructor/context/upload/UploadContext";
 
 interface VideoData {
   id: string;

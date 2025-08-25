@@ -1,20 +1,9 @@
 import { createApi } from "@/shared/api/core/createApi";
-import type { Components } from "@/shared/types/openapi-type";
+import type { Components } from "@/shared/types/openapi/openapi-type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 /* endpoint 정의 */
 const lecturesApi = createApi("/lectures");
-
-/* 쿼리 키 정의 */
-const videoKeys = {
-  root: ["video"] as const,
-  lectures: () => [...videoKeys.root, "lectures"] as const,
-  lecture: (lectureId: number) => [...videoKeys.lectures(), lectureId] as const,
-  chapter: (lectureId: number, chapterId: number) =>
-    [...videoKeys.lecture(lectureId), "chapter", chapterId] as const,
-  upload: (lectureId: number, chapterId: number) =>
-    [...videoKeys.chapter(lectureId, chapterId), "upload"] as const,
-} as const;
 
 /* Lecture 관련 타입 정의 */
 export type LectureResponse = Components["schemas"]["LectureResponse"];
@@ -224,7 +213,18 @@ export const useCreatePresignedUrl = () => {
       data: VideoUploadRequest;
     }) => createPresignedUrl(lectureId, chapterId, data),
     onSuccess: (response, { lectureId, chapterId }) => {
-      qc.setQueryData(videoKeys.upload(lectureId, chapterId), response);
+      qc.setQueryData(
+        [
+          "video",
+          "lectures",
+          lectureId,
+          "chapter",
+          chapterId,
+          "chapter",
+          "upload",
+        ],
+        response
+      );
       qc.invalidateQueries({ queryKey: ["lecture", lectureId, "curriculum"] });
     },
   });
