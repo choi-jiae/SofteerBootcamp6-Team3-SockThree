@@ -26,6 +26,8 @@ public class WaitingInterceptor implements HandlerInterceptor {
         String path = req.getRequestURI(); // “실경로 그대로”
         String key = method + ":" + path;
 
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) return true;
+
         String sid = resolveSid(req);
         if (sid == null) return true; // 필터가 이미 생성하지만, 혹시 모를 케이스
 
