@@ -1,6 +1,6 @@
 const Error404 = () => {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center">
+    <div className="flex flex-col items-center justify-center gap-[0.5rem]">
       <h1 className="text-[6rem] font-bold text-gray-600">404</h1>
       <h2 className="text-2xl font-semibold text-gray-700">
         페이지를 찾을 수 없습니다

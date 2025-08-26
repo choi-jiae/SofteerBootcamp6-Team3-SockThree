@@ -2,32 +2,21 @@ import { useEffect, useState, useRef } from "react";
 import SearchIcon from "@/assets/icons/default/search.svg?react";
 import { getAutocomplete } from "@/domain/student/api/lectures";
 import { useQuery } from "@tanstack/react-query";
+import { useDebouncedValue } from "@/shared/hook/useDebouncedValue.ts";
 
 interface SearchBarProps {
   value: string;
   onChange: (q: string) => void;
 }
 
-export const useDebouncedValue = (value: string, delayMs: number) => {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
-};
-
 const SearchBar = ({ value, onChange }: SearchBarProps) => {
   const [local, setLocal] = useState(value);
   const [showAutocomplete, setShowAutocomplete] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [isFocused, setIsFocused] = useState(false); // 포커스 상태 추가
   const debounced = useDebouncedValue(local, 300);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setLocal(value);
-  }, [value]);
 
   // 자동완성 API 호출
   const { data: autocompleteResults } = useQuery({
@@ -37,14 +26,19 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
     staleTime: 5 * 60 * 1000, // 5분 캐시
   });
 
+  useEffect(() => {
+    setLocal(value);
+  }, [value]);
+
   // 자동완성 결과가 있을 때만 보여주기
   useEffect(() => {
     setShowAutocomplete(
-      debounced.length >= 2 &&
+      isFocused &&
+        debounced.length >= 2 &&
         Boolean(autocompleteResults && autocompleteResults.length > 0)
     );
     setSelectedIndex(-1); // 새로운 결과가 나오면 선택 초기화
-  }, [debounced, autocompleteResults]);
+  }, [debounced, autocompleteResults, isFocused]);
 
   // 외부 클릭 시 자동완성 숨기기
   useEffect(() => {
@@ -55,6 +49,7 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
       ) {
         setShowAutocomplete(false);
         setSelectedIndex(-1);
+        setIsFocused(false);
       }
     };
 
@@ -70,6 +65,7 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
       if (e.key === "Enter") {
         e.preventDefault();
         onChange(local);
+        inputRef.current?.blur();
       }
       return;
     }
@@ -96,6 +92,7 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
         }
         setShowAutocomplete(false);
         setSelectedIndex(-1);
+        inputRef.current?.blur();
         break;
       case "Escape":
         e.preventDefault();
@@ -114,15 +111,16 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
     setSelectedIndex(-1);
   };
 
-  // 입력 필드에 포커스 시 자동완성 보여주기
   const handleInputFocus = () => {
-    if (
-      debounced.length >= 2 &&
-      autocompleteResults &&
-      autocompleteResults.length > 0
-    ) {
-      setShowAutocomplete(true);
-    }
+    setIsFocused(true);
+  };
+
+  // 블러 시 상태 업데이트
+  const handleInputBlur = () => {
+    // 약간 지연해서 클릭 이벤트 처리할 시간 제공
+    setTimeout(() => {
+      setIsFocused(false);
+    }, 150);
   };
 
   return (
@@ -131,12 +129,13 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
         <SearchIcon className="h-[1.5rem] w-[1.5rem] text-gray-500" />
         <input
           ref={inputRef}
-          className="typo-label-0 ptext-gray-900 laceholder:text-gray-400 ml-3 w-full border-none py-[0.9rem] focus:outline-none"
+          className="typo-body-3 ptext-gray-900 laceholder:text-gray-400 ml-3 w-full border-none py-[0.9rem] focus:outline-none"
           placeholder="원하는 강의를 검색해보세요"
           type="text"
           value={local}
           onChange={(e) => setLocal(e.target.value)}
           onFocus={handleInputFocus}
+          onBlur={handleInputBlur}
           onKeyDown={handleKeyDown}
         />
       </div>
@@ -158,7 +157,7 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <SearchIcon className="h-4 w-4 text-gray-400" />
-                  <span className="font-medium">{item.text || ""}</span>
+                  <span className="typo-label-0">{item.text || ""}</span>
                 </div>
               </div>
             </div>

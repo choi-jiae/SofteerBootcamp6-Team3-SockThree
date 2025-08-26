@@ -1,27 +1,22 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useBlocker } from "react-router";
 
-export const usePreventLeave = () => {
-  const navigate = useNavigate();
-  const handlePopState = () => {
-    const confirmLeave = window.confirm(
-      "뒤로 가시면 작성한 내용이 사라집니다. 이동하시겠습니까?"
-    );
-    if (!confirmLeave) {
-      history.pushState(null, "", location.href);
-      return;
-    }
-    navigate(-2);
-  };
+export function useConfirmBackNavigation(shouldBlock: boolean) {
+  const blocker = useBlocker(
+    ({ historyAction }) => shouldBlock && historyAction === "POP"
+  );
 
   useEffect(() => {
-    // window.addEventListener("beforeunload", handleBeforeUnload);
-    history.pushState(null, "", location.href);
-    window.addEventListener("popstate", handlePopState);
+    if (blocker.state === "blocked") {
+      const confirmLeave = window.confirm(
+        "작성 중인 내용이 사라집니다. 정말 페이지를 떠나시겠습니까?"
+      );
 
-    return () => {
-      // window.removeEventListener("beforeunload", handleBeforeUnload);
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
-};
+      if (confirmLeave) {
+        blocker.proceed();
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker]);
+}

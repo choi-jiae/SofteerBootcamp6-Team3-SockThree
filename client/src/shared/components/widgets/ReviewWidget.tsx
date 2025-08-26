@@ -223,10 +223,10 @@ const ReviewCard = ({
         </div>
         <GradationChip>
           <div className="typo-label-4 flex gap-[0.25rem] text-gray-600">
+            <span>수강평 작성률</span>
             <span className="typo-label-3 text-gray-900">
               {verifiedPercent}
             </span>
-            <span>수강</span>
           </div>
         </GradationChip>
       </div>

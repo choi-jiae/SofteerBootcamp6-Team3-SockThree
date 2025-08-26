@@ -50,7 +50,7 @@ export const useInstructorWidget = (
     {
       key: "experience",
       label: "경력",
-      value: `${experienceCareerCount.toString()}년`,
+      value: `${experienceCareerCount.toString()}개`,
     },
     {
       key: "certs",
