@@ -228,7 +228,7 @@ client/src
       <a href="https://github.com/coffeesigma">
         <strong>이정빈</strong>
       </a><br />
-      <img width="100" height="120" src="https://github.com/user-attachments/assets/ecb7411d-843d-46dc-aff3-a69625a3e85f" alt=" 프로필"/><br />
+      <img width="120" height="160" src="https://github.com/user-attachments/assets/ecb7411d-843d-46dc-aff3-a69625a3e85f" alt=" 프로필"/><br />
       <sub><strong>👑 팀장</strong></sub><br />
       <sub><code>Backend</code></sub>
     </td>
@@ -236,7 +236,7 @@ client/src
       <a href="https://github.com/yyeonzu">
         <strong>정연주</strong>
       </a><br />
-      <img width="120" height="120" src="https://avatars.githubusercontent.com/u/100709499?v=4" alt="정연주 프로필"/><br />
+      <img width="120" height="160" src="https://github.com/user-attachments/assets/84446600-430b-4e93-9540-74a190133d0b" alt="정연주 프로필"/><br />
       <sub><strong>팀원</strong></sub><br />
       <sub><code>Frontend</code></sub>
     </td>
@@ -311,7 +311,6 @@ client/src
   </tr>
 </table>
 
-<br>
 <br>
 <br>
 
