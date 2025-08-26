@@ -42,6 +42,10 @@ const ImageUploadStep = () => {
   };
 
   useEffect(() => {
+    if (!imageUrl) {
+      setPartial({ imageUrl: "" });
+      return;
+    }
     const patch = { imageUrl: imageUrl };
     const res = tryNext(patch);
     if (!res.ok) setPartial(patch);
