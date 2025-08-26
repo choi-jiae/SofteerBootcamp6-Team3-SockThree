@@ -117,6 +117,18 @@
       <img src="https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white" />
     </td>
   </tr>
+  <tr>
+  <td><strong>Infra</strong></td>
+  <td>
+    <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_EC2-FF9900?style=flat&logo=amazonec2&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_S3-569A31?style=flat&logo=amazons3&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_RDS-527FFF?style=flat&logo=amazonrds&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_Route_53-8C4FFF?style=flat&logo=amazonroute53&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_CloudFront-F05032?style=flat&logo=amazoncloudfront&logoColor=white" />
+    <img src="https://img.shields.io/badge/AWS_Lambda-FF9900?style=flat&logo=awslambda&logoColor=white" />
+  </td>
+</tr>
 </table>
 
 
@@ -163,8 +175,9 @@ client/src
 
 <details>
   <summary>📂 BE 폴더 구조</summary>
-  ```bash
-  server/src/main/java/com/seniclass/server
+  
+```bash
+server/src/main/java/com/seniclass/server
 ├── ServerApplication.java   
 │
 ├── domain                   
@@ -182,7 +195,7 @@ client/src
 │   └── widget       
 │
 ├── global               
-└── infra                  
+└── infra
   ```
 </details>
 
