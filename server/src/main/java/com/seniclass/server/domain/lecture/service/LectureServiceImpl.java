@@ -318,8 +318,7 @@ public class LectureServiceImpl implements LectureService {
                                                     chapterVideos.stream()
                                                             .sorted(
                                                                     java.util.Comparator.comparing(
-                                                                                    Video::getId)
-                                                                            .reversed())
+                                                                            Video::getCreatedDt))
                                                             .map(
                                                                     video -> {
                                                                         String thumbnailUrl = null;
