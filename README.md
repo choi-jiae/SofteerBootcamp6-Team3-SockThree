@@ -30,7 +30,7 @@
 # 서비스 소개
 
 <div align="center">
-<img width="800" alt="시니클 표지" src="https://github.com/user-attachments/assets/326fa178-dd79-4558-80f5-44e8e62faa05" />
+<img width="800" alt="시니클 표지" src="https://github.com/user-attachments/assets/28811436-cd71-45bb-a1af-288a3fc6259c" />
 
   <br/>
 <strong>오직 시니어만을 위한 클래스, 시니클 ✨ </strong> <br/>
