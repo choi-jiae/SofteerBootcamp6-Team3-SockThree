@@ -13,10 +13,10 @@ import InfoStep from "@/domain/instructor/page/course/newform/step/InfoStep.tsx"
 import ImageUploadStep from "@/domain/instructor/page/course/newform/step/ImageUploadStep.tsx";
 import { useEffect } from "react";
 import { Element, scroller } from "react-scroll";
-import { usePreventLeave } from "@/domain/instructor/hook/usePreventLeave";
+import { useConfirmBackNavigation } from "@/domain/instructor/hook/usePreventLeave.ts";
 
 const CreateCoursePage = () => {
-  usePreventLeave();
+  useConfirmBackNavigation(true);
 
   return (
     <FormProvider>
