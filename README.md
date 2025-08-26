@@ -219,7 +219,7 @@ server/src/main/java/com/seniclass/server
 # ERD
 <details>
   <summary>ERD</summary>
-  <div align="center">
+  <div>
 <img width="800" alt="ERD" src="https://github.com/user-attachments/assets/970531c9-7e83-4191-85c1-9d26e1866fbd" />
 </div>
 </details>
