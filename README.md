@@ -122,20 +122,20 @@
 
 ## 전체 아키텍처
 
-<img width="733" height="801" alt="스크린샷 2025-08-26 10 47 58" src="https://github.com/user-attachments/assets/6f299186-1037-4921-a071-3910ec1bbea9" />
+<img width="600" height="801" alt="스크린샷 2025-08-26 10 47 58" src="https://github.com/user-attachments/assets/6f299186-1037-4921-a071-3910ec1bbea9" />
 
 
 
 ## 동영상 관련 아키텍처
 
-<img width="500" alt="업로드 과정" src="https://github.com/user-attachments/assets/cd53f0ec-817f-4039-9871-a399b546f667" />
-<img width="500" alt="스트리밍 과정" src="https://github.com/user-attachments/assets/dcaaa240-8330-4442-82cb-feeb5cebded7" />
+<img width="400" alt="업로드 과정" src="https://github.com/user-attachments/assets/cd53f0ec-817f-4039-9871-a399b546f667" />
+<img width="400" alt="스트리밍 과정" src="https://github.com/user-attachments/assets/dcaaa240-8330-4442-82cb-feeb5cebded7" />
 
 
 
 ## FE 폴더 구조
 
-```css
+```
 client/src
 ├── domain
 │   ├── instructor
@@ -153,7 +153,7 @@ client/src
 
 ## BE 폴더 구조
 
-```css
+```
 server/src/main/java/com/seniclass/server
 ├── ServerApplication.java
 ├── domain
