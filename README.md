@@ -257,7 +257,7 @@ server/src/main/java/com/seniclass/server
       <a href="https://github.com/choi-jiae">
         <strong>최지애</strong>
       </a><br />
-      <img width="120" height="120" src="https://t1.daumcdn.net/cafeattach/1IHuH/6557504925537b5af4eb1d1fce725c7d9b5f11a0" alt="최지애 프로필"/><br />
+      <img width="120" height="160" src="https://github.com/user-attachments/assets/ba197679-a07e-4dd3-98f6-1de592d3c91a" alt="최지애 프로필"/><br />
       <sub><strong>팀원</strong></sub><br />
       <sub><code>Frontend</code></sub>
     </td>
