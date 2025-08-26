@@ -60,12 +60,12 @@ export const useLogin = () => {
 
   return useMutation<LoginResponse, Error, LoginRequest>({
     mutationFn: login,
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       if (!data.accessToken)
         throw new Error("Access token is missing in login response");
       token.set(data.accessToken);
       qc.setQueryData(["token", "role"], data);
-      qc.invalidateQueries({ queryKey: ["validate"] });
+      await qc.invalidateQueries({ queryKey: ["validate"] });
 
       // 홈페이지로 이동
       navigate("/");
@@ -79,12 +79,11 @@ export const useLogout = () => {
 
   return useMutation<void, Error, void>({
     mutationFn: logout,
-    onSuccess: () => {
+    onSuccess: async () => {
       token.clear();
-      qc.removeQueries({ queryKey: ["token", "role"] });
-      qc.removeQueries({ queryKey: ["validate"] });
+      qc.clear();
+      await qc.cancelQueries();
 
-      // 로그인 페이지로 이동
       navigate("/login");
     },
   });
