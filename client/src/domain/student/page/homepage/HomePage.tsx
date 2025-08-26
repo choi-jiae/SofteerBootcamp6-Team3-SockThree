@@ -6,7 +6,7 @@ import RotatedCheckIcon from "@/assets/icons/default/rotated-check.svg?react";
 
 const HomePage = () => {
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto px-[3.5625rem] pt-[4rem] pb-[3.75rem]">
+    <div className="flex h-screen w-full flex-col px-[3.5625rem] pt-[4rem] pb-[3.75rem]">
       <div className="flex w-full justify-between pb-[2.6875rem]">
         <div>
           <div className="flex items-center gap-[1.1875rem]">

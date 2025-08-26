@@ -7,6 +7,7 @@ import {
 import { useNumberParams } from "@/shared/hook/useNumberParams";
 import {
   useDebouncedUpdateVideoProgress,
+  useVideoProgressByLectureId,
   useVideoProgressByVideoId,
 } from "@/domain/student/api/videos";
 
@@ -16,6 +17,7 @@ interface VideoPlayerProps {
 }
 const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
   const [videoDuration, setVideoDuration] = useState(0);
+
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const {
@@ -23,6 +25,14 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     chapterId,
     videoId,
   } = useNumberParams(["courseId", "chapterId", "videoId"]);
+
+  const { data: videoProgressByLectureId } = useVideoProgressByLectureId(
+    lectureId!
+  );
+
+  // 해당 비디오가 시청된 적이 있는지 확인
+  const isWatched =
+    videoProgressByLectureId?.find((v) => v.videoId === videoId) !== undefined;
 
   // 동영상 스트리밍 URL 요청
   const streamVideo = useStreamVideo(lectureId!, chapterId!, videoId!);
@@ -37,7 +47,11 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
   );
 
   // 사용자가 마지막으로 본 재생 시간 가져오기
-  const { data: videoProgress } = useVideoProgressByVideoId(videoId!);
+  const { data: videoProgress } = useVideoProgressByVideoId(
+    videoId!,
+    isWatched
+  );
+
   const savedPlayTime = videoProgress?.playedTime || 0;
 
   const handleStartFrom = (seconds: number) => {
@@ -57,6 +71,7 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
 
   const isPossibleToUpdate = () => {
+    if (!isWatched) return true;
     if (
       videoRef.current?.currentTime &&
       savedPlayTime === Math.round(videoDuration)
