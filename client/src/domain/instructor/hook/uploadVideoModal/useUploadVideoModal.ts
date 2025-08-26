@@ -61,7 +61,10 @@ export const useUploadVideoModal = ({
   });
 
   // 비디오 업로드 훅 사용
-  const { uploadVideosToS3 } = useUploadVideo(selectedVideos, getVideoInfo);
+  const { uploadVideosToS3 } = useUploadVideo(
+    [...selectedVideos].reverse(),
+    getVideoInfo
+  );
 
   // 목차명 변경 시 에러 클리어
   const handleContentsTitleChange = useCallback(
