@@ -76,7 +76,7 @@
 | ![강좌 생성](https://github.com/user-attachments/assets/648602bb-e42d-48a5-82e6-5580677c9902) | ![과제 확인](https://github.com/user-attachments/assets/569e729f-12d8-4616-8278-362be6c4c197) |
 | **1. 강좌 생성** | **2. 과제 확인** |
 | ![동영상 업로드](https://github.com/user-attachments/assets/1cf967b1-cf0f-47e7-abe5-e563d3a2743b) | ![질문 관리](https://github.com/user-attachments/assets/ccd9b748-70d7-4d28-a4ca-17d390e6f952) |
-| **3. 동영상 업로드** | **4. 질문 관리 ** |
+| **3. 동영상 업로드** | **4. 질문 관리** |
 
 </details>
 
