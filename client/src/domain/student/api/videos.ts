@@ -115,10 +115,11 @@ export const useDebouncedUpdateVideoProgress = (
   };
 };
 
-export const useVideoProgressByVideoId = (videoId: number) => {
+export const useVideoProgressByVideoId = (videoId: number, isWatched: boolean) => {
   return useQuery({
     queryKey: ["videoProgress", videoId],
     queryFn: () => getVideoProgressByVideoId(videoId),
+    enabled: isWatched
   });
 };
 
