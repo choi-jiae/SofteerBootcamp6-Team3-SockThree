@@ -54,18 +54,23 @@
   <summary>상세 보기</summary>
 
 1. 홈 화면
+   
    <img width="500" alt="학생 홈 화면" src="https://github.com/user-attachments/assets/156208d3-d443-4cda-8260-227e17389200" />
 
 2. 강좌 검색
+   
    <img width="500" alt="검색" src="https://github.com/user-attachments/assets/3260194e-b457-45ca-a709-a8f0f526e6bf" />
 
 3. 강좌 신청
+   
    <img width="500" alt="강좌 신청" src="https://github.com/user-attachments/assets/eb0db9d9-5f2a-4a2c-9123-1349f5aa50ec" />
 
 4. 수강 중 강의
+   
    <img width="500" alt="수강중 강의" src="https://github.com/user-attachments/assets/7115c6d4-ef08-4e77-80fe-f50b8dae87ea" />
 
 5. 동영상 학습
+   
    <img width="500" alt="강의 동영상 수강" src="https://github.com/user-attachments/assets/d8110882-4b4b-43f2-9b53-471df333c251" />
 </details>
 
@@ -78,15 +83,19 @@
   <summary>상세 보기</summary>
 
 1. 강좌 생성
+   
    <img width="500" alt="강좌 생성" src="https://github.com/user-attachments/assets/648602bb-e42d-48a5-82e6-5580677c9902" />
 
 2. 과제 확인
+   
    <img width="500" alt="과제" src="https://github.com/user-attachments/assets/569e729f-12d8-4616-8278-362be6c4c197" />
 
 3. 동영상 업로드
+   
    <img width="500" alt="강의 동영상" src="https://github.com/user-attachments/assets/1cf967b1-cf0f-47e7-abe5-e563d3a2743b" />
 
 4. 질문 관리
+   
    <img width="500" alt="질문" src="https://github.com/user-attachments/assets/ccd9b748-70d7-4d28-a4ca-17d390e6f952" />
 </details>
 
