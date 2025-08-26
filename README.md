@@ -204,7 +204,7 @@ server/src/main/java/com/seniclass/server
 
 <details>
   <summary>⚙️ 전체 아키텍처</summary>
-  <img width="500" alt="전체 아키텍처" src="https://github.com/user-attachments/assets/6f299186-1037-4921-a071-3910ec1bbea9" />
+  <img width="1317" height="734" alt="스크린샷 2025-08-26 12 11 01" src="https://github.com/user-attachments/assets/06d92ee1-03dd-4a28-add2-850549c91219" />
 </details>
 
 
@@ -265,7 +265,7 @@ server/src/main/java/com/seniclass/server
       <a href="https://github.com/hkjbrian">
         <strong>한경준</strong>
       </a><br />
-      <img width="120" src="https://avatars.githubusercontent.com/u/63639963?v=4" alt="한경준 프로필"/><br />
+      <img width="120" height="160" src="https://github.com/user-attachments/assets/6d64d72b-3447-4e26-882e-d2655e7bbd5c" alt="한경준 프로필"/><br />
       <sub><strong>팀원</strong></sub><br />
       <sub><code>Backend</code></sub>
     </td>
