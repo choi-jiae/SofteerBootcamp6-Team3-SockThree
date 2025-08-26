@@ -38,6 +38,8 @@ const InstructorAuthedRoutes = () => {
 
   return (
     <Routes>
+      <Route path="*" element={<Error404 />} />
+
       <Route
         element={
           <CourseDetailWrapper
@@ -54,14 +56,12 @@ const InstructorAuthedRoutes = () => {
         <Route path="dashboard" element={<CourseDetailDashboardPage />} />
         <Route path="assignments" element={<CourseDetailAssignmentPage />} />
         <Route path="questions" element={<CourseDetailQuestionPage />} />
-        <Route path="*" element={<Navigate to="dashboard" replace />} />
+        <Route path="*" element={<Error404 />} />
       </Route>
-
       <Route
         path="curriculum/chapter/:chapterId/video/:videoId"
         element={<VideoPlayPage />}
       />
-      <Route path="*" element={<Error404 />} />
     </Routes>
   );
 };
