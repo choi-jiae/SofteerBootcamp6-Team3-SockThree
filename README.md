@@ -210,8 +210,8 @@ server/src/main/java/com/seniclass/server
 
 <details>
   <summary>⚙️ 동영상 처리 아키텍처</summary>
-<img width="500" alt="업로드 과정" src="https://github.com/user-attachments/assets/cd53f0ec-817f-4039-9871-a399b546f667" />
-<img width="500" alt="스트리밍 과정" src="https://github.com/user-attachments/assets/dcaaa240-8330-4442-82cb-feeb5cebded7" />
+<img width="400" alt="업로드 과정" src="https://github.com/user-attachments/assets/cd53f0ec-817f-4039-9871-a399b546f667" />
+<img width="400" alt="스트리밍 과정" src="https://github.com/user-attachments/assets/dcaaa240-8330-4442-82cb-feeb5cebded7" />
 </details>
 
 
@@ -241,7 +241,7 @@ server/src/main/java/com/seniclass/server
       <a href="https://github.com/coffeesigma">
         <strong>이정빈</strong>
       </a><br />
-      <img width="120" height="160" src="https://github.com/user-attachments/assets/ecb7411d-843d-46dc-aff3-a69625a3e85f" alt=" 프로필"/><br />
+      <img width="120" height="160" src="https://github.com/user-attachments/assets/ecb7411d-843d-46dc-aff3-a69625a3e85f" alt="이정빈 프로필"/><br />
       <sub><strong>👑 팀장</strong></sub><br />
       <sub><code>Backend</code></sub>
     </td>
