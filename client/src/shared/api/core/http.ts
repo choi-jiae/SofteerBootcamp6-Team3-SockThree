@@ -55,6 +55,16 @@ const _request = async <TRes, TBody = unknown>(
     signal: opts.signal,
   });
 
+  // 리다이렉트 처리
+  if (res.redirected || res.status === 302) {
+    const location = res.url;
+
+    if (location) {
+      window.location.href = location;
+      throw new Error("Redirecting...");
+    }
+  }
+
   const text = await res.text();
   const payload = text ? JSON.parse(text) : null;
 
