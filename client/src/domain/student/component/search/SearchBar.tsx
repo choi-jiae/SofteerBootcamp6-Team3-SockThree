@@ -1,7 +1,5 @@
 import { useEffect, useState, useRef } from "react";
 import SearchIcon from "@/assets/icons/default/search.svg?react";
-import TriangleUpIcon from "@/assets/icons/default/triangle-up.svg?react";
-import TriangleDownIcon from "@/assets/icons/default/triangle-down.svg?react";
 import { getAutocomplete } from "@/domain/student/api/lectures";
 import { useQuery } from "@tanstack/react-query";
 
@@ -129,11 +127,11 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
 
   return (
     <div ref={containerRef} className="relative w-full max-w-[40rem]">
-      <div className="flex w-full items-center rounded-full border-2 border-gray-300 bg-white px-6 py-4 shadow-main transition-all duration-200 focus-within:border-main-500 focus-within:shadow-color hover:border-main-400">
-        <SearchIcon className="h-5 w-5 text-gray-500" />
+      <div className="flex w-full items-center rounded-full border-2 border-gray-300 bg-white px-6 py-4 transition-all duration-200">
+        <SearchIcon className="h-[1.5rem] w-[1.5rem] text-gray-500" />
         <input
           ref={inputRef}
-          className="typo-label-0 ml-3 w-full border-none text-gray-900 placeholder:text-gray-400 focus:outline-none"
+          className="typo-label-0 ptext-gray-900 laceholder:text-gray-400 ml-3 w-full border-none py-[0.9rem] focus:outline-none"
           placeholder="원하는 강의를 검색해보세요"
           type="text"
           value={local}
@@ -141,23 +139,15 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
           onFocus={handleInputFocus}
           onKeyDown={handleKeyDown}
         />
-        {showAutocomplete &&
-          autocompleteResults &&
-          autocompleteResults.length > 0 && (
-            <div className="ml-2 flex flex-col text-gray-400">
-              <TriangleUpIcon className="h-3 w-3" />
-              <TriangleDownIcon className="h-3 w-3" />
-            </div>
-          )}
       </div>
 
       {/* 자동완성 드롭다운 */}
       {showAutocomplete && (
-        <div className="absolute top-full z-20 mt-2 w-full rounded-2xl border border-gray-200 bg-white shadow-main backdrop-blur-sm">
+        <div className="absolute top-full z-20 mt-2 w-full rounded-2xl border border-gray-200 bg-white backdrop-blur-sm">
           {autocompleteResults?.map((item, index) => (
             <div
               key={index}
-              className={`typo-label-2 cursor-pointer px-6 py-4 transition-all duration-150 ${
+              className={`typo-label-2 cursor-pointer px-6 py-[0.8rem] transition-all duration-150 ${
                 index === selectedIndex
                   ? "bg-gradient-to-r from-main-50 to-main-70 text-main-800"
                   : "text-gray-700 hover:bg-gray-50"
@@ -170,23 +160,9 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
                   <SearchIcon className="h-4 w-4 text-gray-400" />
                   <span className="font-medium">{item.text || ""}</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span className="typo-label-4 text-gray-400">
-                    관련도 {item.score?.toFixed(1) || "0.0"}
-                  </span>
-                  {index === selectedIndex && (
-                    <div className="h-2 w-2 rounded-full bg-main-500"></div>
-                  )}
-                </div>
               </div>
             </div>
           ))}
-          <div className="typo-label-4 rounded-b-2xl border-t border-gray-100 bg-gray-50 px-6 py-3 text-gray-400">
-            <div className="flex items-center justify-between">
-              <span>↑↓ 방향키로 선택, Enter로 검색</span>
-              <span>ESC로 닫기</span>
-            </div>
-          </div>
         </div>
       )}
     </div>
