@@ -27,12 +27,25 @@ public class SidCookieFilter implements Filter {
         }
         if (sid == null || sid.isBlank()) {
             sid = UUID.randomUUID().toString().replace("-", "");
-            Cookie c = new Cookie(SID, sid);
-            c.setPath("/");
-            c.setHttpOnly(true);
-            c.setMaxAge(60 * 60 * 24 * 7); // 7일
-            c.setSecure(true);
-            w.addCookie(c);
+
+            // 7일(초)
+            int maxAge = 60 * 60 * 24 * 7;
+
+            String setCookie =
+                    new StringBuilder()
+                            .append(SID)
+                            .append("=")
+                            .append(sid)
+                            .append("; Path=/")
+                            .append("; Max-Age=")
+                            .append(maxAge)
+                            .append("; HttpOnly")
+                            .append("; Secure")
+                            .append("; SameSite=None")
+                            .append("; Domain=.senicle.com")
+                            .toString();
+
+            w.addHeader("Set-Cookie", setCookie);
         }
         chain.doFilter(req, res);
     }
