@@ -57,7 +57,11 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
 
   const isPossibleToUpdate = () => {
-    if (savedPlayTime === Math.round(videoDuration)) return false;
+    if (
+      videoRef.current?.currentTime &&
+      savedPlayTime === Math.round(videoDuration)
+    )
+      return false;
     else return true;
   };
 
