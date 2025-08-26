@@ -4,8 +4,7 @@
 <br/>
 
 <p align="center">
-<a href="https://github.com/softeerbootcamp-6th/Team3-SockThree/wiki">🐭 wiki</a><br>
-  <a href="">🌱 깃허브 위키</a><br>
+<a href="https://github.com/softeerbootcamp-6th/Team3-SockThree/wiki">🌱 wiki</a><br>
   <a href="#서비스-소개">🌱 서비스 소개</a> <br>
   <a href="#기술-스택">🌱️ 기술 스택</a> <br>
   <a href="#프로젝트-구조">🌱 프로젝트 구조</a> <br>
