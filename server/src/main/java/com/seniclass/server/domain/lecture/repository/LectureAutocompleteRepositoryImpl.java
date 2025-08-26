@@ -30,21 +30,24 @@ public class LectureAutocompleteRepositoryImpl implements LectureAutocompleteRep
                 """
             SELECT
                 l.name as text,
-                (
-                    MATCH(l.name, l.instruction, l.description) AGAINST (? IN NATURAL LANGUAGE MODE)
-                    + CASE WHEN l.name LIKE ? THEN 2.0 ELSE 0 END
-                    + CASE WHEN l.instruction LIKE ? THEN 1.0 ELSE 0 END
-                    + CASE WHEN l.description LIKE ? THEN 0.5 ELSE 0 END
-                ) +
-                (
-                    (LOG10(1 + COALESCE(ls.enrollment_count, 0)) * 0.4) +
-                    (LOG10(1 + COALESCE(ls.bookmark_count, 0)) * 0.2) +
-                    ((COALESCE(ls.average_rating, 0.0) / 5.0) * 0.3) +
-                    (LOG10(1 + COALESCE(ls.review_count, 0)) * 0.1)
+                MAX(
+                    (
+                        MATCH(l.name, l.instruction, l.description) AGAINST (? IN NATURAL LANGUAGE MODE)
+                        + CASE WHEN l.name LIKE ? THEN 2.0 ELSE 0 END
+                        + CASE WHEN l.instruction LIKE ? THEN 1.0 ELSE 0 END
+                        + CASE WHEN l.description LIKE ? THEN 0.5 ELSE 0 END
+                    ) +
+                    (
+                        (LOG10(1 + COALESCE(ls.enrollment_count, 0)) * 0.4) +
+                        (LOG10(1 + COALESCE(ls.bookmark_count, 0)) * 0.2) +
+                        ((COALESCE(ls.average_rating, 0.0) / 5.0) * 0.3) +
+                        (LOG10(1 + COALESCE(ls.review_count, 0)) * 0.1)
+                    )
                 ) as score
             FROM lecture l
             LEFT JOIN lecture_stats ls ON l.id = ls.lecture_id
             WHERE MATCH(l.name, l.instruction, l.description) AGAINST (? IN NATURAL LANGUAGE MODE)
+            GROUP BY l.name
             ORDER BY score DESC
             LIMIT ?
             """;
