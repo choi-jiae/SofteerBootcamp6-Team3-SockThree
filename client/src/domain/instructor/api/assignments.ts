@@ -68,7 +68,10 @@ export const createAssignment = (
   return assignmentsApi.post<void, FormData>("", formData);
 };
 
-export const useUpdateFeedback = (submissionId: number, assignmentId: number) => {
+export const useUpdateFeedback = (
+  submissionId: number,
+  assignmentId: number
+) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (feedback: FeedbackUpdateRequest) => {

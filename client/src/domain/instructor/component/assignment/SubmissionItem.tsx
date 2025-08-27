@@ -100,7 +100,7 @@ const SubmissionItem = ({
                 피드백 작성
               </h4>
               <FeedBackField
-              submissionId={assignment.id}
+                submissionId={assignment.id}
                 assignmentId={assignment.assignmentId}
                 submittedFeedBack={assignment.feedback}
               />
