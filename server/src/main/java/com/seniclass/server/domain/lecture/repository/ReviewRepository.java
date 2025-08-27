@@ -38,7 +38,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     boolean existsByStudentIdAndLectureId(Long studentId, Long lectureId);
 
     // * 강의 ID로 평균 평점 조회 */
-    @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.lecture.id = :lectureId")
+    @Query(
+            "SELECT COALESCE(ROUND(AVG(r.rating), 1), 0.0) FROM Review r WHERE r.lecture.id = :lectureId")
     Double findAverageRatingByLectureId(Long lectureId);
 
     // * 강의 ID로 리뷰 개수 조회 */
@@ -47,7 +48,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     // * 강사 ID로 리뷰 개수 조회 */
     Integer countByLectureTeacherId(Long teacherId);
 
-    @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.lecture.id IN :lectureIds")
+    @Query(
+            "SELECT COALESCE(ROUND(AVG(r.rating), 1), 0.0) "
+                    + "FROM Review r "
+                    + "WHERE r.lecture.id IN :lectureIds")
     Double findAverageRatingByLectureIdIn(@Param("lectureIds") List<Long> lectureIds);
 
     Integer countByLectureIdIn(List<Long> lectureIds);
