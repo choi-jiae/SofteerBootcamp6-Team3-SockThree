@@ -39,6 +39,8 @@ public class VideoProgress extends BaseTimeEntity {
     }
 
     public void updatePlayedTime(Long playedTime) {
-        this.playedTime = playedTime;
+        if (playedTime > this.playedTime) {
+            this.playedTime = playedTime;
+        }
     }
 }
