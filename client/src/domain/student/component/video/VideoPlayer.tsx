@@ -1,5 +1,5 @@
 import Hls from "hls.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   useStreamVideo,
   useRefreshVideoSignedCookie,
@@ -16,8 +16,6 @@ interface VideoPlayerProps {
   thumbnail?: string;
 }
 const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
-  const [videoDuration, setVideoDuration] = useState(0);
-
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const {
@@ -60,21 +58,16 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     }
   };
 
-  const handleLoadedMetadata = () => {
-    if (videoRef.current && !isNaN(videoRef.current.duration)) {
-      setVideoDuration(videoRef.current.duration);
-    }
-  };
-
   // 비디오 재생 시간 업데이트 로직
   const { debouncedUpdate, immediateUpdate, cleanupTimeout } =
     useDebouncedUpdateVideoProgress(1000, lectureId!, videoId!);
 
   const isPossibleToUpdate = () => {
     if (!isWatched) return true;
+
     if (
-      videoRef.current?.currentTime &&
-      savedPlayTime === Math.round(videoDuration)
+      videoRef.current &&
+      savedPlayTime === Math.round(videoRef.current?.duration)
     )
       return false;
     else return true;
@@ -163,10 +156,6 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
     const v = videoRef.current;
     if (!v) return;
     handleStartFrom(savedPlayTime);
-    v.addEventListener("loadedmetadata", handleLoadedMetadata);
-    return () => {
-      v.removeEventListener("loadedmetadata", handleLoadedMetadata);
-    };
   }, []);
 
   useEffect(() => {
@@ -183,7 +172,7 @@ const VideoPlayer = ({ backButtonRef, thumbnail }: VideoPlayerProps) => {
         cleanupVideoEvents();
       }
     };
-  }, [streamVideo.data, videoDuration]);
+  }, [streamVideo.data]);
 
   // 페이지 이탈 시 비디오 재생 정보 전송
   useEffect(() => {
