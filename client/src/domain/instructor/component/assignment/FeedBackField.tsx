@@ -3,9 +3,11 @@ import { useState } from "react";
 
 interface FeedBackFieldProps {
   submittedFeedBack?: string;
-  assignmentId?: number;
+  submissionId: number;
+  assignmentId: number;
 }
 const FeedBackField = ({
+  submissionId,
   assignmentId,
   submittedFeedBack,
 }: FeedBackFieldProps) => {
@@ -13,7 +15,7 @@ const FeedBackField = ({
   const [newSubmittedFeedBack, setNewSubmittedFeedBack] = useState(
     submittedFeedBack || ""
   );
-  const updateFeedback = useUpdateFeedback(assignmentId!);
+  const updateFeedback = useUpdateFeedback(submissionId, assignmentId);
 
   const handleFeedbackChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setFeedback(e.target.value);
