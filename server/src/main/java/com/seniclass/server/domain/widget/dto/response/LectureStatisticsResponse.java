@@ -15,7 +15,7 @@ public record LectureStatisticsResponse(
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "비디오 수강 통계")
     public record VideoStatistics(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "평균 시청 비디오 수")
-                    Double averageWatchedVideos,
+                    Integer averageWatchedVideos,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "모든 비디오를 완주한 학생 수")
                     Integer completedStudentsCount) {}
 

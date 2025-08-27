@@ -78,13 +78,13 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
                     lectureStatisticsRepository.findStudentVideoWatchCounts(lectureId);
 
             // 평균 시청 비디오 수 계산
-            double averageWatchedVideos = 0.0;
+            int averageWatchedVideos = 0;
             if (!studentVideoCounts.isEmpty()) {
                 double totalWatched =
                         studentVideoCounts.stream()
                                 .mapToLong(StudentVideoCountDto::videoCount)
                                 .sum();
-                averageWatchedVideos = totalWatched / studentVideoCounts.size();
+                averageWatchedVideos = (int) Math.round(totalWatched / studentVideoCounts.size());
             }
 
             // 공개된 모든 비디오를 완주한 학생 수 조회
@@ -102,7 +102,7 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
             return new VideoStatistics(averageWatchedVideos, completedStudentsCount);
         } catch (Exception e) {
             log.error("Error calculating video statistics for lecture {}", lectureId, e);
-            return new VideoStatistics(0.0, 0);
+            return new VideoStatistics(0, 0);
         }
     }
 
