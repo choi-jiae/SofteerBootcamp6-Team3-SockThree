@@ -4,9 +4,18 @@
 <br/>
 
 <h3 align="center">🌱 Team3 SockThree</h1>
+
+<div align="center">
+<a href="https://www.senicle.com">🔗 www.senicle.com</a><br>
+<a href="https://api.senicle.com/swagger-ui.html">📘 API 문서</a><br>
+<a href="https://github.com/orgs/softeerbootcamp-6th/projects/4/views/1">📒 Projects</a><br> 
+<a href="https://github.com/softeerbootcamp-6th/Team3-SockThree/wiki">📖 Wiki</a><br>
+</div>
+<br/>
+
+
 <br/>
 <p align="center">
-  <a href="https://github.com/softeerbootcamp-6th/Team3-SockThree/wiki">📖 Wiki</a> ·
   <a href="#서비스-소개">✨ 서비스 소개</a> ·
   <a href="#주요-기능">📌 주요 기능</a> ·
   <a href="#기술-스택">🛠 기술 스택</a> ·
@@ -15,13 +24,6 @@
   <a href="#팀원-소개">👥 팀원 소개</a>
 </p>
 
-
-<br/>
-
-<div align="center">
-<a href="https://www.senicle.com">🔗 www.senicle.com</a><br>
-<a href="https://api.senicle.com/swagger-ui.html">📘 API 문서</a>
-</div>
 
 <br/>
 <br/>
