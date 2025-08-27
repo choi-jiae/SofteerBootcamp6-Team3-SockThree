@@ -70,8 +70,7 @@ public interface LectureStatisticsRepository extends JpaRepository<LectureEnroll
                     + "  WHEN s.age >= 55 AND s.age < 60 THEN '55-59' "
                     + "  WHEN s.age >= 60 AND s.age < 65 THEN '60-64' "
                     + "  WHEN s.age >= 65 AND s.age < 70 THEN '65-69' "
-                    + "  WHEN s.age >= 70 AND s.age < 75 THEN '70-74' "
-                    + "  WHEN s.age >= 75 THEN '75+' "
+                    + "  WHEN s.age >= 70 THEN '70+' "
                     + "END, "
                     + "s.gender, "
                     + "COUNT(s)) "
@@ -84,8 +83,7 @@ public interface LectureStatisticsRepository extends JpaRepository<LectureEnroll
                     + "  WHEN s.age >= 55 AND s.age < 60 THEN '55-59' "
                     + "  WHEN s.age >= 60 AND s.age < 65 THEN '60-64' "
                     + "  WHEN s.age >= 65 AND s.age < 70 THEN '65-69' "
-                    + "  WHEN s.age >= 70 AND s.age < 75 THEN '70-74' "
-                    + "  WHEN s.age >= 75 THEN '75+' "
+                    + "  WHEN s.age >= 70 THEN '70+' "
                     + "END, s.gender "
                     + "ORDER BY "
                     + "CASE "
@@ -93,8 +91,7 @@ public interface LectureStatisticsRepository extends JpaRepository<LectureEnroll
                     + "  WHEN s.age >= 55 AND s.age < 60 THEN 2 "
                     + "  WHEN s.age >= 60 AND s.age < 65 THEN 3 "
                     + "  WHEN s.age >= 65 AND s.age < 70 THEN 4 "
-                    + "  WHEN s.age >= 70 AND s.age < 75 THEN 5 "
-                    + "  WHEN s.age >= 75 THEN 6 "
+                    + "  WHEN s.age >= 70 THEN 5 "
                     + "END, s.gender")
     List<AgeGroupGenderStatsDto> findAgeGroupGenderStatistics(@Param("lectureId") Long lectureId);
 }
