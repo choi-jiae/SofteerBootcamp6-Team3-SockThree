@@ -116,7 +116,9 @@ const cardBottomContainer = (cardData: CardData) => {
   return (
     <div className="flex w-full flex-row items-end justify-between gap-2">
       <div className="flex w-full flex-col gap-[.5rem]">
-        <p className="typo-title-1 truncate">{cardData.title}</p>
+        <div className="typo-title-1 max-w-[28.125rem] truncate overflow-ellipsis">
+          {cardData.title}
+        </div>
       </div>
       <div className="W-[32.0625rem] flex flex-col items-center gap-y-[.25rem]">
         <RoundTooltip
