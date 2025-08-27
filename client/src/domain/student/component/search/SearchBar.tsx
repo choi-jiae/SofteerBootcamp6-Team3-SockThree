@@ -61,6 +61,10 @@ const SearchBar = ({ value, onChange }: SearchBarProps) => {
 
   // 키보드 네비게이션 처리
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) {
+      return;
+    }
+
     if (!showAutocomplete || !autocompleteResults?.length) {
       if (e.key === "Enter") {
         e.preventDefault();
