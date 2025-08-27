@@ -37,7 +37,7 @@ public class LectureStatisticsServiceImpl implements LectureStatisticsService {
     private final VideoRepository videoRepository;
 
     private static final List<String> AGE_BUCKET_ORDER =
-            List.of("50-54", "55-59", "60-64", "65-69", "70-74", "75+");
+            List.of("50-54", "55-59", "60-64", "65-69", "70+");
 
     @Override
     public LectureStatisticsResponse getLectureStatistics(Long lectureId) {
