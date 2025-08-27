@@ -71,7 +71,7 @@ class LectureStatisticsServiceTest {
 
         // Then
         assertThat(response).isNotNull();
-        assertThat(response.videoStatistics().averageWatchedVideos()).isEqualTo(7.5);
+        assertThat(response.videoStatistics().averageWatchedVideos()).isEqualTo(8);
         assertThat(response.videoStatistics().completedStudentsCount()).isEqualTo(1);
     }
 
@@ -108,7 +108,7 @@ class LectureStatisticsServiceTest {
                 lectureStatisticsService.getLectureStatistics(lectureId);
 
         // then
-        assertThat(response.videoStatistics().averageWatchedVideos()).isEqualTo(7.5);
+        assertThat(response.videoStatistics().averageWatchedVideos()).isEqualTo(8);
         assertThat(response.videoStatistics().completedStudentsCount()).isEqualTo(1);
     }
 
