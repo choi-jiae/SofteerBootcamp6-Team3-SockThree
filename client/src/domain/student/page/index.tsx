@@ -1,0 +1,7 @@
+export { default as HomePage } from "@/domain/student/page/homepage/HomePage";
+
+export { default as SearchResultPage } from "@/domain/student/page/search/SearchResultPage.tsx";
+
+export { default as MyPage } from "@/domain/student/page/mypage/MyPage";
+export { default as HeartPage } from "@/domain/student/page/mypage/HeartPage";
+export { default as CurrentCoursePage } from "@/domain/student/page/mypage/MyCoursePage";

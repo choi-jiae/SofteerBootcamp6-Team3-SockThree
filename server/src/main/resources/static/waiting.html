@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <title>대기 중...</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; }
+        .card { max-width: 520px; margin: 0 auto; border: 1px solid #ddd; border-radius: 12px; padding: 24px; }
+        h1 { font-size: 20px; margin: 0 0 8px; }
+        .meta { color: #666; margin-bottom: 16px; }
+        .stat { display: flex; gap: 12px; margin: 8px 0; }
+        .stat b { min-width: 120px; display: inline-block; }
+        .hint { color: #888; font-size: 13px; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>잠시만 기다려 주세요</h1>
+    <div class="meta">요청이 많아 페이지 입장을 대기 중입니다.</div>
+    <div class="stat"><b>내 대기 순번</b><span id="pos">-</span></div>
+    <div class="stat"><b>현재 점유/수용</b><span id="occ">-</span></div>
+    <div class="hint">이 화면은 자동으로 갱신됩니다.</div>
+</div>
+
+<script>
+    const p = new URLSearchParams(location.search);
+    const key = p.get('key');
+    const sid = p.get('sid');
+    const returnTo = decodeURIComponent(p.get('returnTo') || '/');
+
+    const posEl = document.getElementById('pos');
+    const occEl = document.getElementById('occ');
+
+    async function poll() {
+        try {
+            // 1) 대기 하트비트 (승격 판단)
+            const hbRes = await fetch(`/wait/heartbeat/queue?key=${encodeURIComponent(key)}&sid=${encodeURIComponent(sid)}`, { method: 'POST' });
+            const hbJson = await hbRes.json();
+            const hb = hbJson.data ?? hbJson; // <-- 래퍼 호환
+
+            if (hb.status === 'ENTER') {
+                // 즉시 원래 URL로 복귀
+                location.replace(returnTo);
+                return;
+            }
+
+            // 2) 상태 조회 (표시용)
+            const stRes = await fetch(`/wait/status?key=${encodeURIComponent(key)}&sid=${encodeURIComponent(sid)}`);
+            const stJson = await stRes.json();
+            const s = stJson.data ?? stJson;  // <-- 래퍼 호환
+
+            posEl.textContent = (s.myQueuePos ?? '-');
+            occEl.textContent = `${s.occupied} / ${s.capacity}`;
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setTimeout(poll, 3000);
+        }
+    }
+    poll();
+</script>
+</body>
+</html>

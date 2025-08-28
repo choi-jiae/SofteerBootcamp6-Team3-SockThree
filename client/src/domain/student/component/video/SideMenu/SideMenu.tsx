@@ -1,0 +1,164 @@
+import ProgressBar from "@/shared/components/ProgressBar";
+import SideMenuItem from "@/domain/student/component/video/SideMenu/SideMenuItem";
+
+import { formatDate, isBeforeDay } from "@/shared/utils/dateUtils";
+import type {
+  ChapterResponse,
+  VideoResponse,
+} from "@/domain/instructor/page/course/VideoUploadPage";
+import { useLectureCurriculum, useLecture } from "@/shared/api/lectures";
+import {
+  useVideoProgressByLectureId,
+  type VideoProgressResponse,
+} from "@/domain/student/api/videos";
+import { useNumberParams } from "@/shared/hook/useNumberParams";
+
+import type { VideoListData } from "@/domain/student/component/video/SideMenu/SideMenuItem";
+
+interface SideMenuProps {
+  isProgress?: boolean;
+}
+
+const SideMenu = ({ isProgress = true }: SideMenuProps) => {
+  const { courseId } = useNumberParams(["courseId"]);
+  const lectureId = courseId || 0;
+  const { data: lectureData } = useLecture(lectureId);
+  const { name: courseTitle, startDate, endDate } = lectureData || {};
+  const { chapters, publishedVideos, completedVideos } =
+    useCombinedVideoData(lectureId);
+
+  return (
+    <aside className="absolute right-0 h-screen w-[450px] flex-col bg-bg shadow-main">
+      {/* 헤더 */}
+      <div className="flex items-start gap-3 p-5">
+        <div className="flex flex-col gap-3">
+          <span className="typo-title-3 truncate">{courseTitle}</span>
+          <p className="typo-label-1 text-gray-500">
+            {formatDate(startDate, ".", true)}~{formatDate(endDate, ".", true)}
+          </p>
+
+          {isProgress && (
+            <div className="typo-label-1 flex w-full items-center gap-3 text-gray-500">
+              <span>수강률</span>
+
+              <ProgressBar
+                size="sm"
+                type="smallPercent"
+                current={completedVideos}
+                max={publishedVideos}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 챕터/비디오 목록 */}
+      <SideMenuItem videoLists={chapters} isMenuOpen={true} />
+    </aside>
+  );
+};
+
+const toChapterVM = (chapter: ChapterResponse) => ({
+  contentsId: chapter.chapterId,
+  contentsTitle: chapter.chapterName,
+  videos: chapter.videos.map((video: VideoResponse) => ({
+    id: video.videoId,
+    videoTitle: video.videoName,
+    duration: video.videoDuration,
+    updatedDate: new Date(video.videoUpdateDate),
+    releasedDate: new Date(video.videoPublicationDate),
+  })),
+});
+
+const toProgressVM = (progress: VideoProgressResponse) => ({
+  videoId: progress.videoId,
+  watchedTime: progress.playedTime || 0,
+  lastWatchedAt: progress.lastWatchedAt
+    ? new Date(progress.lastWatchedAt)
+    : null,
+});
+
+const useCurriculumData = (lectureId: number) => {
+  const { data: curriculumData, isLoading } = useLectureCurriculum(lectureId);
+
+  return {
+    lectureId: curriculumData?.lectureId || 0,
+    lectureVideoCount: curriculumData?.lectureVideoCount || 0,
+    chapters: (curriculumData?.chapters.map((chapter: ChapterResponse) =>
+      toChapterVM(chapter)
+    ) || []) as VideoListData[],
+    isLoading,
+  };
+};
+
+const useVideoProgressData = (lectureId: number) => {
+  const { data: videoProgressData } = useVideoProgressByLectureId(lectureId);
+
+  return {
+    progressMap:
+      videoProgressData?.reduce(
+        (acc, progress) => {
+          acc[progress.videoId] = toProgressVM(progress);
+          return acc;
+        },
+        {} as Record<number, ReturnType<typeof toProgressVM>>
+      ) || {},
+    isLoading: !videoProgressData,
+  };
+};
+
+const useCombinedVideoData = (lectureId: number) => {
+  const { chapters, isLoading: curriculumLoading } =
+    useCurriculumData(lectureId);
+  const { progressMap, isLoading: progressLoading } =
+    useVideoProgressData(lectureId);
+
+  const combinedChapters = chapters.map((chapter) => ({
+    ...chapter,
+    videos: chapter.videos?.map((video) => {
+      const progress = progressMap[video.id];
+      const watchedTime = progress?.watchedTime || 0;
+      const isCompleted = watchedTime >= video.duration;
+      const isPublished = !isBeforeDay(new Date(), video.releasedDate);
+
+      return {
+        ...video,
+        watchedTime,
+        isCompleted,
+        isPublished,
+      };
+    }),
+    // 챕터별 완료 통계 계산
+    completedVideos:
+      chapter.videos?.filter((video) => {
+        const progress = progressMap[video.id];
+        const watchedTime = progress?.watchedTime || 0;
+        return watchedTime >= video.duration;
+      }).length || 0,
+    publishedVideos:
+      chapter.videos?.filter(
+        (video) => !isBeforeDay(new Date(), video.releasedDate)
+      ).length || 0,
+  }));
+
+  // 전체 공개된 비디오 개수 계산
+  const publishedVideos = combinedChapters.reduce(
+    (sum, chapter) =>
+      sum + (chapter.videos?.filter((video) => video.isPublished).length || 0),
+    0
+  );
+
+  const completedVideos = combinedChapters.reduce(
+    (sum, chapter) => sum + (chapter.completedVideos || 0),
+    0
+  );
+
+  return {
+    chapters: combinedChapters,
+    publishedVideos,
+    completedVideos,
+    isLoading: curriculumLoading || progressLoading,
+  };
+};
+
+export default SideMenu;

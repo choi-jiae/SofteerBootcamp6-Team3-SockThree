@@ -1,0 +1,31 @@
+import ExpandSearchBar from "@/domain/student/component/homepage/ExpandSearchBar";
+import HoverExpandCourseCardComponent from "@/domain/student/component/homepage/HoverExpandCourseCardContainer";
+import RecommendedCourseListComponent from "@/domain/student/component/homepage/RecommendedCourseListContainer";
+
+import RotatedCheckIcon from "@/assets/icons/default/rotated-check.svg?react";
+
+const HomePage = () => {
+  return (
+    <div className="flex h-screen w-full flex-col px-[3.5625rem] pt-[4rem] pb-[3.75rem]">
+      <div className="flex w-full justify-between pb-[2.6875rem]">
+        <div>
+          <div className="flex items-center gap-[1.1875rem]">
+            <span className="typo-title-0 whitespace-nowrap">마감까지</span>
+            <RotatedCheckIcon className="h-[4.0625rem]" />
+          </div>
+          <span className="typo-title-0 whitespace-nowrap">
+            얼마 남지 않았어요!
+          </span>
+        </div>
+        <ExpandSearchBar />
+      </div>
+      <HoverExpandCourseCardComponent />
+      <hr className="my-[1.875rem] h-[.0625rem] w-full text-gray-500" />
+      <div className="flex h-[21.5rem] w-full flex-row items-end justify-between">
+        <RecommendedCourseListComponent />
+      </div>
+    </div>
+  );
+};
+
+export default HomePage;

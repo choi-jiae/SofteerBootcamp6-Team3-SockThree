@@ -1,0 +1,191 @@
+package com.seniclass.server.domain.student.service;
+
+import com.seniclass.server.domain.auth.service.AuthContext;
+import com.seniclass.server.domain.aws.service.S3Service;
+import com.seniclass.server.domain.lecture.domain.Lecture;
+import com.seniclass.server.domain.lecture.domain.UploadTime;
+import com.seniclass.server.domain.lecture.dto.response.LectureSimpleCardResponse;
+import com.seniclass.server.domain.lecture.event.LectureStatsUpdateEvent;
+import com.seniclass.server.domain.lecture.exception.errorcode.LectureErrorCode;
+import com.seniclass.server.domain.lecture.repository.LectureRepository;
+import com.seniclass.server.domain.lecture.repository.ReviewRepository;
+import com.seniclass.server.domain.lecture.service.UploadTimeService;
+import com.seniclass.server.domain.student.domain.LectureBookmark;
+import com.seniclass.server.domain.student.domain.Student;
+import com.seniclass.server.domain.student.dto.request.LectureBookmarkRequest;
+import com.seniclass.server.domain.student.dto.response.LectureBookmarkResponse;
+import com.seniclass.server.domain.student.exception.errorcode.LectureBookmarkErrorCode;
+import com.seniclass.server.domain.student.exception.errorcode.StudentErrorCode;
+import com.seniclass.server.domain.student.repository.LectureBookmarkRepository;
+import com.seniclass.server.domain.student.repository.StudentRepository;
+import com.seniclass.server.global.exception.CommonException;
+import java.time.DayOfWeek;
+import java.util.List;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class LectureBookmarkServiceImpl implements LectureBookmarkService {
+
+    private final LectureBookmarkRepository lectureBookmarkRepository;
+    private final StudentRepository studentRepository;
+    private final LectureRepository lectureRepository;
+    private final ApplicationEventPublisher eventPublisher;
+    private final S3Service s3Service;
+    private final UploadTimeService uploadTimeService;
+    private final ReviewRepository reviewRepository;
+
+    /** 현재 로그인한 학생의 북마크한 강의 목록 조회 */
+    @Override
+    public Page<LectureSimpleCardResponse> getCurrentStudentBookmarks(Pageable pageable) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        Page<LectureBookmark> bookmarks =
+                lectureBookmarkRepository.findByStudentIdOrderByCreatedDtDesc(studentId, pageable);
+
+        return bookmarks.map(bookmark -> mapToLectureSimpleCardResponse(bookmark.getLecture()));
+    }
+
+    /** 강의 북마크 추가 */
+    @Override
+    @Transactional
+    public LectureBookmarkResponse addBookmark(LectureBookmarkRequest request) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        // 이미 북마크한 강의인지 확인
+        if (lectureBookmarkRepository.existsByStudentIdAndLectureId(
+                studentId, request.lectureId())) {
+            throw new CommonException(LectureBookmarkErrorCode.LECTURE_BOOKMARK_ALREADY_EXISTS);
+        }
+
+        Student student =
+                studentRepository
+                        .findById(studentId)
+                        .orElseThrow(() -> new CommonException(StudentErrorCode.STUDENT_NOT_FOUND));
+
+        Lecture lecture =
+                lectureRepository
+                        .findById(request.lectureId())
+                        .orElseThrow(() -> new CommonException(LectureErrorCode.LECTURE_NOT_FOUND));
+
+        LectureBookmark bookmark = LectureBookmark.createLectureBookmark(student, lecture);
+        LectureBookmark saved = lectureBookmarkRepository.save(bookmark);
+
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.bookmarkAdd(request.lectureId()));
+
+        log.info("Lecture bookmark added: student={}, lecture={}", studentId, request.lectureId());
+        return toResponse(saved);
+    }
+
+    /** 강의 북마크 삭제 */
+    @Override
+    @Transactional
+    public void removeBookmark(Long bookmarkId) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        LectureBookmark bookmark =
+                lectureBookmarkRepository
+                        .findById(bookmarkId)
+                        .orElseThrow(() -> new CommonException(StudentErrorCode.STUDENT_NOT_FOUND));
+
+        // 현재 로그인한 학생의 북마크인지 확인
+        if (!bookmark.getStudent().getId().equals(studentId)) {
+            throw new CommonException(StudentErrorCode.ACCESS_DENIED);
+        }
+
+        lectureBookmarkRepository.delete(bookmark);
+
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(
+                LectureStatsUpdateEvent.bookmarkRemove(bookmark.getLecture().getId()));
+
+        log.info("Lecture bookmark removed: id={}, student={}", bookmarkId, studentId);
+    }
+
+    /** 강의 ID로 북마크 삭제 */
+    @Override
+    @Transactional
+    public void removeBookmarkByLectureId(Long lectureId) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        LectureBookmark bookmark =
+                lectureBookmarkRepository
+                        .findByStudentIdAndLectureId(studentId, lectureId)
+                        .orElseThrow(
+                                () ->
+                                        new CommonException(
+                                                LectureBookmarkErrorCode
+                                                        .LECTURE_BOOKMARK_NOT_FOUND));
+
+        lectureBookmarkRepository.delete(bookmark);
+
+        // 강의 통계 업데이트 이벤트 발행
+        eventPublisher.publishEvent(LectureStatsUpdateEvent.bookmarkRemove(lectureId));
+
+        log.info(
+                "Lecture bookmark removed by lecture: lecture={}, student={}",
+                lectureId,
+                studentId);
+    }
+
+    /** 강의 북마크 여부 확인 */
+    @Override
+    public boolean isBookmarked(Long lectureId) {
+        Long studentId = AuthContext.getCurrentUserId();
+
+        return lectureBookmarkRepository.existsByStudentIdAndLectureId(studentId, lectureId);
+    }
+
+    /** 특정 학생의 북마크 목록 조회 (관리자용) */
+    @Override
+    public Page<LectureBookmarkResponse> getStudentBookmarks(Long studentId, Pageable pageable) {
+        Page<LectureBookmark> bookmarks =
+                lectureBookmarkRepository.findByStudentIdOrderByCreatedDtDesc(studentId, pageable);
+
+        return bookmarks.map(this::toResponse);
+    }
+
+    private LectureBookmarkResponse toResponse(LectureBookmark bookmark) {
+        return new LectureBookmarkResponse(
+                bookmark.getId(),
+                bookmark.getStudent().getId(),
+                bookmark.getLecture().getId(),
+                bookmark.getLecture().getName(),
+                bookmark.getLecture().getSubCategory().getName(),
+                bookmark.getLecture().getLevel().name(),
+                bookmark.getLecture().getFee(),
+                bookmark.getCreatedDt());
+    }
+
+    private LectureSimpleCardResponse mapToLectureSimpleCardResponse(Lecture lecture) {
+        String presignedImageUrl = s3Service.generatePresignedUrl(lecture.getImageKey());
+        List<DayOfWeek> uploadDays =
+                uploadTimeService.getAllUploadTimesEntity(lecture).stream()
+                        .map(UploadTime::getDayOfWeek)
+                        .collect(Collectors.toList());
+        Double averageRating = reviewRepository.findAverageRatingByLectureId(lecture.getId());
+        Integer reviewCount = reviewRepository.countByLectureId(lecture.getId());
+
+        return new LectureSimpleCardResponse(
+                lecture.getId(),
+                presignedImageUrl,
+                lecture.getTeacher().getName(),
+                lecture.getName(),
+                uploadDays,
+                averageRating,
+                reviewCount,
+                lecture.getFee(),
+                lecture.getStartDate(),
+                lecture.getEndDate());
+    }
+}
