@@ -19,39 +19,39 @@ const useCarousel = <T>({
   const [isTransition, setIsTransition] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const createCarouselListItem = (): T[] => {
-    const repeatedList = Array.from(
-      { length: itemsPerPage },
-      () => originalListItems
-    ).flat();
-
-    // 첫 번째 리스트로 자연스럽게 넘어가기 위해 요소 추가
-    const overflowItems = originalListItems.slice(0, itemsPerPage);
-
-    return [...repeatedList, ...overflowItems];
+  const getCarouselListItems = () => {
+    const firstItems = originalListItems.slice(0, itemsPerPage);
+    const carouselListItems = [...originalListItems, ...firstItems];
+    return carouselListItems;
   };
 
-  const carouselListItems = createCarouselListItem();
+  const carouselListItems = getCarouselListItems();
 
-  const startAutoSlide = useCallback(() => {
+  const startAutoSlide = () => {
     if (intervalRef.current) return;
     intervalRef.current = setInterval(() => {
       setIndex((prev) => {
-        if (prev === originalListItems.length - 1) {
-          setIndex(originalListItems.length);
-
-          // 마지막 transition이 끝난 후에 transition을 제거하고 첫 번째로 점프
+        const nextIndex = prev + 1;
+        
+        // 원본 배열의 마지막에 도달했을 때
+        if (nextIndex === originalListItems.length) {
+          // transition과 함께 첫 번째 복제 아이템으로 이동
           setTimeout(() => {
             setIsTransition(false);
-            setIndex(0);
+            setIndex(0); // transition 없이 처음으로 점프
+            
+            // 다음 프레임에서 transition 복원
+            setTimeout(() => {
+              setIsTransition(true);
+            }, 50);
           }, transitionDuration);
-        } else {
-          setIsTransition(true);
         }
-        return prev + 1;
+        
+        return nextIndex;
       });
     }, autoInterval);
-  }, [autoInterval, originalListItems.length, transitionDuration]);
+  };
+
 
   const stopAutoSlide = useCallback(() => {
     if (intervalRef.current) {
