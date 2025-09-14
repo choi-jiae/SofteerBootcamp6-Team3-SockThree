@@ -30,25 +30,7 @@ const useCarousel = <T>({
   const startAutoSlide = () => {
     if (intervalRef.current) return;
     intervalRef.current = setInterval(() => {
-      setIndex((prev) => {
-        const nextIndex = prev + 1;
-        
-        // 원본 배열의 마지막에 도달했을 때
-        if (nextIndex === originalListItems.length) {
-          // transition과 함께 첫 번째 복제 아이템으로 이동
-          setTimeout(() => {
-            setIsTransition(false);
-            setIndex(0); // transition 없이 처음으로 점프
-            
-            // 다음 프레임에서 transition 복원
-            setTimeout(() => {
-              setIsTransition(true);
-            }, 50);
-          }, transitionDuration);
-        }
-        
-        return nextIndex;
-      });
+      setIndex((prev) => prev + 1);
     }, autoInterval);
   };
 
@@ -60,10 +42,26 @@ const useCarousel = <T>({
     }
   }, []);
 
+  // 무한 루프 처리
+  useEffect(() => {
+    if (index === originalListItems.length) {
+      const timer = setTimeout(() => {
+        setIsTransition(false);
+        setIndex(0);
+        
+        requestAnimationFrame(() => {
+          setIsTransition(true);
+        });
+      }, transitionDuration);
+      return () => clearTimeout(timer);
+    }
+  }, [index, originalListItems.length, transitionDuration]);
+
+
   useEffect(() => {
     startAutoSlide();
     return () => stopAutoSlide();
-  }, [startAutoSlide, stopAutoSlide]);
+  }, [autoInterval]);
 
   const offsetY = index * itemHeight;
 
